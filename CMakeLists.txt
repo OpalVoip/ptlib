@@ -206,6 +206,19 @@ ptlib_collect_sources(PTLIB_SOURCES)
 
 add_library(ptlib ${PTLIB_SOURCES})
 add_library(PTLib::ptlib ALIAS ptlib)
+
+# List headers in the IDE projects. They are not compiled.
+file(GLOB_RECURSE _ptlib_headers CONFIGURE_DEPENDS
+  "${PTLIB_SOURCE_DIR}/include/*.h"
+  "${PTLIB_SOURCE_DIR}/include/*.inl")
+list(FILTER _ptlib_headers EXCLUDE REGEX "/include/ptlib/(msos|unix)/")
+file(GLOB_RECURSE _ptlib_platform_headers CONFIGURE_DEPENDS
+  "${PTLIB_SOURCE_DIR}/include/ptlib/${PTLIB_PLATFORM_SOURCES}/*.h"
+  "${PTLIB_SOURCE_DIR}/include/ptlib/${PTLIB_PLATFORM_SOURCES}/*.inl")
+target_sources(ptlib PRIVATE ${_ptlib_headers} ${_ptlib_platform_headers}
+  "${CMAKE_CURRENT_BINARY_DIR}/include/ptlib_config.h")
+source_group(TREE "${PTLIB_SOURCE_DIR}/include" PREFIX "Header Files"
+  FILES ${_ptlib_headers} ${_ptlib_platform_headers})
 if(BUILD_SHARED_LIBS AND MSVC)
   target_compile_definitions(ptlib PRIVATE PTLIB_EXPORTS)
   target_compile_definitions(ptlib INTERFACE PTLIB_SHARED)
