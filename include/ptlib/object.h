@@ -118,7 +118,17 @@ using std::cin, std::cout, std::cerr,
     #define P_DEPRECATED __declspec(deprecated)
     #define P_REMOVE_VIRTUAL_INTERNAL(type, fn, body) __inline virtual __declspec(deprecated("Virtual function signature changed or function deprecated")) type fn body
   #endif
+  // CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS does not export data symbols. So
+  // they need to be explicitly exported.
+  #if defined(PTLIB_EXPORTS)
+    #define P_DATA_EXPORT __declspec(dllexport)
+  #elif defined(PTLIB_SHARED)
+    #define P_DATA_EXPORT __declspec(dllimport)
+  #else
+    #define P_DATA_EXPORT
+  #endif
 #elif defined(__GNUC__)
+  #define P_DATA_EXPORT
   #if __GNUC__ < 4
     #define P_DEPRECATED
     #define P_REMOVE_VIRTUAL_INTERNAL(type, fn, body) P_REMOVE_VIRTUAL_INTERNAL_BASE(fn)
@@ -127,6 +137,7 @@ using std::cin, std::cout, std::cerr,
     #define P_REMOVE_VIRTUAL_INTERNAL(type, fn, body) __attribute__((warn_unused_result)) __attribute__((deprecated)) P_REMOVE_VIRTUAL_INTERNAL_BASE(fn)
   #endif
 #else
+    #define P_DATA_EXPORT
     #define P_DEPRECATED
     #define P_REMOVE_VIRTUAL_INTERNAL(type, fn, body) P_REMOVE_VIRTUAL_INTERNAL_BASE(fn)
 #endif

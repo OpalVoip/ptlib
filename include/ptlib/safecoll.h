@@ -289,19 +289,9 @@ class PSafeObject : public PObject, PNonCopyable
   //@}
 
 #if PTRACING
-    // CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS does not export data symbols. These
-    // are read and written from OPAL, so a shared PTLib must export them.
-#if defined(_MSC_VER) && defined(PTLIB_EXPORTS)
-#define P_SAFE_DATA_EXPORT __declspec(dllexport)
-#elif defined(_MSC_VER) && defined(PTLIB_SHARED)
-#define P_SAFE_DATA_EXPORT __declspec(dllimport)
-#else
-#define P_SAFE_DATA_EXPORT
-#endif
-    static P_SAFE_DATA_EXPORT atomic<unsigned> m_traceObjectContext;
-    static P_SAFE_DATA_EXPORT atomic<unsigned> m_traceObjectLevel;
-    static P_SAFE_DATA_EXPORT atomic<unsigned> m_traceDetailLevel;
-#undef P_SAFE_DATA_EXPORT
+    static P_DATA_EXPORT atomic<unsigned> m_traceObjectContext;
+    static P_DATA_EXPORT atomic<unsigned> m_traceObjectLevel;
+    static P_DATA_EXPORT atomic<unsigned> m_traceDetailLevel;
     unsigned GetTraceLogLevel() const { return m_traceContextIdentifier == m_traceObjectContext ? m_traceObjectLevel : m_traceDetailLevel; }
 #endif // PTRACING
 
