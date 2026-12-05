@@ -128,6 +128,13 @@
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="README.md" />
+    <File Path="vcpkg.json" />
+    <File Path="version.h" />
+  </Folder>
   <Project Path="build/ptlib.vcxproj" Id="a0282f5e-60be-33a9-b8b6-9ce306ccfa1d">
     <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
   </Project>
