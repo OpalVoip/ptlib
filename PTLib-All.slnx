@@ -7,8 +7,8 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/PTLib/">
-    <Project Path="build/ALL_BUILD.vcxproj" Id="c98d9209-193e-3cd6-b271-eb0e119fa787">
+  <Folder Name="/CMake/">
+    <Project Path="build/ALL_BUILD.vcxproj" Id="a3faab12-9bd5-390c-a101-71127c132bb4">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/samples/asntest.vcxproj" />
       <BuildDependency Project="build/samples/audio.vcxproj" />
@@ -31,107 +31,107 @@
       <BuildDependency Project="build/samples/vidtest.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/both.vcxproj" Id="440d0897-f2e0-3981-bc9d-9967df20a6a9">
+    <Project Path="build/both.vcxproj" Id="a1909b3c-5dda-315d-8528-955e40b5da5e">
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
       <Build Project="false" />
     </Project>
-    <Project Path="build/debug.vcxproj" Id="f5062520-ab3a-378a-9df5-4ca963d230ea">
+    <Project Path="build/debug.vcxproj" Id="89f7e6e6-e093-3976-8815-4a611567f624">
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
       <Build Project="false" />
     </Project>
-    <Project Path="build/INSTALL.vcxproj" Id="22af6e06-932e-3b3a-8473-7d9303999e07">
+    <Project Path="build/INSTALL.vcxproj" Id="106a5158-bfb9-3de7-877d-8d515d254478">
       <BuildDependency Project="build/ALL_BUILD.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
       <Build Project="false" />
     </Project>
-    <Project Path="build/ptlib.vcxproj" Id="9a664fa9-e672-3998-a0db-37ac8b83eff1">
-      <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
-    </Project>
-    <Project Path="build/uninstall.vcxproj" Id="6a743992-0727-39bb-b7ec-b40448cf6fe9">
+    <Project Path="build/uninstall.vcxproj" Id="b905837f-5328-3a0c-8b1e-958ab440bb53">
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
       <Build Project="false" />
     </Project>
-    <Project Path="build/ZERO_CHECK.vcxproj" Id="582fa35b-351c-33f7-990c-98042b50be1b" />
+    <Project Path="build/ZERO_CHECK.vcxproj" Id="cc35f0f3-c578-3369-8e38-b0d3e8308033" />
   </Folder>
   <Folder Name="/Samples/">
-    <Project Path="build/samples/asntest.vcxproj" Id="8e0febd4-1225-36ab-ae6e-9bf0a5edf828">
+    <Project Path="build/samples/asntest.vcxproj" Id="c3317ef4-2848-3331-aed6-ca1caac0858e">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/audio.vcxproj" Id="59854f8d-9be8-3a9a-accd-362bd83442a3">
+    <Project Path="build/samples/audio.vcxproj" Id="0c63c20b-7a82-341f-9a8b-051f8f0db651">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/dnstest.vcxproj" Id="4ef0f4bf-d5f1-3de1-914c-12b277a96446">
+    <Project Path="build/samples/dnstest.vcxproj" Id="bec17752-7b41-3076-aa9c-defcd652f393">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/find_ip.vcxproj" Id="11aa54d1-1bcd-3128-9f00-fa3a8119c0b9">
+    <Project Path="build/samples/find_ip.vcxproj" Id="51ed3923-1aa7-3773-b279-34dde6040ee7">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/hello.vcxproj" Id="08fcfcb3-3132-32f1-bbe6-a17ba5886614">
+    <Project Path="build/samples/hello.vcxproj" Id="9ea9899f-f4ca-3220-b82b-be671a9afc0b">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/httptest.vcxproj" Id="6ca34bf1-a5c1-328e-b49e-90d08dd3b228">
+    <Project Path="build/samples/httptest.vcxproj" Id="df44309e-ba99-31bb-b37c-8cab0d58b25c">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/ipv6test.vcxproj" Id="5b290f9d-87f6-3d8e-abc8-dcd2b85f88c9">
+    <Project Path="build/samples/ipv6test.vcxproj" Id="f0d9f1f1-10ce-35d5-8160-6dc17defac77">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/jsontest.vcxproj" Id="87fc2624-c878-308b-85d9-3ca1f32ee53a">
+    <Project Path="build/samples/jsontest.vcxproj" Id="a3273409-5348-31f9-8390-a62f690d753a">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/map_dict.vcxproj" Id="d32c4141-c55d-3475-9254-1bd8f24e3df2">
+    <Project Path="build/samples/map_dict.vcxproj" Id="f3cab5a5-365a-396e-8560-1ac86ee3038b">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/netif.vcxproj" Id="6f648981-7de5-32e9-a1b4-a5eabaeba484">
+    <Project Path="build/samples/netif.vcxproj" Id="3c324a7a-6931-39c3-8dcf-8b9d5361c299">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/odbc.vcxproj" Id="f226942b-e583-3a8a-b585-44a12f3f2c6b">
+    <Project Path="build/samples/odbc.vcxproj" Id="74252e19-9382-3328-9eb7-b6218c9674ce">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/sockbundle.vcxproj" Id="14c48db4-2858-314a-a319-de98eb475b63">
+    <Project Path="build/samples/sockbundle.vcxproj" Id="bb05681e-aeaf-3d55-aa2a-6e7c48d66704">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/strtest.vcxproj" Id="9b408664-2bbc-304b-b2fa-5b40038a4281">
+    <Project Path="build/samples/strtest.vcxproj" Id="feaecbf7-1431-3bbd-9e56-86d3a9e8f784">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/stunclient.vcxproj" Id="d36f36a4-91a5-3a78-99da-8ac6d709091a">
+    <Project Path="build/samples/stunclient.vcxproj" Id="f069096b-ad0c-30de-a5dd-9963765eeb96">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/thread.vcxproj" Id="d05ff1be-ae2c-3def-823b-dbe06e4f48da">
+    <Project Path="build/samples/thread.vcxproj" Id="c26b9078-3b5c-309d-b682-d6e0d3dba4e2">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/timing.vcxproj" Id="b4178467-346e-32d9-a571-e8d8e748d858">
+    <Project Path="build/samples/timing.vcxproj" Id="316d669f-d1e3-3b33-94cd-b28462674d7d">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/url.vcxproj" Id="726fe050-045e-3143-94bd-3aea89a824a1">
+    <Project Path="build/samples/url.vcxproj" Id="145c7f16-2f7b-3c6a-8fa4-6487faf3ef38">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/vcard.vcxproj" Id="8d059019-f19e-3aa1-b4f9-5e611ee391eb">
+    <Project Path="build/samples/vcard.vcxproj" Id="154e091d-ba27-31c2-b25a-021d3f10a726">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
-    <Project Path="build/samples/vidtest.vcxproj" Id="45618c6a-ff05-35bc-91c3-c1dfd2f63bd6">
+    <Project Path="build/samples/vidtest.vcxproj" Id="05cc42a9-b7ee-3283-a7a3-2716c0c41afc">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
   </Folder>
-  <Project Path="Configure.vcxproj" Id="642ce41d-be3f-8f67-0eba-5b76893a7ff7">
+  <Project Path="build/ptlib.vcxproj" Id="a0282f5e-60be-33a9-b8b6-9ce306ccfa1d">
+    <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
+  </Project>
+  <Project Path="cmake\Configure.vcxproj" Id="642ce41d-be3f-8f67-0eba-5b76893a7ff7">
     <Build Solution="Debug|x64" Project="false" />
   </Project>
 </Solution>

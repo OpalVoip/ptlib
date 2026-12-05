@@ -63,27 +63,27 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <NMakeBuildCommandLine>$(ProjectDir)configure_vs.bat</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>$(ProjectDir)..\configure_vs.bat</NMakeBuildCommandLine>
     <OutDir>$(SolutionDir)build\</OutDir>
     <IntDir>$(OutDir)Configure</IntDir>
     <NMakeReBuildCommandLine>del /s/q $(OutDir) &gt; nul
-$(ProjectDir)configure_vs.bat</NMakeReBuildCommandLine>
+$(ProjectDir)..\configure_vs.bat</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>del /s/q $(OutDir)</NMakeCleanCommandLine>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <NMakeBuildCommandLine>configure_vs.bat</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>..\configure_vs.bat</NMakeBuildCommandLine>
     <NMakePreprocessorDefinitions>WIN32;_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <NMakeBuildCommandLine>configure_vs.bat</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>..\configure_vs.bat</NMakeBuildCommandLine>
     <NMakePreprocessorDefinitions>WIN32;NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <NMakeBuildCommandLine>$(ProjectDir)configure_vs.bat</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>$(ProjectDir)..\configure_vs.bat</NMakeBuildCommandLine>
     <OutDir>$(SolutionDir)build\</OutDir>
     <IntDir>$(OutDir)Configure</IntDir>
     <NMakeReBuildCommandLine>del /s/q $(OutDir) &gt; nul
-$(ProjectDir)configure_vs.bat</NMakeReBuildCommandLine>
+$(ProjectDir)..\configure_vs.bat</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>del /s/q $(OutDir)</NMakeCleanCommandLine>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -100,20 +100,22 @@ $(ProjectDir)configure_vs.bat</NMakeReBuildCommandLine>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <BuildLog />
     <BuildLog>
-      <Path />
+      <Path>$(ProjectDir)$(MSBuildProjectName).log</Path>
     </BuildLog>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <BuildLog />
     <BuildLog>
-      <Path />
+      <Path>$(ProjectDir)$(MSBuildProjectName).log</Path>
     </BuildLog>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include=".\configure_vs.bat" />
+    <None Include="..\configure_vs.bat" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

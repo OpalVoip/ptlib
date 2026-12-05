@@ -32,5 +32,4 @@ private/
 /samples/vxmltest/cache/
 /tools/configure/Release
 .vscode/*.log
-build_deb
-/Configure.log
+/cmake/Configure.log
