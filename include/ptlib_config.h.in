@@ -348,6 +348,8 @@
 
 #undef P_EXPAT
 #undef P_EXPAT_POSITION64
+#undef P_VXML
+#undef P_VXML_VIDEO
 #undef P_SASL
 #undef P_HAS_SASL_SASL_H
 #undef P_OPENLDAP
