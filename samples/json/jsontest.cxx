@@ -17,6 +17,7 @@ PCREATE_PROCESS(JSONTest);
 struct MyJSON : PJSONRecord
 {
   P_JSON_MEMBER(PString, m_a_string);
+  P_JSON_MEMBER(std::string, m_std_string);
   P_JSON_MEMBER(PTime, m_a_time);
   P_JSON_MEMBER(bool, m_a_boolean);
   P_JSON_MEMBER(int, m_an_integer);
@@ -140,11 +141,12 @@ void JSONTest::Main()
   test6.m_an_object_array[1].m_a_string = "second";
   test6.m_an_object_array[1].m_an_integer = 34;
   cout << "test6a: " << test6.AsString() << "\n\n";
-  bool ok = test6.FromString("{\"a_string\":\"them\",\"an_unsigned\":56,\"a_bool_array\":[false, true],\"an_object_array\":[{\"a_string\":\"replaced\"}]}");
+  bool ok = test6.FromString("{\"a_string\":\"them\",\"std_string\":\"standard\",\"an_unsigned\":56,\"a_bool_array\":[false, true],\"an_object_array\":[{\"a_string\":\"replaced\"}]}");
   cout << "test6b: " << ok << ' ' << test6.AsString() << "\n\n";
   cout << "test6c: " << test6.FromString("[]") << endl;
   cout << "test6d: " //<< test6.m_a_string.c_str()
        << ' ' << test6.m_a_string
+       << ' ' << test6.m_std_string
        << ' ' << test6.m_a_time
        << ' ' << test6.m_a_boolean
        << ' ' << test6.m_an_integer
@@ -160,6 +162,8 @@ void JSONTest::Main()
        << ' ' << test6.m_a_big_double << endl;
   cout << "test6e: " << test6.m_a_string_array << endl;
   cout << "test6f: " << test6.m_an_object << endl;
+  ok = test6.FromString("{\"a_string\":\"\",\"std_string\":\"\",\"an_unsigned\":56,\"a_bool_array\":[false, true],\"an_object_array\":[{\"a_string\":\"replaced\"}]}");
+  cout << "test6g: " << ok << endl;
 
 #if P_SSL
   PJWT jwt;
