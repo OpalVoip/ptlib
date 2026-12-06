@@ -1410,8 +1410,10 @@ bool PRESTResourceBase::OnCommand(PHTTPRequest & request)
   request.outMIME.SetAt(PHTTP::ContentTypeTag, PMIMEInfo::ApplicationJSON());
 
   PString body = request.GetEntityBody();
-  if (!body.empty() && !restRequest.GetAbstractRequest().FromString(body))
+  if (!body.empty() && !restRequest.GetAbstractRequest().FromString(body)) {
+    PTRACE(3, "REST API could not parse body: " << request.GetCommandName() << ' ' << request.url << '\n' << body);
     request.code = PHTTP::BadRequest;
+  }
   else if (OnCommandFunction(restRequest))
     return true;
   else if (restRequest.m_noCommand && PHTTPResource::OnCommand(request))
@@ -1437,6 +1439,7 @@ bool PRESTResourceBase::OnCommand(PHTTPRequest & request)
   }
 
   error.SetString("error", restRequest.m_errorText);
+  PTRACE(3, "REST API error: " << request.GetCommandName() << ' ' << request.url << ' ' << restRequest.m_errorText);
   return request.SendResponse(json.AsString());
 }
 
