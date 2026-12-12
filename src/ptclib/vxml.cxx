@@ -58,6 +58,7 @@ static PConstString const DocumentURIVar("uri");
 static PConstString const PropertyElement("property");
 static PConstString const TimeoutProperty("timeout");
 static PConstString const BargeInProperty("bargein");
+static PConstString const ConfidenceThresholdProperty("confidencethreshold");
 static PConstString const InputModesProperty("inputmodes");
 static PConstString const InterDigitTimeoutProperty("interdigittimeout");
 static PConstString const TermTimeoutProperty("termtimeout");
@@ -4300,6 +4301,7 @@ PVXMLGrammar::PVXMLGrammar(const PVXMLGrammarInit & init)
   , m_terminators(m_session.GetProperty(TermCharProperty))
   , m_usingDTMF(false)
   , m_confidence(1.0)
+  , m_confidenceThreshold(0.0)
   , m_state(Idle)
   , m_maxSpeechTimeout(false)
   , m_noInputTimeout(m_session.GetTimeProperty(TimeoutProperty))
@@ -4358,6 +4360,7 @@ PVXMLGrammar::PVXMLGrammar(const PVXMLGrammarInit & init)
 
       m_recogniser->ActivateVocabulary(m_session.GetProperty("vocabularynames").Tokenise(","),
                                        m_session.GetProperty("vocabularylanguages").Tokenise(","));
+      m_confidenceThreshold = m_session.GetProperty(ConfidenceThresholdProperty).AsReal();
     }
   }
 
@@ -4683,7 +4686,7 @@ void PVXMLDigitsGrammar::OnRecognition(PSpeechRecognition & sr, PSpeechRecogniti
 {
   if (transcript.m_final)
     PVXMLGrammar::OnRecognition(sr, transcript);
-  else if (transcript.m_confidence > 0)
+  else if (transcript.m_confidence > m_confidenceThreshold)
     Start(FromUtterance);   // So barge in can happen on first utterance and maxspeechtimeout used
 }
 
@@ -4787,7 +4790,7 @@ void PVXMLTextGrammar::OnRecognition(PSpeechRecognition& sr, PSpeechRecognition:
 {
   if (transcript.m_final)
     PVXMLGrammar::OnRecognition(sr, transcript);
-  else if (transcript.m_confidence > 0)
+  else if (transcript.m_confidence > m_confidenceThreshold)
     Start(FromUtterance);   // So barge in can happen on first utterance and maxspeechtimeout used
 }
 
