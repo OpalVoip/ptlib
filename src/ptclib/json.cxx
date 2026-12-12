@@ -1057,7 +1057,12 @@ bool PJSONRecord::FromJSON(const PJSON::Object & obj)
   for (PJSON::Object::const_iterator it = obj.begin(); it != obj.end(); ++it) {
     std::map<PString, PJSONWrapMember *>::iterator member = m_jsonDataMembers.find(it->first);
     if (member != m_jsonDataMembers.end()) {
-      if (!it->second->IsType(member->second->GetType()) || !member->second->FromJSON(*it->second)) {
+      if (!it->second->IsType(member->second->GetType())) {
+        PTRACE(3, "JSON member \"" << it->first << "\" is not of expected type " << member->second->GetType());
+        good = false;
+      }
+      else if (!member->second->FromJSON(*it->second)) {
+        PTRACE(3, "JSON member \"" << it->first << "\" could not be parsed");
         good = false;
       }
     }
