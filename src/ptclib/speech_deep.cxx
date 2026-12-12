@@ -236,7 +236,22 @@ class PSpeechRecognition_Deepgram : public PSpeechRecognition
         transcript.m_final = event =="EndOfTurn";
         transcript.m_when = PTimeInterval::Seconds((double)result.GetNumber("audio_window_end"));
         transcript.m_content = result.GetString("transcript");
-        transcript.m_confidence = (float)result.GetNumber("end_of_turn_confidence");
+        const PJSON::Array & words = result.GetArray("words");
+        if (words.empty())
+          transcript.m_confidence = 0.0f;
+        else {
+          transcript.m_confidence = 1.0f;
+          for (size_t idxWord = 0; idxWord < words.size(); ++idxWord) {
+            if (!words.IsObject(idxWord)) {
+              PTRACE(2, "Unexpected JSON:\n" << json.AsString(4, 2));
+              continue;
+            }
+            const PJSON::Object & word = words.GetObject(idxWord);
+            auto confidence = (float)word.GetNumber("confidence");
+            if (confidence > 0 && transcript.m_confidence > confidence)
+              transcript.m_confidence = confidence; // Use the lowest confidence level of all the words
+          }
+        }
         if (!transcript.m_content.empty()) {
           PTRACE(4, "Sending notification of " << transcript);
           m_notifier(*this, transcript);
