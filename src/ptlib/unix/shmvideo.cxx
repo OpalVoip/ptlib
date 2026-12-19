@@ -20,7 +20,7 @@
 
 #include <ptlib/videoio.h>
 #include <ptlib/vconvert.h>
-#include <ptlib/unix/ptlib/shmvideo.h>
+#include <ptlib/unix/shmvideo.h>
 
 
 class PColourConverter;

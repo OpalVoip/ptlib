@@ -113,9 +113,9 @@
 #if !P_USE_INLINES
 #include "ptlib/osutil.inl"
 #ifdef _WIN32
-#include "ptlib/win32/ptlib/ptlib.inl"
+#include "ptlib/msos/ptlib.inl"
 #else
-#include "ptlib/unix/ptlib/ptlib.inl"
+#include "ptlib/unix/ptlib.inl"
 #endif
 #endif
 

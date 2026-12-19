@@ -116,6 +116,9 @@ class PProcess : public PThread
       bool suppressStartup = false,    ///< Do not execute Startup()
       unsigned oemVersion = 0          ///< OEM version number of the product
     );
+
+    /// Destroy the process instance. This will terminate all threads.
+    ~PProcess();
   //@}
 
   /**@name Overrides from class PObject */
@@ -738,10 +741,26 @@ class PProcess : public PThread
 
 // Include platform dependent part of class
 #ifdef _WIN32
-#include "msos/ptlib/pprocess.h"
-#else
-#include "unix/ptlib/pprocess.h"
-#endif
+  public:
+    virtual PBoolean IsGUIProcess() const;
+    void WaitOnExitConsoleWindow();
+    void SetWaitOnExitConsoleWindow(bool b) { m_waitOnExitConsoleWindow = b; }
+  private:
+    bool m_waitOnExitConsoleWindow;
+    friend PThread * PThread::Current();
+    friend UINT __stdcall PThread::MainFunction(void * thread);
+    friend class PServiceProcess;
+    friend class PApplication;
+    friend PDEFINE_WINMAIN(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
+#else // _WIN32
+  public:
+    friend class PApplication;
+    friend class PServiceProcess;
+#if P_HAS_BACKTRACE && PTRACING
+    enum { WalkStackSignal = SIGTRAP };
+    void InternalWalkStackSignaled();
+#endif // P_HAS_BACKTRACE && PTRACING
+#endif // _WIN32
 };
 
 

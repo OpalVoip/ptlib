@@ -33,7 +33,7 @@
 
 #if !P_USE_INLINES
 #include <ptlib/osutil.inl>
-#include <ptlib/msos/ptlib/ptlib.inl>
+#include <ptlib/msos/ptlib.inl>
 #endif
 
 #include <share.h>

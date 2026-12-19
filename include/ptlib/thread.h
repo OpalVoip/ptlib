@@ -504,10 +504,83 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
 
 // Include platform dependent part of class
 #ifdef _WIN32
-#include "msos/ptlib/thread.h"
-#else
-#include "unix/ptlib/thread.h"
+  public:
+    HANDLE GetHandle() const { return m_threadHandle; }
+    void Win32AttachThreadInput();
+
+  protected:
+    PWin32Handle m_threadHandle;
+
+  private:
+    static UINT __stdcall MainFunction(void * thread);
+
+  #if defined(P_WIN_COM)
+    public:
+      bool CoInitialise();
+    private:
+      bool m_comInitialised;
+  #endif
+#else // _WIN32
+  public:
+    int PXBlockOnChildTerminate(int pid, const PTimeInterval & timeout);
+
+    int PXBlockOnIO(
+      int handle,
+      int type,
+      const PTimeInterval & timeout
+    );
+
+    void PXAbortBlock() const;
+
+  public:
+#ifndef P_HAS_SEMAPHORES
+    void PXSetWaitingSemaphore(PSemaphore * sem);
 #endif
+    static bool PX_kill(PThreadIdentifier tid, PUniqueThreadIdentifier uid, int sig);
+
+  protected:
+    void PX_StartThread();
+    void PX_Suspended();
+    static void * PX_ThreadMain(void *);
+    static void PX_ThreadEnd(void *);
+
+#if P_STD_ATOMIC
+    atomic<Priority> PX_priority;
+#else
+    atomic<int>      PX_priority;
+#endif
+
+#if defined(P_LINUX)
+    PTimeInterval     PX_startTick;
+    PTimeInterval     PX_endTick;
+#endif
+    mutable pthread_mutex_t   PX_suspendMutex;
+    int               PX_suspendCount;
+    enum PX_states
+    {
+      PX_firstResume,
+      PX_starting,
+      PX_running,
+      PX_finishing,
+      PX_finished
+    };
+#if P_STD_ATOMIC
+    atomic<PX_states> PX_state;
+#else
+    atomic<int> PX_state;
+#endif
+
+    PAutoPtr<PSyncPoint> PX_synchroniseThreadFinish;
+
+#ifndef P_HAS_SEMAPHORES
+    PSemaphore * PX_waitingSemaphore;
+    pthread_mutex_t   PX_WaitSemMutex;
+#endif
+
+    int unblockPipe[2];
+    friend class PSocket;
+    friend void PX_SuspendSignalHandler(int);
+#endif // _WIN32
 };
 
 

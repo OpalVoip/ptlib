@@ -41,8 +41,8 @@
 #include <algorithm>
 #include <math.h>
 
-#include <ptlib/msos/ptlib/directsound.h>
-#include <ptlib/msos/ptlib/sound_win32.h>
+#include <ptlib/msos/directsound.h>
+#include <ptlib/msos/sound_win32.h>
 
 #include <ks.h>
 #include <dsconf.h>

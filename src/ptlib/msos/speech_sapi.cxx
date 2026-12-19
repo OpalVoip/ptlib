@@ -34,7 +34,7 @@
 
 #include <ptclib/speech.h>
 
-#include <ptlib/msos/ptlib/pt_atl.h>
+#include <ptlib/msos/pt_atl.h>
 
 
 #define PTraceModule() "SAPI"

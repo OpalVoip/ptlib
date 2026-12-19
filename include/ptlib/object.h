@@ -37,9 +37,9 @@
 #include <ptlib_config.h>
 
 #if defined(_WIN32)
-#include "msos/ptlib/platform.h"
+#include "msos/platform.h"
 #else
-#include "unix/ptlib/platform.h"
+#include "unix/platform.h"
 #endif
 
 #include <stdio.h>

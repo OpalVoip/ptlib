@@ -47,7 +47,7 @@
 #include <revision.h>
 
 #ifdef _WIN32
-  #include <ptlib/msos/ptlib/debstrm.h>
+  #include <ptlib/msos/debstrm.h>
 #elif defined(P_MACOSX)
   #include <mach-o/dyld.h>
   #include <ptlib/videoio.h>

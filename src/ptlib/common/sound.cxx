@@ -41,11 +41,11 @@
 #include <math.h>
 
 #if P_DIRECTSOUND
-  #include <ptlib/msos/ptlib/directsound.h>
+  #include <ptlib/msos/directsound.h>
 #endif
 
 #ifdef _WIN32
-  #include <ptlib/msos/ptlib/sound_win32.h>
+  #include <ptlib/msos/sound_win32.h>
 #endif
 
 

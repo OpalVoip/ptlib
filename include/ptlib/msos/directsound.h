@@ -35,7 +35,7 @@
 
 #include <ptlib/sound.h>
 
-#include <ptlib/msos/ptlib/pt_atl.h>
+#include <ptlib/msos/pt_atl.h>
 
 #include <dsound.h>
 

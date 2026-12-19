@@ -158,8 +158,95 @@ class PServiceProcess : public PProcess
     bool m_debugMode;
 
 #ifdef _WIN32
-#include "msos/ptlib/svcproc.h"
-#else
+  #undef PCREATE_PROCESS
+  #define PCREATE_PROCESS(cls) \
+    extern "C" PDEFINE_WINMAIN(hInstance, , , ) \
+      { \
+        cls *pInstance = new cls(); \
+        pInstance->PreInitialise(__argc, __argv); \
+        int terminationValue = pInstance->InternalMain(hInstance); \
+        delete pInstance; \
+        return terminationValue; \
+      }
+
+  public:
+    virtual const char * GetServiceDependencies() const;
+      // Get a set of null terminated strings terminated with double null.
+
+    void SetDescription(const PString & description);
+    const PString & GetDescription() const;
+
+  protected:
+    bool m_debugHidden; /// Flag to indicate service is run in simulation mode without showing the control window 
+
+  private:
+    static void __stdcall StaticMainEntry(DWORD argc, LPTSTR * argv);
+    /* Internal function called from the Service Manager. This simply calls the
+       <A>MainEntry()</A> function on the PServiceProcess instance.
+    */
+
+    void MainEntry(DWORD argc, LPTSTR * argv);
+    /* Internal function function that takes care of actually starting the
+       service, informing the service controller at each step along the way.
+       After launching the worker thread, it waits on the event that the worker
+       thread will signal at its termination.
+    */
+
+    static void StaticThreadEntry(void *);
+    /* Internal function called to begin the work of the service process. This
+       essentially just calls the <A>Main()</A> function on the
+       PServiceProcess instance.
+    */
+
+    void ThreadEntry();
+    /* Internal function function that starts the worker thread for the
+       service.
+    */
+
+    static void __stdcall StaticControlEntry(DWORD code);
+    /* This function is called by the Service Controller whenever someone calls
+       ControlService in reference to our service.
+     */
+
+    void ControlEntry(DWORD code);
+    /* This function is called by the Service Controller whenever someone calls
+       ControlService in reference to our service.
+     */
+
+    PBoolean ReportStatus(
+      DWORD dwCurrentState,
+      DWORD dwWin32ExitCode = NO_ERROR,
+      DWORD dwCheckPoint = 0,
+      DWORD dwWaitHint = 0
+    );
+    /* This function is called by the Main() and Control() functions to update the
+       service's status to the service control manager.
+     */
+
+
+    PBoolean ProcessCommand(const char * cmd);
+    // Process command line argument for controlling the service.
+
+    PBoolean CreateControlWindow(PBoolean createDebugWindow);
+    static LPARAM WINAPI StaticWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+    LPARAM WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+    void DebugOutput(const char * out);
+
+    class LogToWindow : public PSystemLogTarget
+    {
+      virtual void Output(PSystemLog::Level level, const char * msg);
+    };
+    friend class LogToWindow;
+
+    SERVICE_STATUS        m_status;
+    SERVICE_STATUS_HANDLE m_statusHandle;
+    HANDLE                m_startedEvent;
+    HANDLE                m_terminationEvent;
+    HWND                  m_controlWindow;
+    HWND                  m_debugWindow;
+
+    PString               m_description;
+#else // _WIN32
   public:
     ~PServiceProcess();
     virtual void HandleRunTimeSignal(int signal) override;
@@ -167,7 +254,7 @@ class PServiceProcess : public PProcess
     int  InitialiseService();
     PString pidFileToRemove;
     PBoolean isTerminating;
-#endif
+#endif // _WIN32
 };
 
 

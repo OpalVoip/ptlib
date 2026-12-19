@@ -39,7 +39,7 @@
 #include <ctype.h>
 #include <limits>
 #ifdef _WIN32
-#include <ptlib/msos/ptlib/debstrm.h>
+#include <ptlib/msos/debstrm.h>
 #if defined(_MSC_VER)
 #include <crtdbg.h>
 #endif

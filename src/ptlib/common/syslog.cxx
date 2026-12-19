@@ -429,7 +429,7 @@ void PSystemLogToNetwork::Output(PSystemLog::Level level, const char * msg)
 
 #if defined(_WIN32)
 
-#include <ptlib/msos/ptlib/debstrm.h>
+#include <ptlib/msos/debstrm.h>
 
 void PSystemLogToDebug::Output(PSystemLog::Level level, const char * msg)
 {

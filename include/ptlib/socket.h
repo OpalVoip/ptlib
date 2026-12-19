@@ -56,6 +56,9 @@ class PSocket : public PChannel
     PSocket();
 
   public:
+    /// Close the socket
+    ~PSocket();
+
   /**@name Socket establishment functions */
   //@{
     /**Connect a socket to a remote host on the specified port number. This is
@@ -462,7 +465,10 @@ class PSocket : public PChannel
       const Slice * slices,  // slices to write from
       size_t sliceCount
     );
-  //@}
+
+    virtual PBoolean Read(void * buf, PINDEX len);
+    virtual PBoolean Write(const void * buf, PINDEX len);
+    //@}
 
   protected:
     virtual PBoolean ConvertOSError(P_INT_PTR libcReturnValue, ErrorGroup group = LastGeneralError) override;
@@ -511,15 +517,19 @@ class PSocket : public PChannel
 
   // Member variables
     /// Port to be used by the socket when opening the channel.
-    WORD m_port;
+    uint16_t m_port;
 
 #ifdef _WIN32
-#include "msos/ptlib/socket.h"
+  public:
+    virtual PBoolean Close();
+    virtual PString GetErrorText(ErrorGroup group = NumErrorGroups) const;
+    static PString GetErrorText(Errors lastError, int osError = 0) { return PChannel::GetErrorText(lastError, osError); }
+
+  protected:
+    virtual HANDLE GetAsyncReadHandle() const;
+    virtual HANDLE GetAsyncWriteHandle() const;
 #else
   public:
-    virtual bool Read(void * ptr, PINDEX len) override;
-    virtual bool Write(const void * buf, PINDEX len) override;
-    ~PSocket();
     static unsigned NoBufferRetryCount;
 #endif
 };

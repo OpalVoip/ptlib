@@ -30,8 +30,8 @@
 #include <ptlib.h>
 #include <ptlib/pprocess.h>
 
-#include <ptlib/msos/ptlib/debstrm.h>
-#include <ptlib/msos/ptlib/pt_atl.h>
+#include <ptlib/msos/debstrm.h>
+#include <ptlib/msos/pt_atl.h>
 
 #include <process.h>
 #include <errors.h>

@@ -172,9 +172,9 @@
 #if P_USE_INLINES
 
 #ifdef _WIN32
-#include <ptlib/msos/ptlib/ptlib.inl>
+#include <ptlib/msos/ptlib.inl>
 #else
-#include <ptlib/unix/ptlib/ptlib.inl>
+#include <ptlib/unix/ptlib.inl>
 #endif
 #include <ptlib/osutil.inl>
 

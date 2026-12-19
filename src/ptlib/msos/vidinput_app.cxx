@@ -29,7 +29,7 @@
 
 #include <ptlib/vconvert.h>
 #include <ptclib/delaychan.h>
-#include <ptlib/msos/ptlib/vidinput_app.h>
+#include <ptlib/msos/vidinput_app.h>
 
 
 

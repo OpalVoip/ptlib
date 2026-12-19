@@ -34,7 +34,7 @@
 #define P_FORCE_STATIC_PLUGIN 1
 
 #include <ptlib/sound.h>
-#include <ptlib/msos/ptlib/sound_win32.h>
+#include <ptlib/msos/sound_win32.h>
 
 #include <math.h>
 
