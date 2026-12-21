@@ -115,6 +115,10 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 # /FS serialises writes to a shared vc*.pdb under parallel Debug compiles.
 if(MSVC)
   add_compile_options(/Zc:__cplusplus /FS)
+  # Maximum warning level. Drop CMake's default /W3 so /Wall does not clash (D9025).
+  string(REGEX REPLACE "/W[0-4]" "" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
+  string(REGEX REPLACE "/W[0-4]" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+  add_compile_options(/W4)
 endif()
 # cmake --build --parallel N is msbuild /m:N. That switch schedules projects,
 # and this tree is one vcxproj, so the sources would still compile one at a
