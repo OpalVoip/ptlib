@@ -506,7 +506,6 @@ int PServiceProcess::InternalMain(void *)
 
     SetTerminationValue(1);
     bool started;
-#if P_EXCEPTIONS
     try {
       started = OnStart();
     }
@@ -518,9 +517,6 @@ int PServiceProcess::InternalMain(void *)
       PAssertException("service process start", NULL);
       std::terminate();
     }
-#else
-    started = OnStart();
-#endif
 
     if (started) {
       SetTerminationValue(0);

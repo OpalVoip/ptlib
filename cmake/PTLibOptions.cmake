@@ -129,10 +129,13 @@ ptlib_feature(TIMERS "Timer support" ON)
 ptlib_feature(NETWORKING "Networking support" ON)
 ptlib_feature(AUDIO "Audio support" ON)
 ptlib_feature(VIDEO "Video device support" ${_on})
+ptlib_feature(DIRECTSOUND "Windows DirectSound support" ON "PTLIB_AUDIO")
 ptlib_feature(WAVFILE "WAV file support" ${_on} "PTLIB_AUDIO")
 ptlib_feature(VIDFILE "Video file support" ${_on} "PTLIB_VIDEO")
+ptlib_feature(DIRECTSHOW "Windows DirectShow support" ON "PTLIB_VIDEO")
+ptlib_feature(VFW_CAPTURE "Video for Windows support" ON "PTLIB_VIDEO")
+ptlib_feature(APPSHARE "Application sharing support" ${_on} "PTLIB_VIDEO")
 ptlib_feature(MEDIAFILE "Media file support" ON)
-ptlib_feature(APPSHARE "Application sharing support" OFF "PTLIB_VIDEO")
 ptlib_feature(SHM_VIDEO "Shared-memory video devices" OFF)
 ptlib_feature(SHM_AUDIO "Shared-memory audio devices" OFF)
 ptlib_feature(VCARD "vCard support" ${_keep} "PTLIB_URL")
@@ -1187,8 +1190,9 @@ endif()
 set(_simple
   EXCEPTIONS AUDIO VIDEO URL HTTP CONFIG_FILE HTTPFORMS HTTPSVC SSDP
   CYPHER VARTYPE GUID SCRIPTS SPOOLDIR SYSTEMLOG CHANNEL_UTILS TIMERS
-  NETWORKING WAVFILE VIDFILE MEDIAFILE APPSHARE VCARD ASN NAT STUN TURN STUNSRVR
-  PIPECHAN DTMF SOCKS FTP SNMP TELNET CLI SERIAL POP3SMTP
+  NETWORKING WAVFILE VIDFILE MEDIAFILE VCARD ASN NAT STUN TURN STUNSRVR
+  PIPECHAN DTMF SOCKS FTP SNMP TELNET CLI SERIAL POP3SMTP HAS_RDTSC
+  DIRECTSOUND VFW_CAPTURE DIRECTSHOW APPSHARE
   TEXT_TO_SPEECH SPEECH_RECOGNITION VXML VXML_VIDEO XMLRPC SOAP JABBER)
 foreach(feature IN LISTS _simple)
   if(PTLIB_${feature})

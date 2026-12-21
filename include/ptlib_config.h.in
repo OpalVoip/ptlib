@@ -66,17 +66,6 @@
   #undef    WINVER
 #endif
 
-#undef P_VERSION_HELPERS
-
-
-/////////////////////////////////////////////////
-//
-// Language stuff
-//
-
-#undef P_EXCEPTIONS
-#define P_USE_ASSERTS 1
-
 
 /////////////////////////////////////////////////
 //
@@ -117,6 +106,7 @@
 #undef P_HAS_WCHAR
 #if P_HAS_WCHAR
   #undef P_HAS_WOSTREAM
+  #undef P_HAS_ICONV
 #endif
 #undef P_HAS_SET_RDBUF
 
@@ -128,6 +118,8 @@
     #define PBYTE_ORDER PLITTLE_ENDIAN
   #endif
 #endif
+
+#undef USE_SYSTEM_SWAB
 
 
 /////////////////////////////////////////////////
@@ -222,38 +214,10 @@
 #undef P_DNS_RESOLVER 
 #undef P_HAS_RES_NINIT
 
-#undef P_HAS_IPV6
-
 
 /////////////////////////////////////////////////
 //
-// various platform specific features
-//
-
-#undef P_LPIA
-#undef USE_SYSTEM_SWAB
-#undef P_SHM_VIDEO
-#undef P_HAS_RDTSC
-
-#if P_HAS_WCHAR
-  #undef P_HAS_ICONV
-#endif
-
-#if defined(_WIN32)
-  #undef P_GQOS
-  #undef P_QWAVE
-  #undef P_QWAVE_DSCP
-
-  #undef P_ATL
-
-  #define _WIN32_DCOM 1
-  #define P_WIN_COM
-#endif 
-
-
-/////////////////////////////////////////////////
-//
-// various non-platform specific features
+// non-platform specific features
 //
 
 #undef PMEMORY_CHECK
@@ -282,23 +246,15 @@
 #undef P_CYPHER
 #undef P_VARTYPE
 #undef P_GUID
-#if P_GUID
-  #undef P_SPOOLDIR
-#endif
+#undef P_SPOOLDIR
 #undef P_SYSTEMLOG
 #undef P_CHANNEL_UTILS
 #undef P_NETWORKING
+#undef P_MEDIAFILE
+#undef P_VIDFILE
 
 #if P_ASN
   #undef P_SNMP
-#endif
-
-/* Sources test P_SSL. CMake writes that macro. Unix configure still
-   writes P_OPENSSL, which is accepted here so both builds enable SSL. */
-#undef P_SSL
-#undef P_OPENSSL
-#if defined(P_OPENSSL) && !defined(P_SSL)
-  #define P_SSL 1
 #endif
 
 #undef P_NAT
@@ -327,24 +283,15 @@
   #endif
 #endif
 
-#undef P_MEDIAFILE
-#undef P_VIDFILE
-#undef P_PORTAUDIO
-#undef P_PORTMIXER
-
-#undef P_PCAP
-// For backward compatibility, should always be present now
-#define P_SSL_AES 1
-
 #if P_VARTYPE
   #undef P_SCRIPTS
 #endif
 
 
-#if P_SCRIPTS
-  #undef P_LUA
-  #undef P_V8
-#endif // P_SCRIPTS
+/////////////////////////////////////////////////
+//
+// Dependent package specific features
+//
 
 #undef P_EXPAT
 #undef P_EXPAT_POSITION64
@@ -353,49 +300,67 @@
 #undef P_SASL
 #undef P_HAS_SASL_SASL_H
 #undef P_OPENLDAP
+#undef P_FFMPEG
+#undef P_GSTREAMER
+#undef P_AWS_SDK
+#undef P_PCAP
+#undef P_PORTAUDIO
+#undef P_PORTMIXER
+
+/* Sources test P_SSL. CMake writes that macro. Unix configure still
+   writes P_OPENSSL, which is accepted here so both builds enable SSL. */
+#undef P_SSL
+#undef P_OPENSSL
+#if defined(P_OPENSSL) && !defined(P_SSL)
+  #define P_SSL 1
+#endif
+
+#if P_SCRIPTS
+  #undef P_LUA
+  #undef P_V8
+#endif // P_SCRIPTS
 
 #if P_TEXT_TO_SPEECH
   #define P_TTS P_TEXT_TO_SPEECH
   #undef P_FESTIVAL
 #endif
 
-#if P_TEXT_TO_SPEECH || P_SPEECH_RECOGNITION
-  #undef P_SAPI
-#endif
-
 #if P_VIDEO
   #undef P_SDL
-
-  #undef P_APPSHARE
+  #undef P_SHM_VIDEO
 #endif
 
-#undef P_FFMPEG
 
-#if P_FFMPEG
-  #define P_JPEG_DECODER 1
-#endif
+/////////////////////////////////////////////////
+//
+// various platform specific features
+//
 
-#undef P_GSTREAMER
-#undef P_AWS_SDK
+#undef P_HAS_IPV6
+#undef P_HAS_RDTSC
 
-#if P_AUDIO
-  #undef P_DIRECTSOUND
-  #undef P_DIRECTSOUND_DXERR_H
-  #undef P_DIRECTSOUND_LIB
-#endif
+#if defined(_WIN32)
+  #undef P_GQOS
+  #undef P_QWAVE
+  #undef P_QWAVE_DSCP
 
-#if P_VIDEO
-    #define P_VFW_CAPTURE 1
+  #if P_AUDIO
+    #undef P_DIRECTSOUND
+    #undef P_DIRECTSOUND_DXERR_H
+  #endif
+
+  #if P_VIDEO
+    #undef P_VFW_CAPTURE
     #undef P_DIRECTSHOW
-    #if WINVER < 0x502
-      #undef P_DIRECTSHOW_QEDIT_H
-    #endif
-#endif // P_VIDEO
+    #undef P_APPSHARE
+  #endif // P_VIDEO
 
-#undef P_MEDIALIB
+  #if P_TEXT_TO_SPEECH || P_SPEECH_RECOGNITION
+    #undef P_SAPI
+  #endif
+#endif // _WIN32
 
 
 #endif // _PTLIB_CONFIG_H
-
 
 // End Of File ///////////////////////////////////////////////////////////////

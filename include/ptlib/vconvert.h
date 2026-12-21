@@ -363,7 +363,7 @@ PBoolean cls::Convert(const BYTE *srcFrameBuffer, BYTE *dstFrameBuffer, PINDEX *
 
 
 
-#if P_JPEG_DECODER
+#if P_FFMPEG
 
 /**Class to convert a JPEG image to other formats.
    Simplest usage is to load to a YUV420P buffer:
@@ -429,7 +429,7 @@ class PJPEGConverter : public PColourConverter
     );
 };
 
-#endif  // P_JPEG_DECODER
+#endif  // P_FFMPEG
 
 #endif // P_VIDEO
 

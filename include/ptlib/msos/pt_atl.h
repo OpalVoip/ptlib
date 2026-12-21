@@ -27,14 +27,12 @@
 #ifndef PTLIB_ATL_H
 #define PTLIB_ATL_H
 
-#ifdef P_WIN_COM
-
 #ifndef __MINGW32__
   #include <comdef.h>
   #include <initguid.h>
 #endif
 
-#ifdef P_ATL
+#if _MSC_VER > 1700
   #pragma warning(disable:4127)
   #include <cguid.h>
   #define DELETE P_WINDOWS_DELETE
@@ -199,7 +197,5 @@ struct PComVariant : public VARIANT
 
   PString AsString() const { PStringStream s; s<<*this; return s; }
 };
-
-#endif // P_WIN_COM
 
 #endif //PTLIB_ATL_H

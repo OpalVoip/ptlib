@@ -41,10 +41,7 @@
 #ifdef _MSC_VER
   #pragma comment(lib, "mpr.lib")
   #pragma comment(lib, "Shell32.lib")
-
-  #ifdef P_WIN_COM
-    #pragma comment(lib, "ole32.lib")
-  #endif
+  #pragma comment(lib, "ole32.lib")
 
   #if P_DIRECTSHOW
     #pragma comment(lib, "quartz.lib")
@@ -53,9 +50,7 @@
   #pragma comment(lib, "Psapi.lib")
 #endif
 
-#if P_VERSION_HELPERS
-  #include <versionhelpers.h>
-#endif
+#include <versionhelpers.h>
 
 #define new PNEW
 
@@ -768,9 +763,7 @@ PThread::PThread(bool isProcess)
   , m_originalStackSize(0)
   , m_threadId(GetCurrentThreadId())
   , m_uniqueId(m_threadId)
-#if defined(P_WIN_COM)
   , m_comInitialised(false)
-#endif
 {
   if (isProcess) {
     m_threadHandle = GetCurrentThread();
@@ -790,9 +783,7 @@ PThread::PThread(PINDEX stackSize,
   : m_type(deletion == AutoDeleteThread ? e_IsAutoDelete : e_IsManualDelete)
   , m_originalStackSize(std::max(stackSize, (PINDEX)65535))
   , m_threadName(name)
-#if defined(P_WIN_COM)
   , m_comInitialised(false)
-#endif
 {
   PAssert(m_originalStackSize > 0, PInvalidParameter);
 
@@ -807,7 +798,6 @@ PThread::PThread(PINDEX stackSize,
 }
 
 
-#ifdef P_WIN_COM
 static atomic<bool> s_securityInitialised(false);
 
 bool PThread::CoInitialise()
@@ -907,8 +897,7 @@ std::ostream & operator<<(std::ostream & strm, const PComVariant & var)
   return strm;
 }
 
-#endif // P_WIN_COM
-
+///////////////////////////////////////////////////////////////////////////////
 
 __inline static PNanoSeconds GetNanoFromFileTime(const FILETIME & ft)
 {
@@ -970,10 +959,8 @@ void PThread::InternalDestroy()
   else
     m_threadHandle.Close();
 
-#if defined(P_WIN_COM)
   if (m_comInitialised)
     ::CoUninitialize();
-#endif
 }
 
 
@@ -1125,7 +1112,6 @@ static bool RealGetVersion(POSVERSIONINFOW info)
       return true;
   }
 
-#ifdef P_VERSION_HELPERS
   info->dwPlatformId = VER_PLATFORM_WIN32_NT;
   if (IsWindows8Point1OrGreater()) {
     info->dwMajorVersion = 8;
@@ -1163,9 +1149,6 @@ static bool RealGetVersion(POSVERSIONINFOW info)
     return true;
   }
   return false;
-#else
-  return GetVersionExW(info);
-#endif
 }
 
 
@@ -1275,7 +1258,6 @@ PString PProcess::GetOSVersion()
 
 bool PProcess::IsOSVersion(unsigned major, unsigned minor, unsigned build)
 {
-#if P_VERSION_HELPERS
   OSVERSIONINFOEXW osvi = { sizeof(osvi), 0, 0, 0, 0, { 0 }, 0, 0 };
   DWORDLONG        const dwlConditionMask = VerSetConditionMask(
     VerSetConditionMask(
@@ -1289,23 +1271,6 @@ bool PProcess::IsOSVersion(unsigned major, unsigned minor, unsigned build)
   osvi.wServicePackMajor = (WORD)build;
 
   return VerifyVersionInfoW(&osvi, VER_MAJORVERSION | VER_MINORVERSION | VER_SERVICEPACKMAJOR, dwlConditionMask) != FALSE;
-#else
-  OSVERSIONINFO info;
-  info.dwOSVersionInfoSize = sizeof(info);
-  GetVersionEx(&info);
-
-  if (info.dwMajorVersion < major)
-    return false;
-  if (info.dwMajorVersion > major)
-    return true;
-
-  if (info.dwMinorVersion < minor)
-    return false;
-  if (info.dwMinorVersion > minor)
-    return true;
-
-  return info.dwBuildNumber >= build;
-#endif // P_VERSION_HELPERS
 }
 
 

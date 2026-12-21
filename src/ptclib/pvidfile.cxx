@@ -632,8 +632,6 @@ PFACTORY_SYNONYM(PVideoFileFactory, PBMPFile, dib, ".dib");
 
 ///////////////////////////////////////////////////////////////////////////////
 
-#if P_JPEG_DECODER
-
 /**A file containing a JPEG image, which is repeatedly output.
   */
 class PJPEGFile : public PStillImageVideoFile
@@ -673,7 +671,6 @@ PFACTORY_CREATE(PVideoFileFactory, PJPEGFile, ".jpg");
 PFACTORY_SYNONYM(PVideoFileFactory, PJPEGFile, jpeg, ".jpeg");
 
 
-#endif  // P_JPEG_DECODER
 #endif  // P_FFMPEG
 #endif  // P_VIDFILE
 #endif  // P_VIDEO

@@ -48,10 +48,6 @@
   };
 #endif // P_FFMPEG
 
-#ifdef P_MEDIALIB
-  #include <mlib.h>
-#endif
-
 #if _MSC_VER
   #pragma intrinsic(memcpy)
 #if P_64BIT
@@ -3028,7 +3024,7 @@ PRAGMA_OPTIMISE_DEFAULT()
 
 ///////////////////////////////////////////////////////////////////////////////
 
-#if P_JPEG_DECODER
+#if P_FFMPEG
 
 struct PJPEGConverter::Context
 {
@@ -3378,7 +3374,7 @@ JPEG_CONVERTER(MJPEG, BGR32)
 JPEG_CONVERTER(JPEG,  BGR32)
 #endif
 
-#endif // P_JPEG_DECODER
+#endif // P_FFMPEG
 
 #endif // P_VIDEO
 

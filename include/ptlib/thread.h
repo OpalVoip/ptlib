@@ -514,12 +514,10 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
   private:
     static UINT __stdcall MainFunction(void * thread);
 
-  #if defined(P_WIN_COM)
     public:
       bool CoInitialise();
     private:
       bool m_comInitialised;
-  #endif
 #else // _WIN32
   public:
     int PXBlockOnChildTerminate(int pid, const PTimeInterval & timeout);

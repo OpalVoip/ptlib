@@ -379,11 +379,7 @@
 #endif // __MINGW32__
 
 
-  static const char ActionMessage[] = "<A>bort, <B>reak, "
-  #if P_EXCEPTIONS
-                                      "<T>hrow exception, "
-  #endif
-                                      "<I>gnore";
+static const char ActionMessage[] = "<A>bort, <B>reak, T>hrow exception, <I>gnore";
 
 static bool AssertAction(int c, const char * msg)
 {
@@ -402,12 +398,10 @@ static bool AssertAction(int c, const char * msg)
       PBreakToDebugger();
       return false; // Then ignore it
 
-  #if P_EXCEPTIONS
       case 't' :
       case 'T' :
         PError << "\nThrowing exception.\n";
         throw std::runtime_error(msg);
-  #endif
 
     case 'I':
     case 'i':

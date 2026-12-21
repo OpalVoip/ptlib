@@ -438,9 +438,7 @@
 #else
 
   static const char ActionMessage[] = "<A>bort, <C>ore dump, "
-  #if P_EXCEPTIONS
                                       "<T>hrow exception, "
-  #endif
   #ifdef _DEBUG
                                       "<D>ebug, "
   #endif
@@ -455,13 +453,11 @@
         abort();
         return true;
 
-  #if P_EXCEPTIONS
       case 't' :
       case 'T' :
         PError << "\nThrowing exception.\n";
         throw std::runtime_error(msg);
         return true;
-  #endif
         
   #ifdef _DEBUG
       case 'd' :

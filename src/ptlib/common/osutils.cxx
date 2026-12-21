@@ -2485,7 +2485,6 @@ int PProcess::InternalMain(void *)
     return m_terminationValue;
 #endif
 
-#if P_EXCEPTIONS
   try {
     Main();
   }
@@ -2497,9 +2496,6 @@ int PProcess::InternalMain(void *)
     PAssertAlways(PSTRSTRM("Exception caught in process main, terminating"));
     AbortProcess(137);
   }
-#else
-  Main();
-#endif
 
   return m_terminationValue;
 }
@@ -3531,7 +3527,6 @@ void PThread::InternalThreadMain()
 
   PProcess & process = PProcess::Current();
 
-#if P_EXCEPTIONS
   try {
     process.OnThreadStart(*this);
     Main();
@@ -3549,11 +3544,6 @@ void PThread::InternalThreadMain()
     AppendCrashLog(msg.str().c_str());
     PAssertException(msg.str().c_str(), NULL);
   }
-#else
-  process.OnThreadStart(*this);
-  Main();
-  process.OnThreadEnded(*this);
-#endif
 
   InternalPostMain();
 }
