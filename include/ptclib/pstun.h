@@ -759,19 +759,19 @@ class PTURNUDPSocket : public PSTUNUDPSocket, public PSTUN
     );
     ~PTURNUDPSocket();
 
-    virtual const char * GetNatName() const;
+    virtual const char * GetNatName() const override;
 
-    virtual bool Close();
+    virtual bool Close() override;
 
-    virtual void GetCandidateInfo(PNatCandidate & candidate);
+    virtual void GetCandidateInfo(PNatCandidate & candidate) override;
 
     int OpenTURN(PTURNClient & client);
 
   protected:
-    bool InternalGetLocalAddress(PIPSocketAddressAndPort & addr);
-    bool InternalWriteTo(const Slice * slices, size_t sliceCount, const PIPSocketAddressAndPort & ipAndPort);
-    bool InternalReadFrom(Slice * slices, size_t sliceCount, PIPSocketAddressAndPort & ipAndPort);
-    bool InternalSetSendAddress(const PIPSocketAddressAndPort & addr, int mtuDiscovery = -1);
+    bool InternalGetLocalAddress(PIPSocketAddressAndPort & addr) override;
+    bool InternalWriteTo(const Slice * slices, size_t sliceCount, const PIPSocketAddressAndPort & ipAndPort) override;
+    bool InternalReadFrom(Slice * slices, size_t sliceCount, PIPSocketAddressAndPort & ipAndPort) override;
+    bool InternalSetSendAddress(const PIPSocketAddressAndPort & addr, int mtuDiscovery = -1) override;
     void InternalGetSendAddress(PIPSocketAddressAndPort & addr);
 
     bool m_allocationMade;

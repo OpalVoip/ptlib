@@ -1140,7 +1140,7 @@ class NetLinkRouteTableDetector : public PIPSocket::RouteTableDetector
         close(m_fdCancel[1]);
     }
 
-    bool Wait(const PTimeInterval & timeout)
+    bool Wait(const PTimeInterval & timeout) override
     {
       if (m_fdCancel[0] == -1)
         return false;
@@ -1194,7 +1194,7 @@ class NetLinkRouteTableDetector : public PIPSocket::RouteTableDetector
       return false;
     }
 
-    void Cancel()
+    void Cancel() override
     {
       PAssert(write(m_fdCancel[1], "", 1) == 1, POperatingSystemError);
     }
@@ -1325,12 +1325,12 @@ class ReachabilityRouteTableDetector : public PIPSocket::RouteTableDetector
 			CFRelease(target_async);
 	}
 
-    bool Wait(const PTimeInterval & timeout)
+    bool Wait(const PTimeInterval & timeout) override
     {
       return !m_cancel.Wait(timeout);
     }
 
-    void Cancel()
+    void Cancel() override
     {
       m_cancel.Signal();
     }
@@ -1350,12 +1350,12 @@ PIPSocket::RouteTableDetector * PIPSocket::CreateRouteTableDetector()
 class DummyRouteTableDetector : public PIPSocket::RouteTableDetector
 {
   public:
-    bool Wait(const PTimeInterval & timeout)
+    bool Wait(const PTimeInterval & timeout) override
     {
       return !m_cancel.Wait(timeout);
     }
 
-    void Cancel()
+    void Cancel() override
     {
       m_cancel.Signal();
     }

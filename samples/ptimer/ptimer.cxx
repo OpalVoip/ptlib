@@ -47,7 +47,7 @@ public:
   void StartRunning(PSyncPoint * _exitFlag, PINDEX delayMs);
 
   /**Method called when this timer finishes */
-  virtual void OnTimeout();
+  virtual void OnTimeout() override;
 
 protected:
   /**The flag to mark the end of this timer */
@@ -152,7 +152,7 @@ public:
     return iteration;
   }
 
-  virtual void Terminate()
+  virtual void Terminate() override
   {
     keepGoing = false;
   }
@@ -252,7 +252,7 @@ public:
     : sync(_sync)
   {
   }
-  void OnTimeout()
+  void OnTimeout() override
   {
     sync.Signal();
   }
@@ -353,7 +353,7 @@ public:
     destroyed = true;
   }
 protected:
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     PThread::Sleep(5000);
     if (TestTimer::destroyed)
@@ -386,7 +386,7 @@ public:
   {
   }
 protected:
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     if (IsRunning())
       cerr << "Error!!! One shot timer must be stopped in OnTimeout" << endl;
@@ -417,7 +417,7 @@ public:
     RunContinuous(1000);
   }
 protected:
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     if (!IsRunning())
       cerr << "Error!!! Continuous timer must be running in OnTimeout" << endl;
@@ -451,7 +451,7 @@ public:
   {
   }
 protected:
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     if (m_shots > 0)
     {
@@ -505,7 +505,7 @@ public:
   }
 
 protected:
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     m_sync.Signal();
     if (m_shots == 0)
@@ -657,7 +657,7 @@ public:
   {
     return PRandom::Number(maxSec) * 100;
   }
-  void Main()
+  void Main() override
   {
     ++m_counter;
     while (m_iteration--)
@@ -732,7 +732,7 @@ class MultiTimer : public PTimer
     {
       PTRACE(4, "Timer: " << *this << " started");
     }
-    void OnTimeout()
+    void OnTimeout() override
     {
       m_end.SetCurrentTime();
       PTRACE(4, "Timer: " << *this << " OnTimeout");
@@ -798,7 +798,7 @@ public:
     Stop();
     destructed = true;
   }
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     cout << "Simulate long work: " << interval << " ms" << endl;
     PThread::Sleep(interval);
@@ -820,7 +820,7 @@ public:
     , m_sync(_sync)
   {
   }
-  void Main()
+  void Main() override
   {
     bool flag = false;
     SlowTimer* st = new SlowTimer(flag);
@@ -888,7 +888,7 @@ public:
     : MyTimerTester(sync)
   {
   }
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     cout << "Why we are here???" << endl;
     MyTimerTester::OnTimeout();
@@ -950,7 +950,7 @@ public:
   {
     RunContinuous(aTimeout);
   }
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     Stop();
     MyTimerTester::OnTimeout();
@@ -978,7 +978,7 @@ public:
   {
     RunContinuous(aTimeout);
   }
-  virtual void OnTimeout()
+  virtual void OnTimeout() override
   {
     SetInterval(10000);
     MyTimerTester::OnTimeout();

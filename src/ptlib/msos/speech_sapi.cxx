@@ -280,7 +280,7 @@ class PTextToSpeech_SAPI : public PTextToSpeech, protected PSpStreamFormat
     }
 
 
-    virtual PStringArray GetVoiceList()
+    virtual PStringArray GetVoiceList() override
     {
       //Enumerate the available voices 
       PStringArray voiceList;
@@ -316,7 +316,7 @@ class PTextToSpeech_SAPI : public PTextToSpeech, protected PSpStreamFormat
     }
 
 
-    virtual bool InternalSetVoice(PStringOptions & voice)
+    virtual bool InternalSetVoice(PStringOptions & voice) override
     {
       if (!IsOpen())
         return true;
@@ -343,25 +343,25 @@ class PTextToSpeech_SAPI : public PTextToSpeech, protected PSpStreamFormat
     }
 
 
-    virtual bool SetSampleRate(unsigned rate)
+    virtual bool SetSampleRate(unsigned rate) override
     {
       return PSpStreamFormat::SetSampleRate(rate);
     }
 
 
-    virtual unsigned GetSampleRate() const
+    virtual unsigned GetSampleRate() const override
     {
       return PSpStreamFormat::GetSampleRate();
     }
 
 
-    virtual bool SetChannels(unsigned channels)
+    virtual bool SetChannels(unsigned channels) override
     {
       return PSpStreamFormat::SetChannels(channels);
     }
 
 
-    virtual unsigned GetChannels() const
+    virtual unsigned GetChannels() const override
     {
       return PSpStreamFormat::GetChannels();
     }
@@ -373,13 +373,13 @@ class PTextToSpeech_SAPI : public PTextToSpeech, protected PSpStreamFormat
     }
 
 
-    unsigned GetVolume() const
+    unsigned GetVolume() const override
     {
       return 100;
     }
 
 
-    bool OpenFile(const PFilePath & fn)
+    bool OpenFile(const PFilePath & fn) override
     {
       PThread::Current()->CoInitialise();
 
@@ -399,13 +399,13 @@ class PTextToSpeech_SAPI : public PTextToSpeech, protected PSpStreamFormat
     }
 
 
-    bool IsOpen() const
+    bool IsOpen() const override
     {
       return m_opened;
     }
 
 
-    bool Close()
+    bool Close() override
     {
       if (!m_opened)
         return false;
@@ -419,7 +419,7 @@ class PTextToSpeech_SAPI : public PTextToSpeech, protected PSpStreamFormat
     }
 
 
-    bool Speak(const PString & text, TextType hint)
+    bool Speak(const PString & text, TextType hint) override
     {
       if (!IsOpen())
         return false;
@@ -490,31 +490,31 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
       Close();
     }
 
-    virtual bool SetSampleRate(unsigned rate)
+    virtual bool SetSampleRate(unsigned rate) override
     {
       return PSpStreamFormat::SetSampleRate(rate);
     }
 
 
-    virtual unsigned GetSampleRate() const
+    virtual unsigned GetSampleRate() const override
     {
       return PSpStreamFormat::GetSampleRate();
     }
 
 
-    virtual bool SetChannels(unsigned channels)
+    virtual bool SetChannels(unsigned channels) override
     {
       return PSpStreamFormat::SetChannels(channels);
     }
 
 
-    virtual unsigned GetChannels() const
+    virtual unsigned GetChannels() const override
     {
       return PSpStreamFormat::GetChannels();
     }
 
 
-    virtual bool SetLanguage(const PString & language)
+    virtual bool SetLanguage(const PString & language) override
     {
       // TODO: Check if valid language string
       m_language = language;
@@ -522,12 +522,12 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
     }
 
 
-    virtual PString GetLanguage() const
+    virtual PString GetLanguage() const override
     {
       return m_language;
     }
 
-    virtual bool CreateVocabulary(const PString & /*name*/, const PStringArray & /*words*/)
+    virtual bool CreateVocabulary(const PString & /*name*/, const PStringArray & /*words*/) override
     {
         /*
         WORD langId = MAKELANGID(LANG_FRENCH, SUBLANG_FRENCH);
@@ -557,7 +557,7 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
         */
     }
 
-    virtual bool Open(const Notifier & notifier)
+    virtual bool Open(const Notifier & notifier) override
     {
       m_notifier = notifier;
 
@@ -582,13 +582,13 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
     }
 
 
-    virtual bool IsOpen() const
+    virtual bool IsOpen() const override
     {
       return m_opened;
     }
 
 
-    virtual bool Close()
+    virtual bool Close() override
     {
       if (!m_opened)
         return false;
@@ -654,7 +654,7 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
     }
 
 
-    virtual bool Listen(const PFilePath & fn)
+    virtual bool Listen(const PFilePath & fn) override
     {
       if (m_cpMemoryStream) {
         PAssertAlways("Listening to stream!");
@@ -680,7 +680,7 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
     }
 
 
-    virtual bool Listen(const short * samples, size_t sampleCount)
+    virtual bool Listen(const short * samples, size_t sampleCount) override
     {
       if (m_cpStream) {
         PAssertAlways("Listening to file!");

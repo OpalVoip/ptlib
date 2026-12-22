@@ -33,10 +33,10 @@ class MySNMPServer : public PSNMPServer
     MySNMPServer();
     ~MySNMPServer();
 
-    virtual PBoolean Authorise(const PIPSocket::Address & received);
-	virtual PBoolean ConfirmCommunity(PASN_OctetString & community);
-	virtual PBoolean OnGetRequest(PINDEX reqID, PSNMP::BindingList & vars, PSNMP::ErrorType & errCode);
-    virtual PBoolean ConfirmVersion(PASN_Integer vers);
+    virtual PBoolean Authorise(const PIPSocket::Address & received) override;
+	virtual PBoolean ConfirmCommunity(PASN_OctetString & community) override;
+	virtual PBoolean OnGetRequest(PINDEX reqID, PSNMP::BindingList & vars, PSNMP::ErrorType & errCode) override;
+    virtual PBoolean ConfirmVersion(PASN_Integer vers) override;
 
   protected:
     PRFC1155_SimpleSyntax sys_description;

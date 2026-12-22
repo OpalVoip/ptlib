@@ -11,28 +11,28 @@ class PSoundChannelALSA : public PSoundChannel {
   ~PSoundChannelALSA();
   static PStringArray GetDeviceNames(PSoundChannel::Directions);
   static PString GetDefaultDevice(PSoundChannel::Directions);
-  bool Open(const Params & params);
-  PString GetName() const { return device; }
-  PBoolean Close();
-  PBoolean Write(const void * buf, PINDEX len);
-  PBoolean Read(void * buf, PINDEX len);
-  PBoolean SetFormat(unsigned numChannels, unsigned sampleRate, unsigned bitsPerSample);
-  unsigned GetChannels() const;
-  unsigned GetSampleRate() const;
-  unsigned GetSampleSize() const;
-  PBoolean SetBuffers(PINDEX size, PINDEX count);
-  PBoolean GetBuffers(PINDEX & size, PINDEX & count);
-  PBoolean HasPlayCompleted();
-  PBoolean WaitForPlayCompletion();
-  PBoolean StartRecording();
-  PBoolean IsRecordBufferFull();
-  PBoolean AreAllRecordBuffersFull();
-  PBoolean WaitForRecordBufferFull();
-  PBoolean WaitForAllRecordBuffersFull();
-  PBoolean Abort();
+  bool Open(const Params & params) override;
+  PString GetName() const override { return device; }
+  PBoolean Close() override;
+  PBoolean Write(const void * buf, PINDEX len) override;
+  PBoolean Read(void * buf, PINDEX len) override;
+  PBoolean SetFormat(unsigned numChannels, unsigned sampleRate, unsigned bitsPerSample) override;
+  unsigned GetChannels() const override;
+  unsigned GetSampleRate() const override;
+  unsigned GetSampleSize() const override;
+  PBoolean SetBuffers(PINDEX size, PINDEX count) override;
+  PBoolean GetBuffers(PINDEX & size, PINDEX & count) override;
+  PBoolean HasPlayCompleted() override;
+  PBoolean WaitForPlayCompletion() override;
+  PBoolean StartRecording() override;
+  PBoolean IsRecordBufferFull() override;
+  PBoolean AreAllRecordBuffersFull() override;
+  PBoolean WaitForRecordBufferFull() override;
+  PBoolean WaitForAllRecordBuffersFull() override;
+  PBoolean Abort() override;
   PBoolean SetVolume(unsigned);
-  PBoolean GetVolume(unsigned &);
-  PBoolean IsOpen() const;
+  PBoolean GetVolume(unsigned &) override;
+  PBoolean IsOpen() const override;
 
  private:
   static void UpdateDictionary(PSoundChannel::Directions);

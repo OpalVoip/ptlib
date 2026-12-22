@@ -114,7 +114,7 @@ struct PHTTPClient_DummyProcessor : public PHTTPContentProcessor
   }
 
 
-  virtual void * GetBuffer(PINDEX & size)
+  virtual void * GetBuffer(PINDEX & size) override
   {
     if (m_reader) {
       size = sizeof(m_body);
@@ -140,7 +140,7 @@ struct PHTTPClient_StringReader : public PHTTPContentProcessor
   {
   }
 
-  virtual void * GetBuffer(PINDEX & size)
+  virtual void * GetBuffer(PINDEX & size) override
   {
     PINDEX oldLength = m_body.GetLength();
     if (oldLength >= m_maxLength) {
@@ -167,7 +167,7 @@ struct PHTTPClient_StringWriter : public PHTTPContentProcessor
   {
   }
 
-  virtual void * GetBuffer(PINDEX & size)
+  virtual void * GetBuffer(PINDEX & size) override
   {
     if (m_written)
       return NULL;
@@ -177,7 +177,7 @@ struct PHTTPClient_StringWriter : public PHTTPContentProcessor
     return m_body.GetPointerAndSetLength(size);
   }
 
-  virtual void Reset()
+  virtual void Reset() override
   {
     m_written = false;
   }
@@ -197,7 +197,7 @@ struct PHTTPClient_BinaryReader : public PHTTPContentProcessor
   {
   }
 
-  virtual void * GetBuffer(PINDEX & size)
+  virtual void * GetBuffer(PINDEX & size) override
   {
     PINDEX oldSize = m_body.GetSize();
     if (oldSize >= m_maxSize) {
@@ -224,7 +224,7 @@ struct PHTTPClient_BinaryWriter : public PHTTPContentProcessor
   {
   }
 
-  virtual void * GetBuffer(PINDEX & size)
+  virtual void * GetBuffer(PINDEX & size) override
   {
     if (m_written)
       return NULL;
@@ -234,7 +234,7 @@ struct PHTTPClient_BinaryWriter : public PHTTPContentProcessor
     return m_body.GetPointer();
   }
 
-  virtual void Reset()
+  virtual void Reset() override
   {
     m_written = false;
   }
@@ -252,7 +252,7 @@ struct PHTTPClient_FileWriter : public PHTTPContentProcessor
   {
   }
 
-  virtual void * GetBuffer(PINDEX & size)
+  virtual void * GetBuffer(PINDEX & size) override
   {
     if (!m_file.IsOpen())
       return NULL;
@@ -265,7 +265,7 @@ struct PHTTPClient_FileWriter : public PHTTPContentProcessor
     return NULL;
   }
 
-  virtual void Reset()
+  virtual void Reset() override
   {
     m_file.Open();
   }

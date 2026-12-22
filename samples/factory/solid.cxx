@@ -3,7 +3,7 @@
 class MySolidClass : public MyAbstractClass
 {
   public:
-    PString Function()
+    PString Function() override
     { return "Solid"; }
 };
 
@@ -12,7 +12,7 @@ PFactory<MyAbstractClass>::Worker<MySolidClass> solidFactory("solid", true);
 class MySolid2Class : public MyAbstractClass
 {
   public:
-    PString Function()
+    PString Function() override
     { return "Solid2"; }
 };
 

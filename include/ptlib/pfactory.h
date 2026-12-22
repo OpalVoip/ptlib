@@ -224,7 +224,7 @@ class PFactoryTemplate : public PFactoryBase
       friend class PFactoryTemplate;
     };
 
-    virtual void DestroySingletons()
+    virtual void DestroySingletons() override
     {
       for (WorkerIter_T it = m_workers.begin(); it != m_workers.end(); ++it)
         it->second.m_worker->DestroySingleton();

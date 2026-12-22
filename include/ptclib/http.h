@@ -434,10 +434,10 @@ class PHTTPClientAuthenticator : public PHTTPClientAuthentication::AuthObject
       PMIMEInfo & mime, 
       PHTTPContentProcessor & processor
     );
-    virtual PMIMEInfo & GetMIME();
-    virtual PString GetURI();
-    virtual PHTTPContentProcessor * GetContentProcessor();
-    virtual PString GetMethod();
+    virtual PMIMEInfo & GetMIME() override;
+    virtual PString GetURI() override;
+    virtual PHTTPContentProcessor * GetContentProcessor() override;
+    virtual PString GetMethod() override;
   protected:
     PString m_method;
     PString m_uri;

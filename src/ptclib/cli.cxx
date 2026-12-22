@@ -1372,7 +1372,7 @@ public:
   }
 
 
-  virtual bool FillChar(unsigned row, unsigned col, char ch, unsigned count)
+  virtual bool FillChar(unsigned row, unsigned col, char ch, unsigned count) override
   {
     while (count-- > 0) {
       if (mvwaddch(m_inner, row, col, ch) == ERR) {
@@ -1462,7 +1462,7 @@ public:
   }
 
 
-  virtual void SetPosition(unsigned row, unsigned col)
+  virtual void SetPosition(unsigned row, unsigned col) override
   {
     unsigned rows, cols;
     getmaxyx(m_outer, rows, cols);
@@ -1470,7 +1470,7 @@ public:
 }
 
 
-  virtual void GetPosition(unsigned & row, unsigned & col)
+  virtual void GetPosition(unsigned & row, unsigned & col) override
   {
     getbegyx(m_outer, row, col);
   }
@@ -1484,25 +1484,25 @@ public:
   }
 
 
-  virtual void GetSize(unsigned & rows, unsigned & cols, bool includeBorder)
+  virtual void GetSize(unsigned & rows, unsigned & cols, bool includeBorder) override
   {
     getmaxyx(includeBorder ? m_outer : m_inner, rows, cols);
   }
 
 
-  virtual void SetCursor(unsigned row, unsigned col)
+  virtual void SetCursor(unsigned row, unsigned col) override
   {
     wmove(m_inner, row, col);
   }
 
 
-  virtual void GetCursor(unsigned & row, unsigned & col)
+  virtual void GetCursor(unsigned & row, unsigned & col) override
   {
     getyx(m_inner, row, col);
   }
 
 
-  void Refresh()
+  void Refresh() override
   {
     PTRACE(5, "Refresh for window " << this);
     flush();
@@ -1511,13 +1511,13 @@ public:
   }
 
 
-  virtual void Clear()
+  virtual void Clear() override
   {
     werase(m_inner);
   }
 
 
-  virtual void Scroll(int n)
+  virtual void Scroll(int n) override
   {
     scrollok(m_inner, TRUE);
     wscrl(m_inner, n);
@@ -1590,7 +1590,7 @@ public:
   }
 
 
-  virtual void SetPosition(unsigned row, unsigned col)
+  virtual void SetPosition(unsigned row, unsigned col) override
   {
     unsigned maxRows, maxCols;
     m_owner.GetScreenSize(maxRows, maxCols);
@@ -1605,7 +1605,7 @@ public:
   }
 
 
-  virtual void GetPosition(unsigned & row, unsigned & col)
+  virtual void GetPosition(unsigned & row, unsigned & col) override
   {
     row = m_positionRow;
     col = m_positionCol;
@@ -1631,7 +1631,7 @@ public:
   }
 
 
-  virtual void GetSize(unsigned & rows, unsigned & cols, bool includeBorder)
+  virtual void GetSize(unsigned & rows, unsigned & cols, bool includeBorder) override
   {
     rows = m_sizeRows;
     cols = m_sizeCols;
@@ -1681,7 +1681,7 @@ public:
     return pos;
   }
 
-  virtual void SetCursor(unsigned row, unsigned col)
+  virtual void SetCursor(unsigned row, unsigned col) override
   {
     m_cursorRow = std::min(row, m_sizeRows);
     m_cursorCol = std::min(col, m_sizeCols);
@@ -1691,14 +1691,14 @@ public:
   }
 
 
-  virtual void GetCursor(unsigned & row, unsigned & col)
+  virtual void GetCursor(unsigned & row, unsigned & col) override
   {
     row = m_cursorRow;
     col = m_cursorCol;
   }
 
 
-  virtual bool FillChar(unsigned row, unsigned col, char ch, unsigned count)
+  virtual bool FillChar(unsigned row, unsigned col, char ch, unsigned count) override
   {
     return InternalFillChar(GetAbsoluteCoord(row, col), ch, count);
   }
@@ -1721,13 +1721,13 @@ public:
   }
 
 
-  void Refresh()
+  void Refresh() override
   {
     flush();
   }
 
 
-  virtual void Clear()
+  virtual void Clear() override
   {
     unsigned rows, cols;
     GetSize(rows, cols, false);
@@ -1739,7 +1739,7 @@ public:
   }
 
 
-  virtual void Scroll(int n)
+  virtual void Scroll(int n) override
   {
     unsigned rows, cols;
     GetSize(rows, cols, false);
@@ -1893,7 +1893,7 @@ public:
   {
   }
 
-  virtual bool WritePrompt()
+  virtual bool WritePrompt() override
   {
     PTRACE(4, "Writing prompt");
 
@@ -1907,12 +1907,12 @@ public:
   }
 
 
-  virtual bool EchoInput(char ch)
+  virtual bool EchoInput(char ch) override
   {
     return GetPromptWindow().WriteChar(ch);
   }
 
-  virtual void Broadcast(const PString & message)
+  virtual void Broadcast(const PString & message) override
   {
     PCLICurses::Window & wnd = GetPromptWindow();
     unsigned row, column;
@@ -1923,7 +1923,7 @@ public:
     wnd.Refresh();
   }
 
-  virtual bool GetTerminalSize(unsigned & rows, unsigned & columns)
+  virtual bool GetTerminalSize(unsigned & rows, unsigned & columns) override
   {
     m_cli[0].GetSize(rows, columns, false);
     return rows;

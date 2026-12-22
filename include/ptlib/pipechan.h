@@ -421,7 +421,7 @@ class PPipeChannel : public PChannel
 
 #ifdef _WIN32
   public:
-    virtual PBoolean IsOpen() const;
+    virtual PBoolean IsOpen() const override;
   protected:
     PROCESS_INFORMATION info;
     PWin32Handle m_hToChild;

@@ -262,7 +262,7 @@ class PAsyncNotifierFunction : public PNotifierFunctionTemplate<ParamType>
           , m_extra(extra)
         { }
 
-        virtual void Call()
+        virtual void Call() override
         {
           m_target.AsyncCall(m_notifier, m_extra);
         }

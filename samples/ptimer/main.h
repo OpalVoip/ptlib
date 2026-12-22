@@ -42,7 +42,7 @@ class MyTimer : public PTimer
   void StartRunning(PSyncPoint * _exitFlag, PINDEX delayMs);
 
   /**Method called when this timer finishes */
-  virtual void OnTimeout();
+  virtual void OnTimeout() override;
 
  protected:
   /**The flag to mark the end of this timer */
@@ -141,7 +141,7 @@ public:
     
   PINDEX GetIteration() { return iteration; }
 
-  virtual void Terminate() { keepGoing = false; }
+  virtual void Terminate() override { keepGoing = false; }
 
   PTimeInterval GetElapsedTime() { return PTime() - startTime; }
 

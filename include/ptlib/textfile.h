@@ -113,7 +113,7 @@ class PTextFile : public PFile
 
 #ifdef _WIN32
   protected:
-    virtual PBoolean IsTextFile() const;
+    virtual PBoolean IsTextFile() const override;
   private:
     char characterAfterCarriageReturn;
 #endif

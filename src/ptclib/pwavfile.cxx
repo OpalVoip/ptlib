@@ -768,27 +768,27 @@ class PWAVFileFormatPCM : public PWAVFileFormat
     {
     }
 
-    unsigned GetFormat() const
+    unsigned GetFormat() const override
     {
       return PWAVFile::fmt_PCM;
     }
 
-    bool CanSetChannels(unsigned channels) const
+    bool CanSetChannels(unsigned channels) const override
     {
       return channels > 0 && channels < 7;
     }
 
-    PString GetDescription() const
+    PString GetDescription() const override
     {
       return "PCM";
     }
 
-    PString GetFormatString() const
+    PString GetFormatString() const override
     {
       return PSTRSTRM("PCM-" << m_bitsPerSample);
     }
 
-    void CreateHeader(PWAV::FMTChunk & wavFmtChunk, PBYTEArray & /*extendedHeader*/)
+    void CreateHeader(PWAV::FMTChunk & wavFmtChunk, PBYTEArray & /*extendedHeader*/) override
     {
       wavFmtChunk.hdr.len         = sizeof(wavFmtChunk) - sizeof(wavFmtChunk.hdr);  // no extended information
       wavFmtChunk.format          = PWAVFile::fmt_PCM;
@@ -799,18 +799,18 @@ class PWAVFileFormatPCM : public PWAVFileFormat
       wavFmtChunk.bytesPerSec     = wavFmtChunk.sampleRate * wavFmtChunk.bytesPerSample;
     }
 
-    void UpdateHeader(PWAV::FMTChunk & wavFmtChunk, PBYTEArray & /*extendedHeader*/)
+    void UpdateHeader(PWAV::FMTChunk & wavFmtChunk, PBYTEArray & /*extendedHeader*/) override
     {
       wavFmtChunk.bytesPerSample  = wavFmtChunk.numChannels*m_bitsPerSample/8;
       wavFmtChunk.bytesPerSec     = wavFmtChunk.sampleRate * wavFmtChunk.bytesPerSample;
     }
 
-    virtual void ProcessHeader(const PWAV::FMTChunk & wavFmtChunk, const PBYTEArray & /*extendedHeader*/)
+    virtual void ProcessHeader(const PWAV::FMTChunk & wavFmtChunk, const PBYTEArray & /*extendedHeader*/) override
     {
       m_bitsPerSample = wavFmtChunk.bitsPerSample;
     }
 
-    PBoolean Read(PWAVFile & file, void * buf, PINDEX & len)
+    PBoolean Read(PWAVFile & file, void * buf, PINDEX & len) override
     {
       if (!PWAVFileFormat::Read(file, buf, len))
         return false;
@@ -825,7 +825,7 @@ class PWAVFileFormatPCM : public PWAVFileFormat
       return true;
     }
 
-    PBoolean Write(PWAVFile & file, const void * buf, PINDEX & len)
+    PBoolean Write(PWAVFile & file, const void * buf, PINDEX & len) override
     {
       // WAV files are little-endian. So swap the bytes if this is
       // a big endian machine and we have 16 bit samples
@@ -853,18 +853,18 @@ class PWAVFileFormatG7231 : public PWAVFileFormat
       , m_cachePos(0)
     { }
 
-    void CreateHeader(PWAV::FMTChunk & wavFmtChunk, PBYTEArray & extendedHeader);
-    PBoolean WriteExtraChunks(PWAVFile & file);
+    void CreateHeader(PWAV::FMTChunk & wavFmtChunk, PBYTEArray & extendedHeader) override;
+    PBoolean WriteExtraChunks(PWAVFile & file) override;
 
-    bool CanSetChannels(unsigned channels) const
+    bool CanSetChannels(unsigned channels) const override
     { return channels == 1; }
 
-    PString GetFormatString() const
+    PString GetFormatString() const override
     { return "G.723.1"; }   // must match string in mediafmt.h
 
-    void OnStart();
-    PBoolean Read(PWAVFile & file, void * buf, PINDEX & len);
-    PBoolean Write(PWAVFile & file, const void * buf, PINDEX & len);
+    void OnStart() override;
+    PBoolean Read(PWAVFile & file, void * buf, PINDEX & len) override;
+    PBoolean Write(PWAVFile & file, const void * buf, PINDEX & len) override;
 
   protected:
     uint16_t m_g7231;
@@ -994,9 +994,9 @@ class PWAVFileFormatG7231_vivo : public PWAVFileFormatG7231
     PWAVFileFormatG7231_vivo()
       : PWAVFileFormatG7231(PWAVFile::fmt_VivoG7231) { }
     virtual ~PWAVFileFormatG7231_vivo() {}
-    unsigned GetFormat() const
+    unsigned GetFormat() const override
     { return PWAVFile::fmt_VivoG7231; }
-    PString GetDescription() const
+    PString GetDescription() const override
     { return GetFormatString() & "Vivo"; }
 };
 
@@ -1008,9 +1008,9 @@ class PWAVFileFormatG7231_ms : public PWAVFileFormatG7231
     PWAVFileFormatG7231_ms()
       : PWAVFileFormatG7231(PWAVFile::fmt_MSG7231) { }
     virtual ~PWAVFileFormatG7231_ms() {}
-    unsigned GetFormat() const
+    unsigned GetFormat() const override
     { return PWAVFile::fmt_MSG7231; }
-    PString GetDescription() const
+    PString GetDescription() const override
     { return GetFormatString() & "MS"; }
 };
 
@@ -1022,13 +1022,13 @@ class PWAVFileConverterPCM : public PWAVFileConverter
 {
   public:
     virtual ~PWAVFileConverterPCM() {}
-    unsigned GetFormat    (const PWAVFile & file) const;
-    off_t GetPosition     (const PWAVFile & file) const;
-    PBoolean SetPosition      (PWAVFile & file, off_t pos, PFile::FilePositionOrigin origin);
-    unsigned GetSampleSize(const PWAVFile & file) const;
-    off_t GetDataLength   (PWAVFile & file);
-    PBoolean Read             (PWAVFile & file, void * buf, PINDEX len);
-    PBoolean Write            (PWAVFile & file, const void * buf, PINDEX len);
+    unsigned GetFormat    (const PWAVFile & file) const override;
+    off_t GetPosition     (const PWAVFile & file) const override;
+    PBoolean SetPosition      (PWAVFile & file, off_t pos, PFile::FilePositionOrigin origin) override;
+    unsigned GetSampleSize(const PWAVFile & file) const override;
+    off_t GetDataLength   (PWAVFile & file) override;
+    PBoolean Read             (PWAVFile & file, void * buf, PINDEX len) override;
+    PBoolean Write            (PWAVFile & file, const void * buf, PINDEX len) override;
 };
 
 unsigned PWAVFileConverterPCM::GetFormat(const PWAVFile &) const

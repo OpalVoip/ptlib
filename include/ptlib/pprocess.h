@@ -817,7 +817,7 @@ template <unsigned level, unsigned options = P_DEFAULT_TRACE_OPTIONS >
 class PTraceLevelSetStartup : public PProcessStartup
 {
   public:
-    void OnStartup()
+    void OnStartup() override
     { PTrace::Initialise(level, NULL, options); }
 };
 

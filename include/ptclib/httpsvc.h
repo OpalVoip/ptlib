@@ -89,7 +89,7 @@ class PHTTPServiceProcess : public PServiceProcess, public PHTTPListener
     void OnStop() override;
     PBoolean OnPause() override;
     void OnContinue() override;
-    const char * GetServiceDependencies() const;
+    const char * GetServiceDependencies() const override;
 
     virtual void OnConfigChanged() = 0;
     virtual PBoolean Initialise(const char * initMsg) = 0;

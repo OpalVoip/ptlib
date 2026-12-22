@@ -159,7 +159,7 @@ namespace OpenSLES {
   class Object : public Wrapper<SLObjectItf>
   {
     public:
-      virtual void Destroy()
+      virtual void Destroy() override
       {
         if (IsValid())
           (*m_itf)->Destroy(Detach());

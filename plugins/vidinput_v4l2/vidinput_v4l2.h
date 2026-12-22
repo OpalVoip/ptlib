@@ -55,20 +55,20 @@ public:
 
   static PStringList GetInputDeviceNames();
 
-  PStringArray GetDeviceNames() const { return GetInputDeviceNames(); }
+  PStringArray GetDeviceNames() const override { return GetInputDeviceNames(); }
 
-  PBoolean Open(const PString &deviceName, PBoolean startImmediate);
+  PBoolean Open(const PString &deviceName, PBoolean startImmediate) override;
 
-  PBoolean IsOpen();
+  PBoolean IsOpen() override;
 
-  PBoolean Close();
+  PBoolean Close() override;
 
-  PBoolean Start();
-  PBoolean Stop();
+  PBoolean Start() override;
+  PBoolean Stop() override;
 
-  PBoolean IsCapturing();
+  PBoolean IsCapturing() override;
 
-  PINDEX GetMaxFrameBytes();
+  PINDEX GetMaxFrameBytes() override;
 
   PBoolean GetFrameSizeLimits(unsigned int&, unsigned int&,
 			  unsigned int&, unsigned int&);
@@ -77,21 +77,21 @@ public:
   PBoolean SetNearestFrameSize(unsigned int, unsigned int);
   PBoolean SetFrameRate(unsigned int);
 
-  PBoolean SetColourFormat(const PString&);
+  PBoolean SetColourFormat(const PString&) override;
 
-  bool GetAttributes(Attributes & attrib);
-  bool SetAttributes(const Attributes & attrib);
+  bool GetAttributes(Attributes & attrib) override;
+  bool SetAttributes(const Attributes & attrib) override;
 
   PBoolean SetVideoChannelFormat(int, PVideoDevice::VideoFormat);
   PBoolean SetVideoFormat(PVideoDevice::VideoFormat);
-  int GetNumChannels();
-  PBoolean SetChannel(int);
+  int GetNumChannels() override;
+  PBoolean SetChannel(int) override;
 
   /**Retrieve a list of Device Capabilities
     */
   virtual PBoolean GetDeviceCapabilities(
     Capabilities * capabilities          ///< List of supported capabilities
-  ) const;
+  ) const override;
 
   /**Retrieve a list of Device Capabilities for particular device
     */
@@ -102,7 +102,7 @@ public:
   );
 
 private:
-  virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+  virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
 
   int GetControlCommon(unsigned int control, int *value);
   PBoolean SetControlCommon(unsigned int control, int newValue);

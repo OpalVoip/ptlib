@@ -101,7 +101,7 @@ public:
 
 
 
-#if PTRACING
+#if PTRACING && !GST_DISABLE_GST_DEBUG
 static void LogFunction(GstDebugCategory * /*category*/,
                         GstDebugLevel gstLevel,
                         const gchar *file,
@@ -135,7 +135,7 @@ static atomic<bool> g_initialised;
 
 static void DeinitialiseGstreamer()
 {
-#if PTRACING
+#if PTRACING && !GST_DISABLE_GST_DEBUG
   gst_debug_set_active(false);
   gst_debug_set_default_threshold(GST_LEVEL_NONE);
   gst_debug_remove_log_function(LogFunction);
@@ -157,7 +157,7 @@ static void InitialiseGstreamer()
   if (gst_init_check(NULL, NULL, &error)) {
     PTRACE(3, "GStreamer\tUsing version " << gst_version_string());
 
-#if PTRACING
+#if PTRACING && !GST_DISABLE_GST_DEBUG
 #ifdef _MSC_VER
 #pragma warning(disable:4127)
 #endif

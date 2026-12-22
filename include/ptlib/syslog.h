@@ -272,9 +272,9 @@ class PSystemLogToFile : public PSystemLogTarget
         const PString & suffix = PString::Empty(),
         const PString & timestamp = DefaultTimestamp()
       ) : PFile::RotateInfo(dir, prefix, suffix, timestamp, 0) { }
-      virtual void OnCloseFile(PFile & file, const PFilePath & rotatedTo);
-      virtual bool OnOpenFile(PFile & file);
-      virtual void OnMessage(bool error, const PString & msg);
+      virtual void OnCloseFile(PFile & file, const PFilePath & rotatedTo) override;
+      virtual bool OnOpenFile(PFile & file) override;
+      virtual void OnMessage(bool error, const PString & msg) override;
     };
 
     /** Set file rotation template information.
@@ -363,7 +363,7 @@ class PSystemLogToDebug : public PSystemLogTarget
     virtual void Output(
       PSystemLog::Level level,  ///< Level of this message
       const char * msg          ///< Message to be logged
-    );
+    ) override;
   //@}
 };
 #else

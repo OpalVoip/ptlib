@@ -21,13 +21,13 @@ class Xmlrpcsrvr : public PHTTPServiceProcess
   public:
     Xmlrpcsrvr();
     virtual void Main() override;
-    PBoolean OnStart();
-    void OnStop();
-    void OnConfigChanged();
-    void OnControl();
-    PString GetPageGraphic();
-    void AddUnregisteredText(PHTML & html);
-    PBoolean Initialise(const char * initMsg);
+    PBoolean OnStart() override;
+    void OnStop() override;
+    void OnConfigChanged() override;
+    void OnControl() override;
+    PString GetPageGraphic() override;
+    void AddUnregisteredText(PHTML & html) override;
+    PBoolean Initialise(const char * initMsg) override;
 
     PDECLARE_NOTIFIER(PXMLRPCServerParms, Xmlrpcsrvr, FunctionNotifier);
 

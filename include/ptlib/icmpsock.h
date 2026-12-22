@@ -135,7 +135,7 @@ class PICMPSocket : public PIPDatagramSocket
 
 #ifdef _WIN32
   public:
-    PBoolean Close();
+    PBoolean Close() override;
     PBoolean IsOpen() const;
   protected:
     HANDLE icmpHandle;

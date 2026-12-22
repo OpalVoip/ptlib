@@ -49,23 +49,23 @@ public:
   PBoolean Open(
     const PString &deviceName,
     PBoolean startImmediate = true
-  );
+  ) override;
 
-  PBoolean IsOpen();
+  PBoolean IsOpen() override;
 
-  PBoolean Close();
+  PBoolean Close() override;
 
-  PBoolean Start();
-  PBoolean Stop();
+  PBoolean Start() override;
+  PBoolean Stop() override;
 
-  PBoolean IsCapturing();
+  PBoolean IsCapturing() override;
 
   static PStringList GetInputDeviceNames();
 
-  PStringArray GetDeviceNames() const
+  PStringArray GetDeviceNames() const override
   { return GetInputDeviceNames(); }
 
-  PINDEX GetMaxFrameBytes();
+  PINDEX GetMaxFrameBytes() override;
 
   PBoolean GetFrameSizeLimits(unsigned int&, unsigned int&,
 			  unsigned int&, unsigned int&);
@@ -76,19 +76,19 @@ public:
   PBoolean SetFrameRate(unsigned int);
   PBoolean VerifyHardwareFrameSize(unsigned int, unsigned int);
 
-  PBoolean SetColourFormat(const PString&);
+  PBoolean SetColourFormat(const PString&) override;
 
 //  PBoolean SetVideoChannelFormat(int, PVideoDevice::VideoFormat);
   PBoolean SetVideoFormat(PVideoDevice::VideoFormat);
-  int GetNumChannels();
-  PBoolean SetChannel(int);
+  int GetNumChannels() override;
+  PBoolean SetChannel(int) override;
 
   PBoolean NormalReadProcess(BYTE*, PINDEX*);
 
   void ClearMapping();
 
 protected:
-  virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+  virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
 
   struct video_capability
   {

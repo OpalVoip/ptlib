@@ -3,7 +3,7 @@
 class MyConcreteClass : public MyAbstractClass
 {
   public:
-    PString Function()
+    PString Function() override
     { return "Concrete"; }
 };
 
@@ -13,7 +13,7 @@ PFactory<MyAbstractClass, unsigned>::Worker<MyConcreteClass> intConcreteFactory(
 class MyConcrete2Class : public MyAbstractClass
 {
   public:
-    PString Function()
+    PString Function() override
     { return "Concrete2"; }
 };
 

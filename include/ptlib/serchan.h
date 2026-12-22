@@ -387,9 +387,9 @@ class PSerialChannel : public PChannel
 
 #ifdef _WIN32
   public:
-    virtual PBoolean Read(void * buf, PINDEX len);
-    virtual PBoolean Write(const void * buf, PINDEX len);
-    virtual PBoolean Close();
+    virtual PBoolean Read(void * buf, PINDEX len) override;
+    virtual PBoolean Write(const void * buf, PINDEX len) override;
+    virtual PBoolean Close() override;
   private:
     PBoolean SetCommsParam(DWORD speed, BYTE data, Parity parity,
                      BYTE stop, FlowControl inputFlow, FlowControl outputFlow);

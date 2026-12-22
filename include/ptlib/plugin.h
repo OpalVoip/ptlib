@@ -66,7 +66,7 @@ typedef PFactory<PPluginServiceDescriptor> PPluginFactory;
 class PPluginDeviceDescriptor : public PPluginServiceDescriptor
 {
   public:
-    virtual bool         ValidateServiceName(const PString & name, P_INT_PTR userData) const;
+    virtual bool         ValidateServiceName(const PString & name, P_INT_PTR userData) const override;
 
     virtual PStringArray GetDeviceNames(P_INT_PTR userData) const;
     virtual bool         ValidateDeviceName(const PString & deviceName, P_INT_PTR userData) const;

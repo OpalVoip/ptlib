@@ -73,7 +73,7 @@ class NamedNumber : public PObject
     NamedNumber(PString * nam);
     NamedNumber(PString * nam, int num);
     NamedNumber(PString * nam, const PString & ref);
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
     void SetAutoNumber(const NamedNumber & prev);
     const PString & GetName() const { return name; }
@@ -141,7 +141,7 @@ class Tag : public PObject
     };
     Tag(unsigned tagNum);
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
     Type type;
     unsigned number;
@@ -164,7 +164,7 @@ class Constraint : public PObject
     Constraint(ConstraintElementBase * elmt);
     Constraint(ConstraintElementList * std, PBoolean extend, ConstraintElementList * ext);
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
     PBoolean IsExtendable() const { return extendable; }
     void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
@@ -208,10 +208,10 @@ class ElementListConstraintElement : public ConstraintElementBase
     PCLASSINFO(ElementListConstraintElement, ConstraintElementBase);
   public:
     ElementListConstraintElement(ConstraintElementList * list);
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
 
   protected:
     ConstraintElementList elements;
@@ -226,9 +226,9 @@ class SingleValueConstraintElement : public ConstraintElementBase
   public:
     SingleValueConstraintElement(ValueBase * val);
     ~SingleValueConstraintElement();
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
 
   protected:
     ValueBase * value;
@@ -241,9 +241,9 @@ class ValueRangeConstraintElement : public ConstraintElementBase
   public:
     ValueRangeConstraintElement(ValueBase * lowerBound, ValueBase * upperBound);
     ~ValueRangeConstraintElement();
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
 
   protected:
     ValueBase * lower;
@@ -259,9 +259,9 @@ class SubTypeConstraintElement : public ConstraintElementBase
   public:
     SubTypeConstraintElement(TypeBase * typ);
     ~SubTypeConstraintElement();
-    void PrintOn(ostream &) const;
-    void GenerateCplusplus(const PString &, ostream &, ostream &);
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    void PrintOn(ostream &) const override;
+    void GenerateCplusplus(const PString &, ostream &, ostream &) override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
   protected:
     TypeBase * subtype;
 };
@@ -274,7 +274,7 @@ class NestedConstraintConstraintElement : public ConstraintElementBase
     NestedConstraintConstraintElement(Constraint * con);
     ~NestedConstraintConstraintElement();
 
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
 
   protected:
     Constraint * constraint;
@@ -286,8 +286,8 @@ class SizeConstraintElement : public NestedConstraintConstraintElement
     PCLASSINFO(SizeConstraintElement, NestedConstraintConstraintElement);
   public:
     SizeConstraintElement(Constraint * constraint);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
 };
 
 
@@ -296,8 +296,8 @@ class FromConstraintElement : public NestedConstraintConstraintElement
     PCLASSINFO(FromConstraintElement, NestedConstraintConstraintElement);
   public:
     FromConstraintElement(Constraint * constraint);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
 };
 
 
@@ -306,8 +306,8 @@ class WithComponentConstraintElement : public NestedConstraintConstraintElement
     PCLASSINFO(WithComponentConstraintElement, NestedConstraintConstraintElement);
   public:
     WithComponentConstraintElement(PString * name, Constraint * constraint, int presence);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
 
     enum {
       Present,
@@ -328,8 +328,8 @@ class InnerTypeConstraintElement : public ElementListConstraintElement
   public:
     InnerTypeConstraintElement(ConstraintElementList * list, PBoolean partial);
 
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
 
   protected:
     PBoolean partial;
@@ -341,8 +341,8 @@ class UserDefinedConstraintElement : public ConstraintElementBase
     PCLASSINFO(UserDefinedConstraintElement, ConstraintElementBase);
   public:
     UserDefinedConstraintElement(TypesList * types);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(const PString & fn, ostream & hdr, ostream & cxx) override;
   protected:
     TypesList types;
 };
@@ -354,7 +354,7 @@ class TypeBase : public PObject
     PCLASSINFO(TypeBase, PObject);
   public:
     Comparison Compare(const PObject & obj) const override;
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
     virtual int GetIdentifierTokenContext() const;
     virtual int GetBraceTokenContext() const;
@@ -428,15 +428,15 @@ class DefinedType : public TypeBase
     DefinedType(TypeBase * refType, const PString & name);
     DefinedType(TypeBase * refType, const TypeBase & parent);
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
-    virtual PBoolean IsChoice() const;
-    virtual PBoolean IsParameterizedType() const;
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
-    virtual const char * GetAncestorClass() const;
-    virtual PString GetTypeName() const;
-    virtual PBoolean CanReferenceType() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual PBoolean IsChoice() const override;
+    virtual PBoolean IsParameterizedType() const override;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
+    virtual const char * GetAncestorClass() const override;
+    virtual PString GetTypeName() const override;
+    virtual PBoolean CanReferenceType() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
 
   protected:
     void ConstructFromType(TypeBase * refType, const PString & name);
@@ -453,11 +453,11 @@ class ParameterizedType : public DefinedType
   public:
     ParameterizedType(PString * name, TypesList * args);
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
-    virtual PBoolean IsParameterizedType() const;
-    virtual PString GetTypeName() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual PBoolean IsParameterizedType() const override;
+    virtual PString GetTypeName() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
 
   protected:
     TypesList arguments;
@@ -471,14 +471,14 @@ class SelectionType : public TypeBase
     SelectionType(PString * name, TypeBase * base);
     ~SelectionType();
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
-    virtual void FlattenUsedTypes();
-    virtual TypeBase * FlattenThisType(const TypeBase & parent);
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual const char * GetAncestorClass() const;
-    virtual PBoolean CanReferenceType() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual void FlattenUsedTypes() override;
+    virtual TypeBase * FlattenThisType(const TypeBase & parent) override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual const char * GetAncestorClass() const override;
+    virtual PBoolean CanReferenceType() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
 
   protected:
     PString selection;
@@ -491,8 +491,8 @@ class BooleanType : public TypeBase
     PCLASSINFO(BooleanType, TypeBase);
   public:
     BooleanType();
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
-    virtual const char * GetAncestorClass() const;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -502,8 +502,8 @@ class IntegerType : public TypeBase
   public:
     IntegerType();
     IntegerType(NamedNumberList *);
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
-    virtual const char * GetAncestorClass() const;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
+    virtual const char * GetAncestorClass() const override;
   protected:
     NamedNumberList allowedValues;
 };
@@ -514,11 +514,11 @@ class EnumeratedType : public TypeBase
     PCLASSINFO(EnumeratedType, TypeBase);
   public:
     EnumeratedType(NamedNumberList * enums, PBoolean extend, NamedNumberList * ext);
-    void PrintOn(ostream &) const;
-    virtual TypeBase * FlattenThisType(const TypeBase & parent);
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
-    virtual const char * GetAncestorClass() const;
+    void PrintOn(ostream &) const override;
+    virtual TypeBase * FlattenThisType(const TypeBase & parent) override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
+    virtual const char * GetAncestorClass() const override;
   protected:
     NamedNumberList enumerations;
     PINDEX numEnums;
@@ -531,7 +531,7 @@ class RealType : public TypeBase
     PCLASSINFO(RealType, TypeBase);
   public:
     RealType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -541,9 +541,9 @@ class BitStringType : public TypeBase
   public:
     BitStringType();
     BitStringType(NamedNumberList *);
-    virtual int GetIdentifierTokenContext() const;
-    virtual int GetBraceTokenContext() const;
-    virtual const char * GetAncestorClass() const;
+    virtual int GetIdentifierTokenContext() const override;
+    virtual int GetBraceTokenContext() const override;
+    virtual const char * GetAncestorClass() const override;
   protected:
     NamedNumberList allowedBits;
 };
@@ -554,8 +554,8 @@ class OctetStringType : public TypeBase
     PCLASSINFO(OctetStringType, TypeBase);
   public:
     OctetStringType();
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
-    virtual const char * GetAncestorClass() const;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -564,26 +564,26 @@ class NullType : public TypeBase
     PCLASSINFO(NullType, TypeBase);
   public:
     NullType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
 class SequenceType : public TypeBase
 {
     PCLASSINFO(SequenceType, TypeBase);
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
   public:
     SequenceType(TypesList * std,
                  PBoolean extendable,
                  TypesList * extensions,
                  unsigned tagNum = Tag::UniversalSequence);
-    virtual void FlattenUsedTypes();
-    virtual TypeBase * FlattenThisType(const TypeBase & parent);
-    virtual PBoolean IsPrimitiveType() const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual const char * GetAncestorClass() const;
-    virtual PBoolean CanReferenceType() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual void FlattenUsedTypes() override;
+    virtual TypeBase * FlattenThisType(const TypeBase & parent) override;
+    virtual PBoolean IsPrimitiveType() const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual const char * GetAncestorClass() const override;
+    virtual PBoolean CanReferenceType() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
   protected:
     TypesList fields;
     PINDEX numFields;
@@ -597,15 +597,15 @@ class SequenceOfType : public TypeBase
   public:
     SequenceOfType(TypeBase * base, Constraint * constraint, unsigned tag = Tag::UniversalSequence);
     ~SequenceOfType();
-    void PrintOn(ostream &) const;
-    virtual void FlattenUsedTypes();
-    virtual TypeBase * FlattenThisType(const TypeBase & parent);
-    virtual PBoolean IsPrimitiveType() const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual void GenerateForwardDecls(ostream & hdr);
-    virtual const char * GetAncestorClass() const;
-    virtual PBoolean CanReferenceType() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    void PrintOn(ostream &) const override;
+    virtual void FlattenUsedTypes() override;
+    virtual TypeBase * FlattenThisType(const TypeBase & parent) override;
+    virtual PBoolean IsPrimitiveType() const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual void GenerateForwardDecls(ostream & hdr) override;
+    virtual const char * GetAncestorClass() const override;
+    virtual PBoolean CanReferenceType() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
   protected:
     TypeBase * baseType;
 };
@@ -617,7 +617,7 @@ class SetType : public SequenceType
   public:
     SetType();
     SetType(SequenceType * seq);
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -636,12 +636,12 @@ class ChoiceType : public SequenceType
     ChoiceType(TypesList * std = NULL,
                PBoolean extendable = FALSE,
                TypesList * extensions = NULL);
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual void GenerateForwardDecls(ostream & hdr);
-    virtual PBoolean IsPrimitiveType() const;
-    virtual PBoolean IsChoice() const;
-    virtual const char * GetAncestorClass() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual void GenerateForwardDecls(ostream & hdr) override;
+    virtual PBoolean IsPrimitiveType() const override;
+    virtual PBoolean IsChoice() const override;
+    virtual const char * GetAncestorClass() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
 };
 
 
@@ -650,7 +650,7 @@ class EmbeddedPDVType : public TypeBase
     PCLASSINFO(EmbeddedPDVType, TypeBase);
   public:
     EmbeddedPDVType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -659,7 +659,7 @@ class ExternalType : public TypeBase
     PCLASSINFO(ExternalType, TypeBase);
   public:
     ExternalType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -669,7 +669,7 @@ class AnyType : public TypeBase
   public:
     AnyType(PString * ident);
     void PrintOn(ostream & strm) const override;
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
   protected:
     PString identifier;
 };
@@ -680,8 +680,8 @@ class StringTypeBase : public TypeBase
     PCLASSINFO(StringTypeBase, TypeBase);
   public:
     StringTypeBase(int tag);
-    virtual int GetBraceTokenContext() const;
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
+    virtual int GetBraceTokenContext() const override;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
 };
 
 
@@ -690,8 +690,8 @@ class BMPStringType : public StringTypeBase
     PCLASSINFO(BMPStringType, StringTypeBase);
   public:
     BMPStringType();
-    virtual const char * GetAncestorClass() const;
-    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType);
+    virtual const char * GetAncestorClass() const override;
+    virtual void GenerateOperators(ostream & hdr, ostream & cxx, const TypeBase & actualType) override;
 };
 
 
@@ -700,7 +700,7 @@ class GeneralStringType : public StringTypeBase
     PCLASSINFO(GeneralStringType, StringTypeBase);
   public:
     GeneralStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -709,7 +709,7 @@ class GraphicStringType : public StringTypeBase
     PCLASSINFO(GraphicStringType, StringTypeBase);
   public:
     GraphicStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -718,7 +718,7 @@ class IA5StringType : public StringTypeBase
     PCLASSINFO(IA5StringType, StringTypeBase);
   public:
     IA5StringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -727,7 +727,7 @@ class ISO646StringType : public StringTypeBase
     PCLASSINFO(ISO646StringType, StringTypeBase);
   public:
     ISO646StringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -736,7 +736,7 @@ class NumericStringType : public StringTypeBase
     PCLASSINFO(NumericStringType, StringTypeBase);
   public:
     NumericStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -745,7 +745,7 @@ class PrintableStringType : public StringTypeBase
     PCLASSINFO(PrintableStringType, StringTypeBase);
   public:
     PrintableStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -754,7 +754,7 @@ class TeletexStringType : public StringTypeBase
     PCLASSINFO(TeletexStringType, StringTypeBase);
   public:
     TeletexStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -763,7 +763,7 @@ class T61StringType : public StringTypeBase
     PCLASSINFO(T61StringType, StringTypeBase);
   public:
     T61StringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -772,7 +772,7 @@ class UniversalStringType : public StringTypeBase
     PCLASSINFO(UniversalStringType, StringTypeBase);
   public:
     UniversalStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -781,7 +781,7 @@ class VideotexStringType : public StringTypeBase
     PCLASSINFO(VideotexStringType, StringTypeBase);
   public:
     VideotexStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -790,7 +790,7 @@ class VisibleStringType : public StringTypeBase
     PCLASSINFO(VisibleStringType, StringTypeBase);
   public:
     VisibleStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -799,7 +799,7 @@ class UnrestrictedCharacterStringType : public StringTypeBase
     PCLASSINFO(UnrestrictedCharacterStringType, StringTypeBase);
   public:
     UnrestrictedCharacterStringType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -808,7 +808,7 @@ class GeneralizedTimeType : public TypeBase
     PCLASSINFO(GeneralizedTimeType, TypeBase);
   public:
     GeneralizedTimeType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -817,7 +817,7 @@ class UTCTimeType : public TypeBase
     PCLASSINFO(UTCTimeType, TypeBase);
   public:
     UTCTimeType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -826,7 +826,7 @@ class ObjectDescriptorType : public TypeBase
     PCLASSINFO(ObjectDescriptorType, TypeBase);
   public:
     ObjectDescriptorType();
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -835,9 +835,9 @@ class ObjectIdentifierType : public TypeBase
     PCLASSINFO(ObjectIdentifierType, TypeBase);
   public:
     ObjectIdentifierType();
-    virtual int GetIdentifierTokenContext() const;
-    virtual int GetBraceTokenContext() const;
-    virtual const char * GetAncestorClass() const;
+    virtual int GetIdentifierTokenContext() const override;
+    virtual int GetBraceTokenContext() const override;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -846,13 +846,13 @@ class ObjectClassFieldType : public TypeBase
     PCLASSINFO(ObjectClassFieldType, TypeBase);
   public:
     ObjectClassFieldType(PString * objclass, PString * field);
-    virtual const char * GetAncestorClass() const;
-    void PrintOn(ostream &) const;
-    virtual TypeBase * FlattenThisType(const TypeBase & parent);
-    virtual PBoolean IsPrimitiveType() const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual PBoolean CanReferenceType() const;
-    virtual PBoolean ReferencesType(const TypeBase & type);
+    virtual const char * GetAncestorClass() const override;
+    void PrintOn(ostream &) const override;
+    virtual TypeBase * FlattenThisType(const TypeBase & parent) override;
+    virtual PBoolean IsPrimitiveType() const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual PBoolean CanReferenceType() const override;
+    virtual PBoolean ReferencesType(const TypeBase & type) override;
   protected:
     PString asnObjectClassName;
     PString asnObjectClassField;
@@ -864,11 +864,11 @@ class ImportedType : public TypeBase
     PCLASSINFO(ImportedType, TypeBase);
   public:
     ImportedType(PString * name, PBoolean parameterised);
-    virtual const char * GetAncestorClass() const;
-    virtual void AdjustIdentifier();
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
-    virtual void SetImportPrefix(const PString &);
-    virtual PBoolean IsParameterisedImport() const;
+    virtual const char * GetAncestorClass() const override;
+    virtual void AdjustIdentifier() override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
+    virtual void SetImportPrefix(const PString &) override;
+    virtual PBoolean IsParameterisedImport() const override;
   protected:
     PString modulePrefix;
     PBoolean    parameterised;
@@ -880,7 +880,7 @@ class SearchType : public TypeBase
     PCLASSINFO(SearchType, TypeBase);
   public:
     SearchType(const PString & name);
-    virtual const char * GetAncestorClass() const;
+    virtual const char * GetAncestorClass() const override;
 };
 
 
@@ -908,9 +908,9 @@ class DefinedValue : public ValueBase
     PCLASSINFO(DefinedValue, ValueBase);
   public:
     DefinedValue(PString * name);
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
     const PString & GetReference() const { return referenceName; }
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
   protected:
     PString referenceName;
     ValueBase * actualValue;
@@ -923,8 +923,8 @@ class BooleanValue : public ValueBase
     PCLASSINFO(BooleanValue, ValueBase);
   public:
     BooleanValue(PBoolean newVal);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
   protected:
     PBoolean value;
 };
@@ -935,8 +935,8 @@ class IntegerValue : public ValueBase
     PCLASSINFO(IntegerValue, ValueBase);
   public:
     IntegerValue(PInt64 newVal);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
 
     operator PInt64() const { return value; }
     operator long() const { return (long)value; }
@@ -992,8 +992,8 @@ class CharacterValue : public ValueBase
     CharacterValue(BYTE c);
     CharacterValue(BYTE t1, BYTE t2);
     CharacterValue(BYTE q1, BYTE q2, BYTE q3, BYTE q4);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
   protected:
     unsigned value;
 };
@@ -1006,8 +1006,8 @@ class CharacterStringValue : public ValueBase
     CharacterStringValue() { }
     CharacterStringValue(PString * newVal);
     CharacterStringValue(PStringList * newVal);
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
   protected:
     PString value;
 };
@@ -1019,7 +1019,7 @@ class ObjectIdentifierValue : public ValueBase
   public:
     ObjectIdentifierValue(PString * newVal);
     ObjectIdentifierValue(PStringList * newVal);
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
   protected:
     PStringList value;
 };
@@ -1029,8 +1029,8 @@ class MinValue : public ValueBase
 {
     PCLASSINFO(MinValue, ValueBase);
   public:
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
 };
 
 
@@ -1038,8 +1038,8 @@ class MaxValue : public ValueBase
 {
     PCLASSINFO(MaxValue, ValueBase);
   public:
-    void PrintOn(ostream &) const;
-    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx);
+    void PrintOn(ostream &) const override;
+    virtual void GenerateCplusplus(ostream & hdr, ostream & cxx) override;
 };
 
 
@@ -1048,7 +1048,7 @@ class SequenceValue : public ValueBase
     PCLASSINFO(SequenceValue, ValueBase);
   public:
     SequenceValue(ValuesList * list = NULL);
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
   protected:
     ValuesList values;
 };
@@ -1091,7 +1091,7 @@ class MibObject : public MibBase
               ValueBase * defVal,
               ValueBase * setVal);
     ~MibObject();
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
   protected:
     TypeBase * type;
     Access access;
@@ -1108,7 +1108,7 @@ class MibTrap : public MibBase
     MibTrap(PString * nam, ValueBase * ent, ValuesList * var,
             PString * descr, PString * refer, ValueBase * val);
     ~MibTrap();
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
   protected:
     ValueBase * enterprise;
     ValuesList variables;
@@ -1121,7 +1121,7 @@ class ImportModule : public PObject
   public:
     ImportModule(PString * name, TypesList * syms);
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
     void GenerateCplusplus(ostream & hdr, ostream & cxx);
 
@@ -1142,7 +1142,7 @@ class ModuleDefinition : public PObject
   public:
     ModuleDefinition(PString * name, PStringList * id, Tag::Mode defTagMode);
 
-    void PrintOn(ostream &) const;
+    void PrintOn(ostream &) const override;
 
     Tag::Mode GetDefaultTagMode() const { return defaultTagMode; }
 

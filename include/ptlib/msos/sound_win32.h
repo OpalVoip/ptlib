@@ -50,8 +50,8 @@ class PWaveFormat : public PObject
     PWaveFormat(const PWaveFormat & fmt);
     PWaveFormat & operator=(const PWaveFormat & fmt);
 
-    void PrintOn(ostream &) const;
-    void ReadFrom(istream &);
+    void PrintOn(ostream &) const override;
+    void ReadFrom(istream &) override;
 
     void SetFormat(unsigned numChannels, unsigned sampleRate, unsigned bitsPerSample);
     void SetFormat(const void * data, PINDEX size);
@@ -131,43 +131,43 @@ class PSoundChannelWin32: public PSoundChannel
     ~PSoundChannelWin32();
     static PString GetDefaultDevice(Directions dir);
     static PStringArray GetDeviceNames(PSoundChannel::Directions = Player);
-    bool Open(const Params & params);
+    bool Open(const Params & params) override;
     PBoolean Setup();
-    PBoolean Close();
-    PBoolean IsOpen() const;
-    PBoolean Write(const void * buf, PINDEX len);
-    PBoolean Read(void * buf, PINDEX len);
+    PBoolean Close() override;
+    PBoolean IsOpen() const override;
+    PBoolean Write(const void * buf, PINDEX len) override;
+    PBoolean Read(void * buf, PINDEX len) override;
     PBoolean SetFormat(unsigned numChannels,
                    unsigned sampleRate,
-                   unsigned bitsPerSample);
-    unsigned GetChannels() const;
-    unsigned GetSampleRate() const;
-    unsigned GetSampleSize() const;
-    PBoolean SetBuffers(PINDEX size, PINDEX count);
-    PBoolean GetBuffers(PINDEX & size, PINDEX & count);
-    PBoolean PlaySound(const PSound & sound, PBoolean wait);
-    PBoolean HasPlayCompleted();
-    PBoolean WaitForPlayCompletion();
-    PBoolean RecordSound(PSound & sound);
-    PBoolean RecordFile(const PFilePath & filename);
-    PBoolean StartRecording();
-    PBoolean IsRecordBufferFull();
-    PBoolean AreAllRecordBuffersFull();
-    PBoolean WaitForRecordBufferFull();
-    PBoolean WaitForAllRecordBuffersFull();
-    PBoolean Abort();
+                   unsigned bitsPerSample) override;
+    unsigned GetChannels() const override;
+    unsigned GetSampleRate() const override;
+    unsigned GetSampleSize() const override;
+    PBoolean SetBuffers(PINDEX size, PINDEX count) override;
+    PBoolean GetBuffers(PINDEX & size, PINDEX & count) override;
+    PBoolean PlaySound(const PSound & sound, PBoolean wait) override;
+    PBoolean HasPlayCompleted() override;
+    PBoolean WaitForPlayCompletion() override;
+    PBoolean RecordSound(PSound & sound) override;
+    PBoolean RecordFile(const PFilePath & filename) override;
+    PBoolean StartRecording() override;
+    PBoolean IsRecordBufferFull() override;
+    PBoolean AreAllRecordBuffersFull() override;
+    PBoolean WaitForRecordBufferFull() override;
+    PBoolean WaitForAllRecordBuffersFull() override;
+    PBoolean Abort() override;
     PBoolean SetVolume(unsigned newVal);
-    PBoolean GetVolume(unsigned &devVol);
-    PBoolean SetMute(bool mute);
-    PBoolean GetMute(bool & mute);
+    PBoolean GetVolume(unsigned &devVol) override;
+    PBoolean SetMute(bool mute) override;
+    PBoolean GetMute(bool & mute) override;
 
   public:
     // Overrides from class PChannel
-    virtual PString GetName() const;
+    virtual PString GetName() const override;
       // Return the name of the channel.
 
       
-    PString GetErrorText(ErrorGroup group = NumErrorGroups) const;
+    PString GetErrorText(ErrorGroup group = NumErrorGroups) const override;
     // Get a text form of the last error encountered.
 
     PBoolean SetFormat(const PWaveFormat & format);

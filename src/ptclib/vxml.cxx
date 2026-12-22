@@ -280,7 +280,7 @@ static PConstString const InternalFilledStateAttribute("PTLibInternalFilledState
 class PVXMLTraverseEvent : public PVXMLNodeHandler
 {
 protected:
-  virtual bool StartTraversal(PVXMLSession & session, PXMLElement & element) const
+  virtual bool StartTraversal(PVXMLSession & session, PXMLElement & element) const override
   {
     if (!PVXMLNodeHandler::StartTraversal(session, element))
       return false;
@@ -293,7 +293,7 @@ protected:
     return true;
   }
 
-  virtual bool FinishTraversal(PVXMLSession & session, PXMLElement & element) const
+  virtual bool FinishTraversal(PVXMLSession & session, PXMLElement & element) const override
   {
     if (!IsTraversing(element))
       return false;
@@ -329,7 +329,7 @@ protected:
   }
 
 #if PTRACING
-  virtual const char * GetDescription() const { return EventAttribute; }
+  virtual const char * GetDescription() const override { return EventAttribute; }
 #endif
 };
 PFACTORY_CREATE(PVXMLNodeFactory, PVXMLTraverseEvent, CatchElement, true);
@@ -339,7 +339,7 @@ PFACTORY_SYNONYM(PVXMLNodeFactory, PVXMLTraverseEvent, Error, ErrorElement);
 
 class PVXMLTraverseFilled : public PVXMLTraverseEvent
 {
-  virtual bool StartTraversal(PVXMLSession & session, PXMLElement & element) const
+  virtual bool StartTraversal(PVXMLSession & session, PXMLElement & element) const override
   {
     if (!PVXMLNodeHandler::StartTraversal(session, element))
       return false;
@@ -407,7 +407,7 @@ PFACTORY_CREATE(PVXMLNodeFactory, PVXMLTraverseFilled, FilledElement, true);
 
 #if PTRACING
 class PVXMLTraverseLog : public PVXMLNodeHandler {
-  virtual bool StartTraversal(PVXMLSession & session, PXMLElement & node) const
+  virtual bool StartTraversal(PVXMLSession & session, PXMLElement & node) const override
   {
     unsigned level = node.GetAttribute("level").AsUnsigned();
     if (level == 0)
@@ -419,12 +419,12 @@ class PVXMLTraverseLog : public PVXMLNodeHandler {
     PTRACE_IF(level, !log.IsEmpty(), "VXML-Log", log);
     return false;
   }
-  virtual bool FinishTraversal(PVXMLSession &, PXMLElement &) const
+  virtual bool FinishTraversal(PVXMLSession &, PXMLElement &) const override
   {
     return true;
   }
 #if PTRACING
-  virtual const char * GetDescription() const { return NULL; }
+  virtual const char * GetDescription() const override { return NULL; }
 #endif
 };
 PFACTORY_CREATE(PVXMLNodeFactory, PVXMLTraverseLog, "Log", true);
@@ -499,7 +499,7 @@ public:
   PFACTORY_GET_SINGLETON(PProcessStartupFactory, PVXMLSignLanguageAnalyser);
 
 
-  virtual void OnShutdown()
+  virtual void OnShutdown() override
   {
     delete m_library;
     m_library = NULL;

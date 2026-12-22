@@ -154,26 +154,26 @@ class StringMap : public Tester
     mutable Type data;
 
   public:
-    virtual const char * GetName() const { return "String Map"; }
+    virtual const char * GetName() const override { return "String Map"; }
 
-    virtual void TestInsert() const
+    virtual void TestInsert() const override
     {
       for (size_t i = 0; i < StringKeys.size(); i++)
         data.insert(Type::value_type(StringKeys[i], &DataElements[i]));
     }
 
-    virtual bool TestLookup() const
+    virtual bool TestLookup() const override
     {
       return data.find(StringKeys[StringKeys.size()/2]) != data.end();
     }
 
-    virtual void TestIterate() const
+    virtual void TestIterate() const override
     {
       for (Type::iterator it = data.begin(); it != data.end(); ++it)
         DoNothing(it->first, *it->second);
     }
 
-    virtual void TestRemove() const
+    virtual void TestRemove() const override
     {
       for (size_t i = 0; i < StringKeys.size(); i++)
         data.erase(StringKeys[i]);
@@ -189,20 +189,20 @@ class StringDict : public Tester
   public:
     StringDict() { data.DisallowDeleteObjects(); }
 
-    virtual const char * GetName() const { return "String Dictionary"; }
+    virtual const char * GetName() const override { return "String Dictionary"; }
 
-    virtual void TestInsert() const
+    virtual void TestInsert() const override
     {
       for (size_t i = 0; i < StringKeys.size(); i++)
         data.Insert(StringKeys[i], &DataElements[i]);
     }
 
-    virtual bool TestLookup() const
+    virtual bool TestLookup() const override
     {
       return data.GetAt(StringKeys[StringKeys.size()/2]) != NULL;
     }
 
-    virtual void TestIterate() const
+    virtual void TestIterate() const override
     {
 #if NEW_DICTIONARY_ITERATOR
       for (Type::iterator it = data.begin(); it != data.end(); ++it)
@@ -213,7 +213,7 @@ class StringDict : public Tester
 #endif
     }
 
-    virtual void TestRemove() const
+    virtual void TestRemove() const override
     {
       for (size_t i = 0; i < StringKeys.size(); i++)
         data.RemoveAt(StringKeys[i]);
@@ -226,26 +226,26 @@ class IntMap : public Tester
     typedef std::map<int, Element *> Type;
     mutable Type data;
   public:
-    virtual const char * GetName() const { return "Integer Map"; }
+    virtual const char * GetName() const override { return "Integer Map"; }
 
-    virtual void TestInsert() const
+    virtual void TestInsert() const override
     {
       for (size_t i = 0; i < IntKeys.size(); i++)
         data.insert(Type::value_type(IntKeys[i], &DataElements[i]));
     }
 
-    virtual bool TestLookup() const
+    virtual bool TestLookup() const override
     {
       return data.find(IntKeys[IntKeys.size()/2]) != data.end();
     }
 
-    virtual void TestIterate() const
+    virtual void TestIterate() const override
     {
       for (Type::iterator it = data.begin(); it != data.end(); ++it)
         DoNothing(it->first, *it->second);
     }
 
-    virtual void TestRemove() const
+    virtual void TestRemove() const override
     {
       for (size_t i = 0; i < IntKeys.size(); i++)
         data.erase(IntKeys[i]);
@@ -260,20 +260,20 @@ class IntDict : public Tester
   public:
     IntDict() { data.DisallowDeleteObjects(); }
 
-    virtual const char * GetName() const { return "Integer Dictionary"; }
+    virtual const char * GetName() const override { return "Integer Dictionary"; }
 
-    virtual void TestInsert() const
+    virtual void TestInsert() const override
     {
       for (size_t i = 0; i < StringKeys.size(); i++)
         data.Insert(POrdinalKey(IntKeys[i]), &DataElements[i]);
     }
 
-    virtual bool TestLookup() const
+    virtual bool TestLookup() const override
     {
       return data.GetAt(IntKeys[IntKeys.size()/2]) != NULL;
     }
 
-    virtual void TestIterate() const
+    virtual void TestIterate() const override
     {
 #if NEW_DICTIONARY_ITERATOR
       for (Type::iterator it = data.begin(); it != data.end(); ++it)
@@ -284,7 +284,7 @@ class IntDict : public Tester
 #endif
     }
 
-    virtual void TestRemove() const
+    virtual void TestRemove() const override
     {
       for (size_t i = 0; i < IntKeys.size(); i++)
         data.RemoveAt(IntKeys[i]);

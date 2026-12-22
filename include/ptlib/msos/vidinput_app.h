@@ -53,34 +53,34 @@ class PVideoInputDevice_Application : public PVideoInputDevice
      */
     static PStringArray GetInputDeviceNames();
 
-    virtual PStringArray GetDeviceNames() const;
+    virtual PStringArray GetDeviceNames() const override;
 
     /**Open the device given the device name.
       */
     virtual PBoolean Open(
       const PString & DeviceName,   ///< Device name to open
       PBoolean startImmediate = TRUE    ///< Immediately start device
-    );
+    ) override;
 
     /**Determine if the device is currently open.
       */
-    virtual PBoolean IsOpen();
+    virtual PBoolean IsOpen() override;
 
     /**Close the device.
       */
-    virtual PBoolean Close();
+    virtual PBoolean Close() override;
 
     /**Start the video device I/O.
       */
-    virtual PBoolean Start();
+    virtual PBoolean Start() override;
 
     /**Stop the video device I/O capture.
       */
-    virtual PBoolean Stop();
+    virtual PBoolean Stop() override;
 
     /**Determine if the video device I/O capture is in progress.
       */
-    virtual PBoolean IsCapturing();
+    virtual PBoolean IsCapturing() override;
 
     /**Set the colour format to be used.
        Note that this function does not do any conversion. If it returns TRUE
@@ -94,14 +94,14 @@ class PVideoInputDevice_Application : public PVideoInputDevice
     */
     virtual PBoolean SetColourFormat(
       const PString & colourFormat ///< New colour format for device.
-    );
+    ) override;
 
     /**Get the maximum frame size in bytes.
 
        Note a particular device may be able to provide variable length
        frames (eg motion JPEG) so will be the maximum size of all frames.
       */
-    virtual PINDEX GetMaxFrameBytes();
+    virtual PINDEX GetMaxFrameBytes() override;
 
     /**Set the Handle of the window you wish to capture
       */
@@ -111,7 +111,7 @@ class PVideoInputDevice_Application : public PVideoInputDevice
     );
 
   protected:
-    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
     bool GetWindowBitmap(BITMAP & bitmapInfo, BYTE * pixels = NULL, bool useTemp = false);
 
     HWND       m_hWnd;               ///< Handle of Window to Capture

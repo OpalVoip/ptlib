@@ -56,7 +56,7 @@ class UserInterfaceThread : public PThread
     UserInterfaceThread(Serial & _srl)
       : PThread(1000, NoAutoDeleteThread), srl(_srl) { Resume(); }
 
-    void Main()
+    void Main() override
       { srl.HandleConsoleInput(); }
 
   protected:
@@ -70,7 +70,7 @@ public:
     SerialInterfaceThread(Serial & _srl)
       : PThread(1000, NoAutoDeleteThread), srl(_srl) { Resume(); }
 
-    void Main()
+    void Main() override
       { srl.HandleSerialInput(); }
 
   protected:

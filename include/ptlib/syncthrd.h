@@ -525,8 +525,8 @@ class PWriteWaitAndSignal : public PReadWriteWaitAndSignalBase
       void SetHeldReadWriteMaxHistory(unsigned maxHistory) { m_timeHeldReadWriteContext.SetMaxHistory(maxHistory); }
 
     protected:
-      virtual void AcquiredLock(uint64_t startWaitCycle, bool readOnly, const PDebugLocation & location);
-      virtual void ReleasedLock(const PObject & mutex, uint64_t startHeldSamplePoint, bool readOnly, const PDebugLocation & location);
+      virtual void AcquiredLock(uint64_t startWaitCycle, bool readOnly, const PDebugLocation & location) override;
+      virtual void ReleasedLock(const PObject & mutex, uint64_t startHeldSamplePoint, bool readOnly, const PDebugLocation & location) override;
 
       PProfiling::TimeScope m_timeWaitReadOnlyContext;
       PProfiling::TimeScope m_timeHeldReadOnlyContext;

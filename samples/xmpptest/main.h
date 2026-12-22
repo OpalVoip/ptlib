@@ -46,9 +46,9 @@ public:
 
 protected:
   // wxWidgets events
-  virtual void OnConnect(wxCommandEvent& event);
-  virtual void OnDisconnect(wxCommandEvent& event);
-  virtual void OnQuit(wxCommandEvent& event);
+  virtual void OnConnect(wxCommandEvent& event) override;
+  virtual void OnDisconnect(wxCommandEvent& event) override;
+  virtual void OnQuit(wxCommandEvent& event) override;
 
   // pwlib events
   virtual void OnSessionEstablished(XMPP::C2S::StreamHandler&, INT);

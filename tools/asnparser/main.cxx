@@ -164,7 +164,7 @@ class OutputFile : public PTextFile
     ~OutputFile() { Close(); }
 
     PBoolean Open(const PFilePath & path, const PString & suffix, const char * extension);
-    PBoolean Close();
+    PBoolean Close() override;
 };
 
 

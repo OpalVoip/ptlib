@@ -77,20 +77,20 @@ public:
   /** Open a device with format specifications
       Device name corresponds to Multimedia name (first 32 characters)
     */
-  bool Open(const Params & params);
+  bool Open(const Params & params) override;
 
-  PString GetName() const;
+  PString GetName() const override;
 
   /// Indicate the sound device is open
-  PBoolean IsOpen() const;
+  PBoolean IsOpen() const override;
 
   /** Stop the Read/Write wait
    */
-  PBoolean Abort();
+  PBoolean Abort() override;
 
   /** Destroy device
    */
-  PBoolean Close();
+  PBoolean Close() override;
   //@}
 
   /**@name Channel set up functions */
@@ -100,11 +100,11 @@ public:
     */
     PBoolean SetFormat(unsigned numChannels,
                        unsigned sampleRate,
-                       unsigned bitsPerSample);
+                       unsigned bitsPerSample) override;
 
-    unsigned GetChannels() const { return m_waveFormat.nChannels; }
-    unsigned GetSampleRate() const { return m_waveFormat.nSamplesPerSec; }
-    unsigned GetSampleSize() const { return m_waveFormat.wBitsPerSample; }
+    unsigned GetChannels() const override { return m_waveFormat.nChannels; }
+    unsigned GetSampleRate() const override { return m_waveFormat.nSamplesPerSec; }
+    unsigned GetSampleSize() const override { return m_waveFormat.wBitsPerSample; }
     unsigned GetSampleBlockSize() const { return m_waveFormat.nBlockAlign; }
 
   /** Configure the device's transfer buffers.
@@ -114,9 +114,9 @@ public:
       Best performance requires count of 4
       Can be called while open, but Aborts I/O
     */
-    PBoolean SetBuffers(PINDEX size, PINDEX count);
+    PBoolean SetBuffers(PINDEX size, PINDEX count) override;
 
-    PBoolean GetBuffers(PINDEX & size, PINDEX & count);
+    PBoolean GetBuffers(PINDEX & size, PINDEX & count) override;
 
     /**Set the volume of the play/read process.
        The volume range is 0 == quiet, 100 == LOUDEST. The volume is a
@@ -136,7 +136,7 @@ public:
        @return
        true if there were no errors.
     */
-    PBoolean GetVolume (unsigned &);
+    PBoolean GetVolume (unsigned &) override;
   //@}
 
   /**@name Error functions */
@@ -151,7 +151,7 @@ public:
      */
     virtual PString GetErrorText(
       ErrorGroup group = NumErrorGroups   ///< Error group to get
-    ) const;
+    ) const override;
   //@}
 
   /**@name Play functions */
@@ -159,7 +159,7 @@ public:
   /** Write specified number of bytes from buf to playback device
       Blocks thread until all bytes have been transferred to device
     */
-  PBoolean Write(const void * buf, PINDEX len);
+  PBoolean Write(const void * buf, PINDEX len) override;
 
   /** Resets I/O, changes audio format to match sound and configures the 
       device's transfer buffers into one huge buffer, into which the entire
@@ -167,10 +167,10 @@ public:
       Returns immediately when wait is false, so you can do other stuff while
       sound plays.
     */
-  PBoolean PlaySound(const PSound & sound, PBoolean wait);
+  PBoolean PlaySound(const PSound & sound, PBoolean wait) override;
 
-  PBoolean HasPlayCompleted();
-  PBoolean WaitForPlayCompletion();
+  PBoolean HasPlayCompleted() override;
+  PBoolean WaitForPlayCompletion() override;
   //@}
 
   /**@name Record functions */
@@ -178,15 +178,15 @@ public:
   /** Read specified number of bytes from capture device into buf
       Blocks thread until number of bytes have been received
     */
-  PBoolean Read(void * buf, PINDEX len);
+  PBoolean Read(void * buf, PINDEX len) override;
 
-  PBoolean RecordSound(PSound & sound);
-  PBoolean RecordFile(const PFilePath & filename);
-  PBoolean StartRecording();
-  PBoolean IsRecordBufferFull();
-  PBoolean AreAllRecordBuffersFull();
-  PBoolean WaitForRecordBufferFull();
-  PBoolean WaitForAllRecordBuffersFull();
+  PBoolean RecordSound(PSound & sound) override;
+  PBoolean RecordFile(const PFilePath & filename) override;
+  PBoolean StartRecording() override;
+  PBoolean IsRecordBufferFull() override;
+  PBoolean AreAllRecordBuffersFull() override;
+  PBoolean WaitForRecordBufferFull() override;
+  PBoolean WaitForAllRecordBuffersFull() override;
   //@}
 
   /**@name Notification/Reporting functions */

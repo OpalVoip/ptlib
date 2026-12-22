@@ -415,7 +415,7 @@ class PJPEGConverter : public PColourConverter
       const BYTE * srcFrameBuffer,  ///< Frame store for source pixels
       BYTE * dstFrameBuffer,        ///< Frame store for destination pixels
       PINDEX * bytesReturned = NULL ///< Bytes written to dstFrameBuffer
-    );
+    ) override;
 
     /** Load a file and convert to the output format for the converter.
       */

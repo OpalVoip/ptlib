@@ -71,14 +71,14 @@ class PMIMEInfo : public PStringOptions
      */
     virtual void PrintOn(
       ostream &strm   ///< Stream to print the object into.
-    ) const;
+    ) const override;
 
     /** Input the contents of the MIME dictionary from the stream. This is
        primarily used by the standard <code>operator>></code> function.
      */
     virtual void ReadFrom(
       istream &strm   ///< Stream to read the objects contents from.
-    );
+    ) override;
 
 
   // New functions for class.

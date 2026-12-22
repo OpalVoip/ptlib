@@ -80,9 +80,9 @@ class PSyncNULL : public PSync
 {
   public:
     PSyncNULL() { }
-    virtual void Wait() { }
-    virtual PBoolean Wait(const PTimeInterval &) { return true; }
-    virtual void Signal() { }
+    virtual void Wait() override { }
+    virtual PBoolean Wait(const PTimeInterval &) override { return true; }
+    virtual void Signal() override { }
 };
 
 

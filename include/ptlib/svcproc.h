@@ -234,7 +234,7 @@ class PServiceProcess : public PProcess
 
     class LogToWindow : public PSystemLogTarget
     {
-      virtual void Output(PSystemLog::Level level, const char * msg);
+      virtual void Output(PSystemLog::Level level, const char * msg) override;
     };
     friend class LogToWindow;
 

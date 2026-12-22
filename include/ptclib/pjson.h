@@ -374,14 +374,14 @@ public:
   PJSONMember & operator=(const TYPE & value) { m_value = value; return *this; }
   operator TYPE() const { return m_value; }
 
-  virtual PJSON::Types GetType() const { return PJSON::e_String; }
-  virtual bool FromJSON(const PJSON::Base & field)
+  virtual PJSON::Types GetType() const override { return PJSON::e_String; }
+  virtual bool FromJSON(const PJSON::Base & field) override
   {
     PStringStream s(dynamic_cast<const PJSON::String &>(field));
     s >> m_value;
     return !s.fail();
   }
-  virtual void AsJSON(PJSON::Base & field) const { dynamic_cast<PJSON::String &>(field) = PSTRSTRM(m_value); }
+  virtual void AsJSON(PJSON::Base & field) const override { dynamic_cast<PJSON::String &>(field) = PSTRSTRM(m_value); }
 
   TYPE & operator*() { return m_value; }
   TYPE * operator->() { return &m_value; }
@@ -450,9 +450,9 @@ template <typename TYPE> class PJSONWrapNumericMember : public PJSONWrapMember
 public:
   PJSONWrapNumericMember(const char * name, TYPE value) : PJSONWrapMember(name), m_value(value) { }
   operator TYPE() const { return m_value; }
-  virtual PJSON::Types GetType() const { return PJSON::e_Number; }
-  virtual bool FromJSON(const PJSON::Base & field) { m_value = static_cast<TYPE>(dynamic_cast<const PJSON::Number &>(field).GetValue()); return true; }
-  virtual void AsJSON(PJSON::Base & field) const { dynamic_cast<PJSON::Number &>(field).SetValue(static_cast<PJSON::NumberType>(m_value)); }
+  virtual PJSON::Types GetType() const override { return PJSON::e_Number; }
+  virtual bool FromJSON(const PJSON::Base & field) override { m_value = static_cast<TYPE>(dynamic_cast<const PJSON::Number &>(field).GetValue()); return true; }
+  virtual void AsJSON(PJSON::Base & field) const override { dynamic_cast<PJSON::Number &>(field).SetValue(static_cast<PJSON::NumberType>(m_value)); }
 protected:
   TYPE m_value;
 };
@@ -487,9 +487,9 @@ public:
   PJSONMemberRecord(const char * name, const TYPE & init) : PJSONWrapMember(name), TYPE(init) { EndRecordConstruction(); }
   PJSONMemberRecord(const PJSONMemberRecord & other) : PJSONWrapMember(other), TYPE(other) { EndRecordConstruction(); }
   PJSONMemberRecord & operator=(const TYPE & other) { TYPE::operator=(other); return *this; }
-  virtual PJSON::Types GetType() const { return PJSON::e_Object; }
-  virtual bool FromJSON(const PJSON::Base & field) { return TYPE::FromJSON(dynamic_cast<const PJSON::Object &>(field)); }
-  virtual void AsJSON(PJSON::Base & field) const { TYPE::AsJSON(dynamic_cast<PJSON::Object &>(field)); }
+  virtual PJSON::Types GetType() const override { return PJSON::e_Object; }
+  virtual bool FromJSON(const PJSON::Base & field) override { return TYPE::FromJSON(dynamic_cast<const PJSON::Object &>(field)); }
+  virtual void AsJSON(PJSON::Base & field) const override { TYPE::AsJSON(dynamic_cast<PJSON::Object &>(field)); }
 };
 
 template <typename TYPE, typename WRAP = PJSONMember<TYPE> > class PJSONMemberArray : public PJSONWrapMember, public std::vector<TYPE>
@@ -498,8 +498,8 @@ public:
   PJSONMemberArray(const char * name) : PJSONWrapMember(name) { }
   PJSONMemberArray(const char * name, const TYPE & init) : PJSONWrapMember(name), std::vector<TYPE>(1, init) { }
   PJSONMemberArray & operator=(const TYPE & other) { this->resize(1); this->front() = other; return *this; }
-  virtual PJSON::Types GetType() const { return PJSON::e_Array; }
-  virtual bool FromJSON(const PJSON::Base & field)
+  virtual PJSON::Types GetType() const override { return PJSON::e_Array; }
+  virtual bool FromJSON(const PJSON::Base & field) override
   {
     const PJSON::Array & arr = dynamic_cast<const PJSON::Array &>(field);
     this->resize(arr.size());
@@ -513,7 +513,7 @@ public:
     }
     return good;
   }
-  virtual void AsJSON(PJSON::Base & field) const
+  virtual void AsJSON(PJSON::Base & field) const override
   {
     PJSON::Array & arr = dynamic_cast<PJSON::Array &>(field);
     for (size_t i = 0; i < this->size(); ++i) {
@@ -668,8 +668,8 @@ public:
     : PRESTRequestBase(server, connectInfo, resource)
   { }
 
-  PAbstractJSON & GetAbstractRequest() { return m_request; }
-  PAbstractJSON & GetAbstractResponse() { return m_response; }
+  PAbstractJSON & GetAbstractRequest() override { return m_request; }
+  PAbstractJSON & GetAbstractResponse() override { return m_response; }
 
   REQUEST & GetRequest() { return m_request; }
   RESPONSE & GetResponse() { return m_response; }

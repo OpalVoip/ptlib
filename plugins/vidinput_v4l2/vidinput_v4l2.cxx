@@ -64,11 +64,11 @@ public:
   
   V4L2Names() { kernelVersion=KUNKNOWN; };
 
-  virtual void Update ();
+  virtual void Update () override;
   
 protected:
   
-  virtual PString BuildUserFriendly(PString devname);
+  virtual PString BuildUserFriendly(PString devname) override;
 
   enum KernelVersionEnum {
     K2_4, 

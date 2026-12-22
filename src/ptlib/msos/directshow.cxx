@@ -178,28 +178,28 @@ class PVideoInputDevice_DirectShow : public PVideoInputDevice
 
 
     static PStringArray GetInputDeviceNames();
-    virtual PStringArray GetDeviceNames() const;
+    virtual PStringArray GetDeviceNames() const override;
     static PBoolean GetInputDeviceCapabilities(const PString & deviceName, Capabilities * capabilities);
-    virtual bool GetDeviceCapabilities(Capabilities * capabilities) const;
-    virtual bool SetControl(PVideoControlInfo::Types type, int value, ControlMode mode);
+    virtual bool GetDeviceCapabilities(Capabilities * capabilities) const override;
+    virtual bool SetControl(PVideoControlInfo::Types type, int value, ControlMode mode) override;
 
-    virtual PBoolean Open(const PString & deviceName, PBoolean startImmediate);
-    virtual PBoolean IsOpen();
-    virtual PBoolean Close();
-    virtual PBoolean Start();
-    virtual PBoolean Stop();
-    virtual PBoolean IsCapturing();
-    virtual PBoolean SetColourFormat(const PString & colourFormat);
-    virtual PBoolean SetFrameRate(unsigned rate);
-    virtual PBoolean SetFrameSize(unsigned width, unsigned height);
-    virtual PINDEX GetMaxFrameBytes();
-    virtual bool FlowControl(const void * flowData);
-    virtual bool GetAttributes(Attributes & attributes);
-    virtual bool SetAttributes(const Attributes & attributes);
+    virtual PBoolean Open(const PString & deviceName, PBoolean startImmediate) override;
+    virtual PBoolean IsOpen() override;
+    virtual PBoolean Close() override;
+    virtual PBoolean Start() override;
+    virtual PBoolean Stop() override;
+    virtual PBoolean IsCapturing() override;
+    virtual PBoolean SetColourFormat(const PString & colourFormat) override;
+    virtual PBoolean SetFrameRate(unsigned rate) override;
+    virtual PBoolean SetFrameSize(unsigned width, unsigned height) override;
+    virtual PINDEX GetMaxFrameBytes() override;
+    virtual bool FlowControl(const void * flowData) override;
+    virtual bool GetAttributes(Attributes & attributes) override;
+    virtual bool SetAttributes(const Attributes & attributes) override;
 
 
   protected:
-    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
     bool BindCaptureDevice(const PString & devName);
     bool PlatformOpen();
     PINDEX GetCurrentBufferSize();

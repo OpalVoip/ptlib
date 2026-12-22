@@ -40,30 +40,30 @@ class PSoundChannelOSS: public PSoundChannel
     ~PSoundChannelOSS();
     static PStringArray GetDeviceNames(PSoundChannel::Directions = Player);
     static PString GetDefaultDevice(PSoundChannel::Directions);
-    bool Open(const Params & params);
+    bool Open(const Params & params) override;
     PBoolean Setup();
-    PBoolean Close();
-    PBoolean IsOpen() const;
-    PBoolean Write(const void * buf, PINDEX len);
-    PBoolean Read(void * buf, PINDEX len);
+    PBoolean Close() override;
+    PBoolean IsOpen() const override;
+    PBoolean Write(const void * buf, PINDEX len) override;
+    PBoolean Read(void * buf, PINDEX len) override;
     PBoolean SetFormat(unsigned numChannels,
                    unsigned sampleRate,
-                   unsigned bitsPerSample);
-    unsigned GetChannels() const;
-    unsigned GetSampleRate() const;
-    unsigned GetSampleSize() const;
-    PBoolean SetBuffers(PINDEX size, PINDEX count);
-    PBoolean GetBuffers(PINDEX & size, PINDEX & count);
-    PBoolean HasPlayCompleted();
-    PBoolean WaitForPlayCompletion();
-    PBoolean StartRecording();
-    PBoolean IsRecordBufferFull();
-    PBoolean AreAllRecordBuffersFull();
-    PBoolean WaitForRecordBufferFull();
-    PBoolean WaitForAllRecordBuffersFull();
-    PBoolean Abort();
+                   unsigned bitsPerSample) override;
+    unsigned GetChannels() const override;
+    unsigned GetSampleRate() const override;
+    unsigned GetSampleSize() const override;
+    PBoolean SetBuffers(PINDEX size, PINDEX count) override;
+    PBoolean GetBuffers(PINDEX & size, PINDEX & count) override;
+    PBoolean HasPlayCompleted() override;
+    PBoolean WaitForPlayCompletion() override;
+    PBoolean StartRecording() override;
+    PBoolean IsRecordBufferFull() override;
+    PBoolean AreAllRecordBuffersFull() override;
+    PBoolean WaitForRecordBufferFull() override;
+    PBoolean WaitForAllRecordBuffersFull() override;
+    PBoolean Abort() override;
     PBoolean SetVolume(unsigned newVal);
-    PBoolean GetVolume(unsigned &devVol);
+    PBoolean GetVolume(unsigned &devVol) override;
 
   protected:
     unsigned mNumChannels;

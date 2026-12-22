@@ -224,10 +224,10 @@ public:
           PString m_cmd;
           PString m_uri;
           PMIMEInfo m_mime;
-          virtual PMIMEInfo & GetMIME() { return m_mime; }
-          virtual PString GetURI() { return m_uri; }
-          virtual PHTTPContentProcessor * GetContentProcessor() { return NULL; }
-          virtual PString GetMethod() { return m_cmd; }
+          virtual PMIMEInfo & GetMIME() override { return m_mime; }
+          virtual PString GetURI() override { return m_uri; }
+          virtual PHTTPContentProcessor * GetContentProcessor() override { return NULL; }
+          virtual PString GetMethod() override { return m_cmd; }
         } authObject;
         authObject.m_cmd = args[0];
         authObject.m_uri = args[1];

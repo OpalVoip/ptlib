@@ -503,7 +503,7 @@ template <class T> class PScalarArray : public PBaseArray<T>
     virtual void ReadElementFrom(
       istream & stream,
       PINDEX index
-    ) {
+    ) override {
       T t;
       stream >> t;
       if (!stream.fail())

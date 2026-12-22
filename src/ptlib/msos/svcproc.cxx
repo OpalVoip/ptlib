@@ -199,7 +199,7 @@ void PServiceProcess::LogToWindow::Output(PSystemLog::Level level, const char * 
 
 class PSystemLogToEvent : public PSystemLogTarget
 {
-  virtual void Output(PSystemLog::Level level, const char * msg)
+  virtual void Output(PSystemLog::Level level, const char * msg) override
   {
     if (!PProcess::IsInitialised())
       return;

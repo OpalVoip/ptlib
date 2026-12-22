@@ -50,23 +50,23 @@ class PTextToSpeech_Festival : public PTextToSpeech
     ~PTextToSpeech_Festival();
 
     // overrides
-    PStringArray GetVoiceList();
-    PBoolean InternalSetVoice(PStringOptions & voice);
+    PStringArray GetVoiceList() override;
+    PBoolean InternalSetVoice(PStringOptions & voice) override;
 
-    PBoolean SetSampleRate(unsigned rate);
-    unsigned GetSampleRate() const;
+    PBoolean SetSampleRate(unsigned rate) override;
+    unsigned GetSampleRate() const override;
 
-    PBoolean SetChannels(unsigned channels);
-    unsigned GetChannels() const;
+    PBoolean SetChannels(unsigned channels) override;
+    unsigned GetChannels() const override;
 
-    PBoolean SetVolume(unsigned volume);
-    unsigned GetVolume() const;
+    PBoolean SetVolume(unsigned volume) override;
+    unsigned GetVolume() const override;
 
-    PBoolean OpenFile(const PFilePath & fn);
-    PBoolean IsOpen() const { return !m_filePath.empty(); }
+    PBoolean OpenFile(const PFilePath & fn) override;
+    PBoolean IsOpen() const override { return !m_filePath.empty(); }
 
-    PBoolean Close();
-    PBoolean Speak(const PString & str, TextType hint);
+    PBoolean Close() override;
+    PBoolean Speak(const PString & str, TextType hint) override;
 
   protected:
     PDECLARE_MUTEX(m_mutex);

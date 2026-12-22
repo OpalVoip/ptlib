@@ -204,14 +204,14 @@ class PHTML : public PStringStream
       public:
         Head();
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
 
     class Body : public Element {
       public:
         Body(const char * attr = NULL);
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
 
     class Title : public Element {
@@ -220,7 +220,7 @@ class PHTML : public PStringStream
         Title(const char * titleCStr);
         Title(const PString & titleStr);
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
       private:
         PString m_titleString;
     };
@@ -231,7 +231,7 @@ class PHTML : public PStringStream
         Style(const char * cssText);
         Style(const PString & titleStr);
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
       private:
         PString m_cssString;
     };
@@ -241,8 +241,8 @@ class PHTML : public PStringStream
         StyleLink(const char * linkCStr);
         StyleLink(const PString & linkStr);
       protected:
-        virtual void AddAttr(PHTML & html) const;
-        virtual void Output(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
+        virtual void Output(PHTML & html) const override;
       private:
         PString m_styleLink;
     };
@@ -256,15 +256,15 @@ class PHTML : public PStringStream
       public:
         DivisionStart(const char * attr = NULL);
       protected:
-        virtual void Output(PHTML & html) const;
-        virtual void AddAttr(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
+        virtual void AddAttr(PHTML & html) const override;
     };
 
     class DivisionEnd : public Element {
       public:
         DivisionEnd();
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
 
     class Heading : public Element {
@@ -284,7 +284,7 @@ class PHTML : public PStringStream
                 int skip = 0,
                 const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         int     m_level;
         PString m_srcString;
@@ -307,7 +307,7 @@ class PHTML : public PStringStream
         PreFormat(int widthInChars = 0,
                   const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         int m_width;
     };
@@ -316,7 +316,7 @@ class PHTML : public PStringStream
       public:
         HotLink(const char * href = NULL, const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_hrefString;
     };
@@ -325,7 +325,7 @@ class PHTML : public PStringStream
       public:
         Target(const char * name = NULL, const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_nameString;
     };
@@ -338,7 +338,7 @@ class PHTML : public PStringStream
                      ElementInSet req,
                      OptionalCRLF opt,
                      const char * image);
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
 
         PString m_srcString;
     };
@@ -355,7 +355,7 @@ class PHTML : public PStringStream
               int height = 0,
               const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_altString;
         int m_width, m_height;
@@ -390,7 +390,7 @@ class PHTML : public PStringStream
       public:
         SetTab(const char * id, const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_ident;
     };
@@ -400,7 +400,7 @@ class PHTML : public PStringStream
         Tab(int indent, const char * attr = NULL);
         Tab(const char * id, const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_ident;
         int m_indentSize;
@@ -531,7 +531,7 @@ class PHTML : public PStringStream
       public:
         SimpleList(const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
     };
 
     class BulletList : public Element {
@@ -543,7 +543,7 @@ class PHTML : public PStringStream
       public:
         OrderedList(int seqNum = 0, const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         int m_sequenceNum;
     };
@@ -562,7 +562,7 @@ class PHTML : public PStringStream
       public:
         ListItem(int skip = 0, const char * attr = NULL);
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         int m_skipSeq;
     };
@@ -571,14 +571,14 @@ class PHTML : public PStringStream
       public:
         DefinitionTerm(const char * attr = NULL);
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
 
     class DefinitionItem : public Element {
       public:
         DefinitionItem(const char * attr = NULL);
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
 
 
@@ -623,7 +623,7 @@ class PHTML : public PStringStream
           ElementInSet req,
           OptionalCRLF opt
         ) : Element(nam, att, elmt, req, opt) { }
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
 
     class TableStart : public TableElement
@@ -631,8 +631,8 @@ class PHTML : public PStringStream
       public:
         P_DECL_HTML_TABLE_CTOR(TableStart)
       protected:
-        virtual void Output(PHTML & html) const;
-        virtual void AddAttr(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
+        virtual void AddAttr(PHTML & html) const override;
     };
     friend class TableStart;
 
@@ -640,7 +640,7 @@ class PHTML : public PStringStream
       public:
         TableEnd();
       protected:
-        virtual void Output(PHTML & html) const;
+        virtual void Output(PHTML & html) const override;
     };
     friend class TableEnd;
 
@@ -670,7 +670,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_methodString;
         PString m_actionString;
@@ -691,7 +691,7 @@ class PHTML : public PStringStream
           OptionalCRLF opt,
           DisableCodes disabled
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         bool m_disabledFlag;
     };
@@ -708,7 +708,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_nameString;
     };
@@ -736,7 +736,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         bool m_selectedFlag;
     };
@@ -751,7 +751,7 @@ class PHTML : public PStringStream
           DisableCodes disabled,
           const char * fname
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_nameString;
     };
@@ -770,7 +770,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         int m_numRows, m_numCols;
     };
@@ -783,7 +783,7 @@ class PHTML : public PStringStream
           DisableCodes disabled,
           const char * attr
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_typeString;
     };
@@ -796,7 +796,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_valueString;
     };
@@ -840,7 +840,7 @@ class PHTML : public PStringStream
           DisableCodes disabled,
           const char * attr
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_value;
         int m_width, m_length;
@@ -910,7 +910,7 @@ class PHTML : public PStringStream
           DisableCodes disabled,
           const char * attr
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_valueString;
         bool m_checkedFlag;
@@ -954,7 +954,7 @@ class PHTML : public PStringStream
           DisableCodes disabled,
           const char * attr
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         void Construct(int min, int max, int value);
         int m_minValue, m_maxValue, m_initValue;
@@ -971,7 +971,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         double m_minValue, m_maxValue, m_initValue;
         int m_decimals;
@@ -997,7 +997,7 @@ class PHTML : public PStringStream
           const char * attr = NULL
         );
       protected:
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_acceptString;
     };
@@ -1018,7 +1018,7 @@ class PHTML : public PStringStream
           DisableCodes disabled,
           const char * attr
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_srcString;
     };
@@ -1051,7 +1051,7 @@ class PHTML : public PStringStream
           DisableCodes disabled = Enabled,
           const char * attr = NULL
         );
-        virtual void AddAttr(PHTML & html) const;
+        virtual void AddAttr(PHTML & html) const override;
       private:
         PString m_titleString;
     };

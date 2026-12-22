@@ -1256,7 +1256,7 @@ class Win32RouteTableDetector : public PIPSocket::RouteTableDetector
         CloseHandle(m_hCancel);
     }
 
-    virtual bool Wait(const PTimeInterval & timeout)
+    virtual bool Wait(const PTimeInterval & timeout) override
     {
       HANDLE hNotify = NULL;
       OVERLAPPED overlap;
@@ -1290,7 +1290,7 @@ class Win32RouteTableDetector : public PIPSocket::RouteTableDetector
       }
     }
 
-    virtual void Cancel()
+    virtual void Cancel() override
     {
       SetEvent(m_hCancel);
     }

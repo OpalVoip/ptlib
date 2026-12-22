@@ -51,7 +51,7 @@ class ReporterThread : public PThread
   ReporterThread(LauncherThread & _launcher);
 
   /**Shut down this thread */
-  void Terminate();
+  void Terminate() override;
   
   /**Do the work of reporting */
   virtual void Main() override;
@@ -255,7 +255,7 @@ public:
   PInt64 GetIteration() { return iteration; }
 
   /**Cause this thread to stop work and end */
-  virtual void Terminate() { keepGoing = false; }
+  virtual void Terminate() override { keepGoing = false; }
 
   /**Access function, which is callled by the UserInterfaceThread.
    It reports the time since this program stared.*/
@@ -366,7 +366,7 @@ class SafeTest : public PProcess
          is the deletion of existing methods. PWLib will have removed
          the object to be deleted from the list. We simply need to
          delete it. */
-        virtual void DeleteObject(PObject * object) const;
+        virtual void DeleteObject(PObject * object) const override;
     } delayThreadsActive;
 
     /**The flag to say when we exit */

@@ -89,7 +89,7 @@ class SenderThread : public PThread
     {
     }
 
-    void Main()
+    void Main() override
     {
       m_app.SenderMain(m_index);
     }

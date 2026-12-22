@@ -385,7 +385,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual bool Open(const Params & params)
+    virtual bool Open(const Params & params) override
     {
       Close();
 
@@ -398,19 +398,19 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
   
   
-    virtual PString GetName() const
+    virtual PString GetName() const override
     {
       return m_deviceName;
     }
 
 
-    virtual PBoolean IsOpen() const
+    virtual PBoolean IsOpen() const override
     {
       return m_bufferQueue.IsValid();
     }
 
 
-    virtual PBoolean Close()
+    virtual PBoolean Close() override
     {
       PTRACE_IF(4, IsOpen(), "Closing \"" << GetName() << '"');
 
@@ -431,7 +431,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean Abort()
+    virtual PBoolean Abort() override
     {
       if (CheckNotOpen())
         return false;
@@ -464,7 +464,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean Write(const void * buf, PINDEX len)
+    virtual PBoolean Write(const void * buf, PINDEX len) override
     {
       SetLastWriteCount(0);
 
@@ -496,13 +496,13 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean HasPlayCompleted()
+    virtual PBoolean HasPlayCompleted() override
     {
       return m_queue.GetLength() == 0;
     }
 
 
-    virtual PBoolean WaitForPlayCompletion()
+    virtual PBoolean WaitForPlayCompletion() override
     {
       while (!HasPlayCompleted()) {
         PThread::Sleep(m_buffers[0].size()*1000/GetSampleRate());
@@ -513,7 +513,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean Read(void * buf, PINDEX len)
+    virtual PBoolean Read(void * buf, PINDEX len) override
     {
       SetLastReadCount(0);
 
@@ -531,7 +531,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean StartRecording()
+    virtual PBoolean StartRecording() override
     {
       if (CheckNotOpen())
         return false;
@@ -560,7 +560,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean SetFormat(unsigned numChannels, unsigned sampleRate, unsigned bitsPerSample)
+    virtual PBoolean SetFormat(unsigned numChannels, unsigned sampleRate, unsigned bitsPerSample) override
     {
       if (numChannels == GetChannels()&&
           sampleRate == GetSampleRate() &&
@@ -592,25 +592,25 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual unsigned GetChannels() const
+    virtual unsigned GetChannels() const override
     {
       return m_format_pcm.numChannels;
     }
 
 
-    virtual unsigned GetSampleRate() const
+    virtual unsigned GetSampleRate() const override
     {
       return m_format_pcm.samplesPerSec/1000; // yeah, member name is bogus, is really milliHertz
     }
 
 
-    virtual unsigned GetSampleSize() const
+    virtual unsigned GetSampleSize() const override
     {
       return m_format_pcm.bitsPerSample;
     }
 
 
-    virtual PBoolean SetBuffers(PINDEX size, PINDEX count)
+    virtual PBoolean SetBuffers(PINDEX size, PINDEX count) override
     {
       if (size ==  m_buffers[0].size() && count == m_queue.GetSize()/size)
         return true;
@@ -637,7 +637,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean GetBuffers(PINDEX & size, PINDEX & count)
+    virtual PBoolean GetBuffers(PINDEX & size, PINDEX & count) override
     {
       size = m_buffers[0].size();
       count = m_queue.GetSize()/size;
@@ -658,7 +658,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual PBoolean GetVolume(unsigned & oldVolume)
+    virtual PBoolean GetVolume(unsigned & oldVolume) override
     {
       if (!m_volume.IsValid())
         return false;
@@ -676,7 +676,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual bool SetMute(bool newMute)
+    virtual bool SetMute(bool newMute) override
     {
       if (!m_volume.IsValid())
         return false;
@@ -685,7 +685,7 @@ class PSoundChannel_OpenSL_ES : public PSoundChannel
     }
 
 
-    virtual bool GetMute(bool & oldMute)
+    virtual bool GetMute(bool & oldMute) override
     {
       if (!m_volume.IsValid())
         return false;

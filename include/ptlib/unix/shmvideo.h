@@ -61,26 +61,26 @@ class PVideoOutputDevice_Shm : public PVideoOutputDevice
     virtual PBoolean Open(
       const PString & deviceName,   /// Device name (filename base) to open
       PBoolean startImmediate = true    /// Immediately start device
-    );
+    ) override;
 
     /**Determine if the device is currently open.
       */
-    virtual PBoolean IsOpen();
+    virtual PBoolean IsOpen() override;
 
     /**Close the device.
       */
-    virtual PBoolean Close();
+    virtual PBoolean Close() override;
 
     /**Get a list of all of the drivers available.
       */
-    virtual PStringArray GetDeviceNames() const;
+    virtual PStringArray GetDeviceNames() const override;
 	
-	virtual PBoolean SetColourFormat(const PString & colourFormat);
+	virtual PBoolean SetColourFormat(const PString & colourFormat) override;
 	
 	virtual PBoolean SetFrameSize(unsigned width,
-							  unsigned height);
+							  unsigned height) override;
 	
-	virtual PINDEX GetMaxFrameBytes();
+	virtual PINDEX GetMaxFrameBytes() override;
 	
 	virtual PBoolean SetFrameData(unsigned x,
 							  unsigned y,
@@ -112,22 +112,22 @@ class PVideoInputDevice_Shm : public PVideoInputDevice
   public:
     PVideoInputDevice_Shm();
 	
-    PBoolean Start();
+    PBoolean Start() override;
 	
-    PBoolean Stop();
+    PBoolean Stop() override;
 
     PBoolean Open(
       const PString & deviceName,   /// Device name to open
       PBoolean startImmediate = true    /// Immediately start device
-      );
-    PBoolean IsOpen();
-    PBoolean Close();
+      ) override;
+    PBoolean IsOpen() override;
+    PBoolean Close() override;
 
     /**Get a list of all of the drivers available.
      */
     static PStringArray GetInputDeviceNames();
 	
-	virtual PStringArray GetDeviceNames() const
+	virtual PStringArray GetDeviceNames() const override
 	{ return GetInputDeviceNames(); }
 
     /**Get the minimum & maximum size of a frame on the device.
@@ -140,17 +140,17 @@ class PVideoInputDevice_Shm : public PVideoInputDevice
       unsigned & minHeight,  /// Variable to receive minimum height
       unsigned & maxWidth,   /// Variable to receive maximum width
       unsigned & maxHeight   /// Variable to receive maximum height
-      ) ;
+      ) override ;
 	
 	virtual PBoolean TestAllFormats();
 	
-	virtual PBoolean IsCapturing();
+	virtual PBoolean IsCapturing() override;
 	
-	virtual PINDEX GetMaxFrameBytes();
+	virtual PINDEX GetMaxFrameBytes() override;
 
 
   protected:
-    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
     PBoolean shmInit();
 
     PAdaptiveDelay m_pacing;

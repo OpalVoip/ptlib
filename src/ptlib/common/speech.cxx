@@ -197,14 +197,14 @@ public:
     , m_channels(1)
     , m_volume(100)
   { }
-  PStringArray GetVoiceList() { return PStringArray(); }
-  PBoolean SetSampleRate(unsigned rate) { m_sampleRate = rate; return true; }
-  unsigned GetSampleRate() const { return m_sampleRate; }
-  PBoolean SetChannels(unsigned channels) { m_channels = channels; return true; }
-  unsigned GetChannels() const { return m_channels; }
-  PBoolean SetVolume(unsigned volume) { m_volume = volume; return true; }
-  unsigned GetVolume() const { return m_volume; }
-  PBoolean OpenFile(const PFilePath & fn)
+  PStringArray GetVoiceList() override { return PStringArray(); }
+  PBoolean SetSampleRate(unsigned rate) override { m_sampleRate = rate; return true; }
+  unsigned GetSampleRate() const override { return m_sampleRate; }
+  PBoolean SetChannels(unsigned channels) override { m_channels = channels; return true; }
+  unsigned GetChannels() const override { return m_channels; }
+  PBoolean SetVolume(unsigned volume) override { m_volume = volume; return true; }
+  unsigned GetVolume() const override { return m_volume; }
+  PBoolean OpenFile(const PFilePath & fn) override
   {
     PWaitAndSignal m(mutex);
 
@@ -217,8 +217,8 @@ public:
 
     return true;
   }
-  PBoolean IsOpen() const { return m_opened; }
-  PBoolean Close()
+  PBoolean IsOpen() const override { return m_opened; }
+  PBoolean Close() override
   {
     PWaitAndSignal m(mutex);
 
@@ -276,7 +276,7 @@ public:
     m_filenames.push_back(f);
     return true;
   }
-  PBoolean Speak(const PString & text, TextType hint = Default)
+  PBoolean Speak(const PString & text, TextType hint = Default) override
   {
     // break into lines
     PStringArray lines = text.Lines();

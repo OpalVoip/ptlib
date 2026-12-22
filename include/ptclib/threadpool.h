@@ -558,7 +558,7 @@ class PQueuedThreadPool : public PThreadPool<Work_T>
     }
 #endif
 
-    virtual PThreadPoolBase::WorkerThreadBase * CreateWorkerThread()
+    virtual PThreadPoolBase::WorkerThreadBase * CreateWorkerThread() override
     {
       return new QueuedWorkerThread(*this, this->m_priority, this->m_threadName);
     }
@@ -725,7 +725,7 @@ class PSafeWorkArg3 : public PSafeWork
       , m_arg3(arg3)
     { }
 
-    virtual void CallFunction(PSafeObject & obj)
+    virtual void CallFunction(PSafeObject & obj) override
     {
       (dynamic_cast<PtrClass&>(obj).*(this->m_function))(m_arg1, m_arg2, m_arg3);
     }

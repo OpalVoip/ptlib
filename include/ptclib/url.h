@@ -488,17 +488,17 @@ class PURLLegacyScheme : public PURLScheme
       , defaultPort           (port)
     { }
 
-    bool Parse(const char * cstr, PURL & url) const
+    bool Parse(const char * cstr, PURL & url) const override
     {
       return url.LegacyParse(cstr, *this);
     }
 
-    PString AsString(PURL::UrlFormat fmt, const PURL & url) const
+    PString AsString(PURL::UrlFormat fmt, const PURL & url) const override
     {
       return url.LegacyAsString(fmt, this);
     }
 
-    virtual WORD GetDefaultPort() const { return defaultPort; }
+    virtual WORD GetDefaultPort() const override { return defaultPort; }
 
     bool hasUsername;
     bool hasPassword;

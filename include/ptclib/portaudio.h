@@ -44,36 +44,36 @@ class PSoundChannelPortAudio: public PSoundChannel
     PSoundChannelPortAudio();
     ~PSoundChannelPortAudio();
     static PStringArray GetDeviceNames(PSoundChannel::Directions = Player);
-    bool Open(const Params & params);
+    bool Open(const Params & params) override;
     bool Setup();
-    bool Close();
-    bool IsOpen() const;
-    bool Write(const void * buf, PINDEX len);
-    bool Read(void * buf, PINDEX len);
+    bool Close() override;
+    bool IsOpen() const override;
+    bool Write(const void * buf, PINDEX len) override;
+    bool Read(void * buf, PINDEX len) override;
     bool SetFormat(unsigned numChannels,
                    unsigned sampleRate,
-                   unsigned bitsPerSample);
-    unsigned GetChannels() const;
-    unsigned GetSampleRate() const;
-    unsigned GetSampleSize() const;
-    bool SetBuffers(PINDEX size, PINDEX count);
-    bool GetBuffers(PINDEX & size, PINDEX & count);
+                   unsigned bitsPerSample) override;
+    unsigned GetChannels() const override;
+    unsigned GetSampleRate() const override;
+    unsigned GetSampleSize() const override;
+    bool SetBuffers(PINDEX size, PINDEX count) override;
+    bool GetBuffers(PINDEX & size, PINDEX & count) override;
     bool PlaySound(const PSound & sound, bool wait);
     bool PlayFile(const PFilePath & filename, bool wait);
-    bool HasPlayCompleted();
-    bool WaitForPlayCompletion();
-    bool RecordSound(PSound & sound);
-    bool RecordFile(const PFilePath & filename);
-    bool StartRecording();
-    bool IsRecordBufferFull();
-    bool AreAllRecordBuffersFull();
-    bool WaitForRecordBufferFull();
-    bool WaitForAllRecordBuffersFull();
-    bool Abort();
+    bool HasPlayCompleted() override;
+    bool WaitForPlayCompletion() override;
+    bool RecordSound(PSound & sound) override;
+    bool RecordFile(const PFilePath & filename) override;
+    bool StartRecording() override;
+    bool IsRecordBufferFull() override;
+    bool AreAllRecordBuffersFull() override;
+    bool WaitForRecordBufferFull() override;
+    bool WaitForAllRecordBuffersFull() override;
+    bool Abort() override;
     bool SetVolume(unsigned newVal);
-    bool GetVolume(unsigned &devVol);
-    bool SetMute(bool mute);
-    bool GetMute(bool & mute);
+    bool GetVolume(unsigned &devVol) override;
+    bool SetMute(bool mute) override;
+    bool GetMute(bool & mute) override;
 
   public:
     static PMutex & GetInitMutex();
@@ -85,10 +85,10 @@ class PSoundChannelPortAudio: public PSoundChannel
     bool StopStream();
 
     // Overrides from class PChannel
-    virtual PString GetName() const;
+    virtual PString GetName() const override;
       // Return the name of the channel.
       
-    PString GetErrorText(ErrorGroup group = NumErrorGroups) const;
+    PString GetErrorText(ErrorGroup group = NumErrorGroups) const override;
     // Get a text form of the last error encountered.
 
   protected:

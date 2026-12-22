@@ -2523,13 +2523,13 @@ public:
   }
 
 
-  bool IsSupported(const PString & type) const
+  bool IsSupported(const PString & type) const override
   {
     return type == Audio() || type == Video();
   }
 
 
-  bool OpenForReading(const PFilePath & filePath)
+  bool OpenForReading(const PFilePath & filePath) override
   {
     m_reading = true;
     m_filePath = filePath;
@@ -2551,7 +2551,7 @@ public:
   }
 
 
-  bool OpenForWriting(const PFilePath & filePath)
+  bool OpenForWriting(const PFilePath & filePath) override
   {
     m_reading = false;
     m_filePath = filePath;
@@ -2559,13 +2559,13 @@ public:
   }
 
 
-  bool IsOpen() const
+  bool IsOpen() const override
   {
     return m_file != NULL;
   }
 
 
-  bool Close()
+  bool Close() override
   {
     PWaitAndSignal lock(m_mutex);
 
@@ -2582,7 +2582,7 @@ public:
   }
 
 
-  bool GetDefaultTrackInfo(const PCaselessString & type, TrackInfo & info) const
+  bool GetDefaultTrackInfo(const PCaselessString & type, TrackInfo & info) const override
   {
     if (type == Audio())
       info = TrackInfo(16000, 1);
@@ -2596,13 +2596,13 @@ public:
   }
 
 
-  unsigned GetTrackCount() const
+  unsigned GetTrackCount() const override
   {
     return m_tracks.size();
   }
 
 
-  bool GetTracks(TracksInfo & tracks)
+  bool GetTracks(TracksInfo & tracks) override
   {
     PWaitAndSignal lock(m_mutex);
 
@@ -2617,7 +2617,7 @@ public:
   }
 
 
-  bool SetTracks(const TracksInfo & tracks)
+  bool SetTracks(const TracksInfo & tracks) override
   {
     PWaitAndSignal lock(m_mutex);
 
@@ -2643,35 +2643,35 @@ public:
   }
 
 
-  bool ReadNative(unsigned track, void * data, PINDEX & size, unsigned & frames)
+  bool ReadNative(unsigned track, void * data, PINDEX & size, unsigned & frames) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenTrackAndMode(track, true) && m_tracks[track].ReadNative(data, size, frames);
   }
 
 
-  bool WriteNative(unsigned track, const void * data, PINDEX & size, unsigned & frames)
+  bool WriteNative(unsigned track, const void * data, PINDEX & size, unsigned & frames) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenTrackAndMode(track, false) && m_tracks[track].WriteNative(data, size, frames);
   }
 
 
-  bool ConfigureAudio(unsigned track, unsigned channels, unsigned sampleRate)
+  bool ConfigureAudio(unsigned track, unsigned channels, unsigned sampleRate) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenAndTrack(track) && m_tracks[track].ConfigureAudio(channels, sampleRate);
   }
 
 
-  bool ReadAudio(unsigned track, void * pcm, PINDEX size, PINDEX & length)
+  bool ReadAudio(unsigned track, void * pcm, PINDEX size, PINDEX & length) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenAndTrack(track) && m_tracks[track].ReadAudio(pcm, size, length);
   }
 
 
-  bool WriteAudio(unsigned track, const void * pcm, PINDEX length, PINDEX & written)
+  bool WriteAudio(unsigned track, const void * pcm, PINDEX length, PINDEX & written) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenAndTrack(track) && m_tracks[track].WriteAudio(pcm, length, written);
@@ -2679,7 +2679,7 @@ public:
 
 
 #if P_VIDEO
-  bool ConfigureVideo(unsigned track, const PVideoFrameInfo & frameInfo)
+  bool ConfigureVideo(unsigned track, const PVideoFrameInfo & frameInfo) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenAndTrack(track) &&
@@ -2687,14 +2687,14 @@ public:
   }
 
 
-  bool ReadVideo(unsigned track, void * data, PTimeInterval * sampleTime)
+  bool ReadVideo(unsigned track, void * data, PTimeInterval * sampleTime) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenAndTrack(track) && m_tracks[track].ReadVideo(data, sampleTime);
   }
 
 
-  bool WriteVideo(unsigned track, const void * data, const PTimeInterval & sampleTime)
+  bool WriteVideo(unsigned track, const void * data, const PTimeInterval & sampleTime) override
   {
     PWaitAndSignal mutex(m_mutex);
     return CheckOpenAndTrack(track) && m_tracks[track].WriteVideo(data, sampleTime);

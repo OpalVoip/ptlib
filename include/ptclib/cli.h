@@ -97,7 +97,7 @@ class PCLI : public PObject
         virtual PBoolean Write(
           const void * buf, ///< Pointer to a block of memory to write.
           PINDEX len        ///< Number of bytes to write.
-        );
+        ) override;
       //@}
 
       /**@name Operations */
@@ -869,7 +869,7 @@ class PCLIStandard : public PCLI
     /** Start default foreground context.
         Default behaviour returns a context using stdin/stdout.
       */
-    virtual Context * StartForeground();
+    virtual Context * StartForeground() override;
   //@}
 
   /**@name Operations */
@@ -913,7 +913,7 @@ class PCLISocket : public PCLI
       */
     virtual bool Start(
       bool runInBackground = true   ///< Spawn a thread to read and interpret commands
-    );
+    ) override;
 
     /**Stop and clean up command line interpreters.
        All the running contexts threads will be stopped, closing the channels
@@ -922,21 +922,21 @@ class PCLISocket : public PCLI
        The listening socket is also closed and the listener dispatch thread
        shut down.
       */
-    virtual void Stop();
+    virtual void Stop() override;
 
     /**Add a command line interpreter context to the system.
        If context is NULL then CreateContext() is called to create one.
       */
     virtual Context * AddContext(
       Context * context = NULL
-    );
+    ) override;
 
     /**Remove the command line interpreter context.
        The context thread is stopped, the channel closed and memory deleted.
       */
     virtual void RemoveContext(
       Context * context
-    );
+    ) override;
   //@}
 
   /**@name Operations */
@@ -986,7 +986,7 @@ class PCLITelnet : public PCLISocket
   //@}
 
   protected:
-    virtual PTCPSocket * CreateSocket();
+    virtual PTCPSocket * CreateSocket() override;
 };
 #endif // P_TELNET
 
@@ -1011,12 +1011,12 @@ class PCLICurses : public PCLI
     /** Start default foreground context.
         Default behaviour returns a context using stdin/stdout.
       */
-    virtual Context * StartForeground();
+    virtual Context * StartForeground() override;
 
     /**Create a new context.
        Users may use this to create derived classes for their own use.
       */
-    virtual Context * CreateContext();
+    virtual Context * CreateContext() override;
   //@}
 
     void GetScreenSize(
@@ -1044,8 +1044,8 @@ class PCLICurses : public PCLI
 
     public:
       // Overrides from PChannel
-      virtual PString GetName() const { return "CursesWindow"; }
-      virtual PBoolean Write(const void * data, PINDEX length);
+      virtual PString GetName() const override { return "CursesWindow"; }
+      virtual PBoolean Write(const void * data, PINDEX length) override;
 
       // New functions
       virtual bool FillChar(
@@ -1126,7 +1126,7 @@ class PCLICurses : public PCLI
   protected:
     void Construct();
 
-    virtual bool InternalPageWait(Context & context);
+    virtual bool InternalPageWait(Context & context) override;
 
     PArray<Window> m_windows;
     unsigned       m_maxRows;

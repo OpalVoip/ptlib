@@ -49,35 +49,35 @@ class PSoundChannelSHM : public PSoundChannel {
   ~PSoundChannelSHM();
   static PStringArray GetDeviceNames(PSoundChannel::Directions);
   static PString GetDefaultDevice(PSoundChannel::Directions);
-  bool Open(const Params & params);
+  bool Open(const Params & params) override;
   PBoolean Setup();
-  PBoolean Close();
-  PBoolean Write(const void * buf, PINDEX len);
+  PBoolean Close() override;
+  PBoolean Write(const void * buf, PINDEX len) override;
   int writeSample( void *aData, int aLen );
-  PBoolean Read(void * buf, PINDEX len);
+  PBoolean Read(void * buf, PINDEX len) override;
   PBoolean SetFormat(unsigned numChannels,
 	    unsigned sampleRate,
-	    unsigned bitsPerSample);
-  unsigned GetChannels() const;
-  unsigned GetSampleRate() const;
-  unsigned GetSampleSize() const;
-  PBoolean SetBuffers(PINDEX size, PINDEX count);
-  PBoolean GetBuffers(PINDEX & size, PINDEX & count);
-  PBoolean PlaySound(const PSound & sound, PBoolean wait);
+	    unsigned bitsPerSample) override;
+  unsigned GetChannels() const override;
+  unsigned GetSampleRate() const override;
+  unsigned GetSampleSize() const override;
+  PBoolean SetBuffers(PINDEX size, PINDEX count) override;
+  PBoolean GetBuffers(PINDEX & size, PINDEX & count) override;
+  PBoolean PlaySound(const PSound & sound, PBoolean wait) override;
   PBoolean PlayFile(const PFilePath & filename, PBoolean wait);
-  PBoolean HasPlayCompleted();
-  PBoolean WaitForPlayCompletion();
-  PBoolean RecordSound(PSound & sound);
-  PBoolean RecordFile(const PFilePath & filename);
-  PBoolean StartRecording();
-  PBoolean IsRecordBufferFull();
-  PBoolean AreAllRecordBuffersFull();
-  PBoolean WaitForRecordBufferFull();
-  PBoolean WaitForAllRecordBuffersFull();
-  PBoolean Abort();
+  PBoolean HasPlayCompleted() override;
+  PBoolean WaitForPlayCompletion() override;
+  PBoolean RecordSound(PSound & sound) override;
+  PBoolean RecordFile(const PFilePath & filename) override;
+  PBoolean StartRecording() override;
+  PBoolean IsRecordBufferFull() override;
+  PBoolean AreAllRecordBuffersFull() override;
+  PBoolean WaitForRecordBufferFull() override;
+  PBoolean WaitForAllRecordBuffersFull() override;
+  PBoolean Abort() override;
   PBoolean SetVolume (unsigned);
-  PBoolean GetVolume (unsigned &);
-  PBoolean IsOpen() const;
+  PBoolean GetVolume (unsigned &) override;
+  PBoolean IsOpen() const override;
 
  private:
 

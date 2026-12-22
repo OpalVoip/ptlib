@@ -177,8 +177,8 @@ class PConsoleChannel : public PChannel
 
 #ifdef _WIN32
   public:
-    virtual PBoolean Read(void * buf, PINDEX len);
-    virtual PBoolean Write(const void * buf, PINDEX len);
+    virtual PBoolean Read(void * buf, PINDEX len) override;
+    virtual PBoolean Write(const void * buf, PINDEX len) override;
   protected:
     bool InternalSetConsoleMode(DWORD bit, bool on);
     PWin32Handle m_hConsole;

@@ -482,7 +482,7 @@ class PPoolTimerArg0 : public PPoolTimer<Base_T, Pool_T>
     {
     }
 
-    virtual Work_T * CreateWork() { return new Work_T(); }
+    virtual Work_T * CreateWork() override { return new Work_T(); }
 
     PTIMER_OPERATORS(PPoolTimerArg0);
 };
@@ -508,7 +508,7 @@ class PPoolTimerArg1: public PPoolTimer<Base_T, Pool_T>
     {
     }
 
-    virtual Work_T * CreateWork() { return new Work_T(m_arg1); }
+    virtual Work_T * CreateWork() override { return new Work_T(m_arg1); }
 
     PTIMER_OPERATORS(PPoolTimerArg1);
 };
@@ -537,7 +537,7 @@ class PPoolTimerArg2: public PPoolTimer<Base_T, Pool_T>
     {
     }
 
-    virtual Work_T * CreateWork() { return new Work_T(m_arg1, m_arg2); }
+    virtual Work_T * CreateWork() override { return new Work_T(m_arg1, m_arg2); }
 
     PTIMER_OPERATORS(PPoolTimerArg2);
 };

@@ -89,7 +89,7 @@ public:
     
   PINDEX GetIteration() { return iteration; }
 
-  virtual void Terminate() { keepGoing = false; }
+  virtual void Terminate() override { keepGoing = false; }
 
   PTimeInterval GetElapsedTime() { return PTime() - startTime; }
 

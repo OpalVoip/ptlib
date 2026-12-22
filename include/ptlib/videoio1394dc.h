@@ -51,27 +51,27 @@ class PVideoInput1394DcDevice : public PVideoInputDevice
     PBoolean Open(
       const PString & deviceName,   /// Device name to open
       PBoolean startImmediate = true    /// Immediately start device
-    );
+    ) override;
 
     /**Determine of the device is currently open.
       */
-    PBoolean IsOpen();
+    PBoolean IsOpen() override;
 
     /**Close the device.
       */
-    PBoolean Close();
+    PBoolean Close() override;
 
     /**Start the video device I/O.
       */
-    PBoolean Start();
+    PBoolean Start() override;
 
     /**Stop the video device I/O capture.
       */
-    PBoolean Stop();
+    PBoolean Stop() override;
 
     /**Determine if the video device I/O capture is in progress.
       */
-    PBoolean IsCapturing();
+    PBoolean IsCapturing() override;
 
     /**Get a list of all of the drivers available.
       */
@@ -82,7 +82,7 @@ class PVideoInput1394DcDevice : public PVideoInputDevice
        Note a particular device may be able to provide variable length
        frames (eg motion JPEG) so will be the maximum size of all frames.
       */
-    PINDEX GetMaxFrameBytes();
+    PINDEX GetMaxFrameBytes() override;
 
     /**Get the brightness of the image. 0xffff-Very bright.
      */
@@ -141,27 +141,27 @@ class PVideoInput1394DcDevice : public PVideoInputDevice
       unsigned & minHeight,  /// Variable to receive minimum height
       unsigned & maxWidth,   /// Variable to receive maximum width
       unsigned & maxHeight   /// Variable to receive maximum height
-    ) ;
+    ) override ;
 
     void ClearMapping();
 
-    int GetNumChannels();
+    int GetNumChannels() override;
     PBoolean SetChannel(
          int channelNumber  /// New channel number for device.
-    );
+    ) override;
     PBoolean SetFrameRate(
       unsigned rate  /// Frames  per second
-    );
+    ) override;
     PBoolean SetVideoFormat(
       VideoFormat videoFormat   /// New video format
-    );
+    ) override;
     PBoolean SetFrameSize(
       unsigned width,   /// New width of frame
       unsigned height   /// New height of frame
-    );
+    ) override;
     PBoolean SetColourFormat(
       const PString & colourFormat   // New colour format for device.
-    );
+    ) override;
 
 
     /**Try all known video formats & see which ones are accepted by the video driver
@@ -187,11 +187,11 @@ class PVideoInput1394DcDevice : public PVideoInputDevice
     */
     PBoolean SetColourFormatConverter(
       const PString & colourFormat // New colour format for device.
-    );
+    ) override;
 
 
  protected:
-    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
 
     raw1394handle_t handle;
     PBoolean is_capturing;

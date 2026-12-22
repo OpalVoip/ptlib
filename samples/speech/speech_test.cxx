@@ -44,7 +44,7 @@ class MyProcess : public PProcess
     MyProcess() : m_interrupted(false), m_recogisedTextCount(0) { }
 
     virtual void Main() override;
-    virtual bool OnInterrupt(bool) { m_interrupted = true; return true; }
+    virtual bool OnInterrupt(bool) override { m_interrupted = true; return true; }
 
     void Play(const PArgList & args);
     void Voices(const PArgList & args);

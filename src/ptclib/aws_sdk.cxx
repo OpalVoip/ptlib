@@ -135,7 +135,7 @@ public:
     PTRACE(4, "Initialised API");
   }
 
-  virtual void OnShutdown()
+  virtual void OnShutdown() override
   {
     if (m_inititalised) {
       PTRACE(3, "Shutting down API");

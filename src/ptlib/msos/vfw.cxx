@@ -86,7 +86,7 @@ class PVideoInputDevice_VideoForWindows : public PVideoInputDevice
      */
     static PStringArray GetInputDeviceNames();
 
-    virtual PStringArray GetDeviceNames() const
+    virtual PStringArray GetDeviceNames() const override
       { return GetInputDeviceNames(); }
 
     /**Open the device given the device name.
@@ -94,15 +94,15 @@ class PVideoInputDevice_VideoForWindows : public PVideoInputDevice
     virtual PBoolean Open(
       const PString & deviceName,   /// Device name to open
       PBoolean startImmediate = true    /// Immediately start device
-    );
+    ) override;
 
     /**Determine if the device is currently open.
       */
-    virtual PBoolean IsOpen();
+    virtual PBoolean IsOpen() override;
 
     /**Close the device.
       */
-    virtual PBoolean Close();
+    virtual PBoolean Close() override;
 
     /**Retrieve a list of Device Capabilities
       */
@@ -113,15 +113,15 @@ class PVideoInputDevice_VideoForWindows : public PVideoInputDevice
 
     /**Start the video device I/O.
       */
-    virtual PBoolean Start();
+    virtual PBoolean Start() override;
 
     /**Stop the video device I/O capture.
       */
-    virtual PBoolean Stop();
+    virtual PBoolean Stop() override;
 
     /**Determine if the video device I/O capture is in progress.
       */
-    virtual PBoolean IsCapturing();
+    virtual PBoolean IsCapturing() override;
 
     /**Set the colour format to be used.
        Note that this function does not do any conversion. If it returns true
@@ -135,7 +135,7 @@ class PVideoInputDevice_VideoForWindows : public PVideoInputDevice
     */
     virtual PBoolean SetColourFormat(
       const PString & colourFormat // New colour format for device.
-    );
+    ) override;
 
     /**Set the video frame rate to be used on the device.
 
@@ -144,7 +144,7 @@ class PVideoInputDevice_VideoForWindows : public PVideoInputDevice
     */
     virtual PBoolean SetFrameRate(
       unsigned rate  /// Frames  per second
-    );
+    ) override;
 
     /**Set the frame size to be used.
 
@@ -157,21 +157,21 @@ class PVideoInputDevice_VideoForWindows : public PVideoInputDevice
     virtual PBoolean SetFrameSize(
       unsigned width,   /// New width of frame
       unsigned height   /// New height of frame
-    );
+    ) override;
 
     /**Get the maximum frame size in bytes.
 
        Note a particular device may be able to provide variable length
        frames (eg motion JPEG) so will be the maximum size of all frames.
       */
-    virtual PINDEX GetMaxFrameBytes();
+    virtual PINDEX GetMaxFrameBytes() override;
 
-    virtual bool SetCaptureMode(unsigned mode);
-    virtual int GetCaptureMode() const { return m_useVideoMode; }
+    virtual bool SetCaptureMode(unsigned mode) override;
+    virtual int GetCaptureMode() const override { return m_useVideoMode; }
 
 
   protected:
-    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait);
+    virtual bool InternalGetFrameData(BYTE * buffer, PINDEX & bytesReturned, bool & keyFrame, bool wait) override;
     PBoolean VerifyHardwareFrameSize(unsigned width, unsigned height);
 
     PDECLARE_NOTIFIER(PThread, PVideoInputDevice_VideoForWindows, HandleCapture);
@@ -1038,23 +1038,23 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
     virtual PBoolean Open(
       const PString & deviceName,   /// Device name (filename base) to open
       PBoolean startImmediate = true    /// Immediately start device
-    );
+    ) override;
 
     /**Determine if the device is currently open.
       */
-    virtual PBoolean IsOpen();
+    virtual PBoolean IsOpen() override;
 
     /**Close the device.
       */
-    virtual PBoolean Close();
+    virtual PBoolean Close() override;
 
     /**Start the video device I/O display.
       */
-    virtual PBoolean Start();
+    virtual PBoolean Start() override;
 
     /**Stop the video device I/O display.
       */
-    virtual PBoolean Stop();
+    virtual PBoolean Stop() override;
 
     /**Get a list of all of the devices available.
       */
@@ -1062,7 +1062,7 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
 
     /**Get a list of all of the devices available.
       */
-    virtual PStringArray GetDeviceNames() const
+    virtual PStringArray GetDeviceNames() const override
     { return GetOutputDeviceNames(); }
 
     enum SizeMode {
@@ -1076,11 +1076,11 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
 
     /**Get the number of video channels available on the device.
     */
-    virtual int GetNumChannels() { return NumSizeModes; }
+    virtual int GetNumChannels() override { return NumSizeModes; }
 
     /**Get the names of video channels available on the device.
     */
-    virtual PStringArray GetChannelNames();
+    virtual PStringArray GetChannelNames() override;
 
     /**Set the video channel to be used on the device.
        The channel number is an integer from 0 to GetNumChannels()-1. The
@@ -1088,11 +1088,11 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
     */
     virtual PBoolean SetChannel(
       int channelNumber  ///< New channel number for device.
-    );
+    ) override;
 
     /**Get the video channel to be used on the device.
     */
-    virtual int GetChannel() const { return m_sizeMode; }
+    virtual int GetChannel() const override { return m_sizeMode; }
 
     /**Set the colour format to be used.
        Note that this function does not do any conversion. If it returns true
@@ -1106,19 +1106,19 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
     */
     virtual PBoolean SetColourFormat(
       const PString & colourFormat // New colour format for device.
-    );
+    ) override;
 
     /**Get the video conversion vertical flip state.
        Default action is to return false.
      */
-    virtual PBoolean GetVFlipState();
+    virtual PBoolean GetVFlipState() override;
 
     /**Set the video conversion vertical flip state.
        Default action is to return false.
      */
     virtual PBoolean SetVFlipState(
       PBoolean newVFlipState    /// New vertical flip state
-    );
+    ) override;
 
     /**Set the frame size to be used.
 
@@ -1131,11 +1131,11 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
     virtual PBoolean SetFrameSize(
       unsigned width,   /// New width of frame
       unsigned height   /// New height of frame
-    );
+    ) override;
 
     /**Set a section of the output frame buffer.
       */
-    virtual PBoolean FrameComplete();
+    virtual PBoolean FrameComplete() override;
 
     /**Get the position of the output device, where relevant. For devices such as
        files, this always returns zeros. For devices such as Windows, this is the
@@ -1144,7 +1144,7 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
     virtual PBoolean GetPosition(
       int & x,  // X position of device surface
       int & y   // Y position of device surface
-    ) const;
+    ) const override;
 
     /**Set the position of the output device, where relevant. For devices such as
        files, this does nothing. For devices such as Windows, this sets the
@@ -1155,7 +1155,7 @@ class PVideoOutputDevice_Window : public PVideoOutputDeviceRGB
     virtual bool SetPosition(
       int x,  // X position of device surface
       int y   // Y position of device surface
-    );
+    ) override;
 
     LRESULT WndProc(UINT uMsg, WPARAM wParam, LPARAM lParam);
 
