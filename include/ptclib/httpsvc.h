@@ -89,7 +89,9 @@ class PHTTPServiceProcess : public PServiceProcess, public PHTTPListener
     void OnStop() override;
     PBoolean OnPause() override;
     void OnContinue() override;
+#ifdef _WIN32
     const char * GetServiceDependencies() const override;
+#endif
 
     virtual void OnConfigChanged() = 0;
     virtual PBoolean Initialise(const char * initMsg) = 0;
