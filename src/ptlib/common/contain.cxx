@@ -3329,8 +3329,10 @@ struct PRegularExpression::Compiled : std::regex
     flag_type flags = (options & Extended) ? extended : basic;
     if (options & IgnoreCase)
       flags |= icase;
+#if P_REGEX_ANCHOR_NEWLINE
     if (options & AnchorNewLine)
       flags |= multiline;
+#endif
     return flags;
   }
 

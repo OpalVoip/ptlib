@@ -3404,6 +3404,13 @@ class PStringOptions : public PStringToString
    The implementation uses std::regex, with the POSIX basic or extended
    grammar, so matching is leftmost-longest as for regcomp()/regexec().
  */
+// The std::regex::multiline flag, used for AnchorNewLine, is not in GCC 10 or earlier
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ <= 10
+  #define P_REGEX_ANCHOR_NEWLINE 0
+#else
+  #define P_REGEX_ANCHOR_NEWLINE 1
+#endif
+
 class PRegularExpression : public PObject
 {
     PCLASSINFO(PRegularExpression, PObject);
@@ -3411,6 +3418,7 @@ class PRegularExpression : public PObject
   /**@name Constructors & destructors */
   //@{
     /// Flags for compiler options.
+#if P_REGEX_ANCHOR_NEWLINE
     P_DECLARE_BITWISE_ENUM(
       CompileOptions, 3,
       (
@@ -3422,9 +3430,20 @@ class PRegularExpression : public PObject
                               then anchors only match at the start and end of
                               the string. Note that some standard libraries
                               only honour this for ECMAScript grammar, so it
-                              may have no effect. */
+                              may have no effect. Not available with GCC 10
+                              or earlier. */
       )
     );
+#else
+    P_DECLARE_BITWISE_ENUM(
+      CompileOptions, 2,
+      (
+        Simple,         ///< No options, simple regex
+        Extended,       ///< Use extended regular expressions
+        IgnoreCase      ///< Ignore case in search.
+      )
+    );
+#endif
 
     /// Flags for execution options.
     P_DECLARE_BITWISE_ENUM(
