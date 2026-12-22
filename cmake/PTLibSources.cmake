@@ -289,13 +289,5 @@ function(ptlib_collect_sources out_var)
     endif()
   endif()
 
-  if(NOT PTLIB_USE_SYSTEM_REGEX)
-    list(APPEND sources
-      "${common}/regex/regcomp.c"
-      "${common}/regex/regexec.c"
-      "${common}/regex/regerror.c"
-      "${common}/regex/regfree.c")
-  endif()
-
   set(${out_var} "${sources}" PARENT_SCOPE)
 endfunction()

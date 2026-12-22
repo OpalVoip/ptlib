@@ -3400,6 +3400,9 @@ class PStringOptions : public PStringToString
    patterns in strings. The regular expression string is "compiled" into a
    form that is more efficient during the matching. This compiled form
    exists for the lifetime of the PRegularExpression instance.
+
+   The implementation uses std::regex, with the POSIX basic or extended
+   grammar, so matching is leftmost-longest as for regcomp()/regexec().
  */
 class PRegularExpression : public PObject
 {
@@ -3414,9 +3417,12 @@ class PRegularExpression : public PObject
         Simple,         ///< No options, simple regex
         Extended,       ///< Use extended regular expressions
         IgnoreCase,     ///< Ignore case in search.
-        AnchorNewLine   /**< If this bit is set, then anchors do not match at
+        AnchorNewLine   /**< If this bit is set, then anchors also match at
                               newline characters in the string. If not set,
-                              then anchors do match at newlines. */
+                              then anchors only match at the start and end of
+                              the string. Note that some standard libraries
+                              only honour this for ECMAScript grammar, so it
+                              may have no effect. */
       )
     );
 
@@ -3672,9 +3678,11 @@ class PRegularExpression : public PObject
     bool InternalCompile(bool assertOnFail);
     void InternalClean();
 
+    struct Compiled; // Wraps std::regex, kept opaque so <regex> is not in this header
+
     PString            m_pattern;
     CompileOptions     m_compileOptions;
-    void             * m_compiledRegex;
+    Compiled         * m_compiledRegex;
 };
 
 

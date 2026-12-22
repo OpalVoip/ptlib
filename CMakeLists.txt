@@ -287,16 +287,6 @@ if(MSVC)
   target_compile_options(ptlib PUBLIC $<$<COMPILE_LANGUAGE:CXX>:/Zc:__cplusplus>)
 endif()
 
-if(NOT PTLIB_USE_SYSTEM_REGEX)
-  set_source_files_properties(
-    "${PTLIB_SOURCE_DIR}/src/ptlib/common/regex/regcomp.c"
-    "${PTLIB_SOURCE_DIR}/src/ptlib/common/regex/regexec.c"
-    "${PTLIB_SOURCE_DIR}/src/ptlib/common/regex/regerror.c"
-    "${PTLIB_SOURCE_DIR}/src/ptlib/common/regex/regfree.c"
-    PROPERTIES COMPILE_DEFINITIONS POSIX_MISTAKE)
-  target_include_directories(ptlib PRIVATE
-    "${PTLIB_SOURCE_DIR}/src/ptlib/common/regex")
-endif()
 if(PTLIB_V8_ENABLED AND PTLIB_V8_INCLUDE)
   target_include_directories(ptlib PRIVATE "${PTLIB_V8_INCLUDE}")
 endif()
@@ -414,7 +404,6 @@ ptlib_pc_set(PTLIB_OPENLDAP PTLIB_OPENLDAP_ENABLED)
 ptlib_pc_set(PTLIB_SASL PTLIB_SASL_ENABLED)
 ptlib_pc_set(PTLIB_SASL2 PTLIB_SASL_ENABLED)
 ptlib_pc_set(PTLIB_EXPAT PTLIB_EXPAT_ENABLED)
-ptlib_pc_set(PTLIB_REGEX PTLIB_USE_SYSTEM_REGEX)
 ptlib_pc_set(PTLIB_SDL PTLIB_SDL_ENABLED)
 ptlib_pc_set(PTLIB_TTS PTLIB_TEXT_TO_SPEECH)
 ptlib_pc_set(PTLIB_ASN PTLIB_ASN)

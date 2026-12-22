@@ -34,12 +34,7 @@
 #include <limits>
 #include <locale>
 #include <math.h>
-
-#if P_REGEX
-  #include <regex.h>
-#else
-  #include "regex/regex.h"
-#endif
+#include <regex>
 
 #if P_HAS_ICONV
   #include <iconv.h>
@@ -3320,6 +3315,68 @@ void PStringOptions::SetReal(const PCaselessString & key, double value, int deci
 
 ///////////////////////////////////////////////////////////////////////////////
 
+static thread_local PRegularExpression::ErrorCodes s_lastRegExError;
+
+struct PRegularExpression::Compiled : std::regex
+{
+  Compiled(const PString & pattern, CompileOptions options)
+    : std::regex((const char *)pattern, pattern.GetLength(), GetFlags(options))
+  {
+  }
+
+  static flag_type GetFlags(CompileOptions options)
+  {
+    flag_type flags = (options & Extended) ? extended : basic;
+    if (options & IgnoreCase)
+      flags |= icase;
+    if (options & AnchorNewLine)
+      flags |= multiline;
+    return flags;
+  }
+
+  static ErrorCodes TranslateError(std::regex_constants::error_type code)
+  {
+    switch (code) {
+      case std::regex_constants::error_collate :    return CollateError;
+      case std::regex_constants::error_ctype :      return BadClassType;
+      case std::regex_constants::error_escape :     return BadEscape;
+      case std::regex_constants::error_backref :    return BadSubReg;
+      case std::regex_constants::error_brack :      return UnmatchedBracket;
+      case std::regex_constants::error_paren :      return UnmatchedParen;
+      case std::regex_constants::error_brace :      return UnmatchedBrace;
+      case std::regex_constants::error_badbrace :   return BadBR;
+      case std::regex_constants::error_range :      return RangeError;
+      case std::regex_constants::error_space :      return OutOfMemory;
+      case std::regex_constants::error_badrepeat :  return BadRepitition;
+      case std::regex_constants::error_complexity : return TooBig;
+      case std::regex_constants::error_stack :      return OutOfMemory;
+      default :                                     return BadPattern;
+    }
+  }
+
+  bool Search(const char * cstr, std::cmatch & match, ExecOptions options) const
+  {
+    std::regex_constants::match_flag_type flags = std::regex_constants::match_default;
+    if (options & NotBeginningOfLine)
+      flags |= std::regex_constants::match_not_bol;
+    if (options & NotEndofLine)
+      flags |= std::regex_constants::match_not_eol;
+
+#if __cpp_exceptions
+    try {
+#endif
+      s_lastRegExError = std::regex_search(cstr, match, *this, flags) ? NoError : NoMatch;
+#if __cpp_exceptions
+    }
+    catch (const std::regex_error & err) {
+      s_lastRegExError = TranslateError(err.code());
+    }
+#endif
+    return s_lastRegExError == NoError;
+  }
+};
+
+
 PRegularExpression::PRegularExpression()
   : m_compileOptions(IgnoreCase)
   , m_compiledRegex(NULL)
@@ -3374,11 +3431,8 @@ PRegularExpression::~PRegularExpression()
 
 void PRegularExpression::InternalClean()
 {
-  if (m_compiledRegex != NULL) {
-    regfree((regex_t*)m_compiledRegex);
-    free(m_compiledRegex);
-    m_compiledRegex = NULL;
-  }
+  delete m_compiledRegex;
+  m_compiledRegex = NULL;
 }
 
 
@@ -3388,8 +3442,6 @@ void PRegularExpression::PrintOn(ostream &strm) const
 }
 
 
-static thread_local PRegularExpression::ErrorCodes s_lastRegExError;
-
 PRegularExpression::ErrorCodes PRegularExpression::GetErrorCode() const
 {
   return s_lastRegExError;
@@ -3398,9 +3450,28 @@ PRegularExpression::ErrorCodes PRegularExpression::GetErrorCode() const
 
 PString PRegularExpression::GetErrorText() const
 {
-  char str[256];
-  regerror(GetErrorCode(), (regex_t*)m_compiledRegex, str, sizeof(str));
-  return str;
+  static const char * const ErrorText[] = {
+    "Success",
+    "No match",
+    "Invalid regular expression",
+    "Invalid collating element",
+    "Invalid character class",
+    "Invalid escape or trailing backslash",
+    "Invalid back reference",
+    "Unmatched [ or [^",
+    "Unmatched ( or \\(",
+    "Unmatched \\{",
+    "Invalid content of \\{\\}",
+    "Invalid range end",
+    "Memory exhausted",
+    "Invalid preceding regular expression",
+    "Premature end of regular expression",
+    "Regular expression too big",
+    "Unmatched ) or \\)",
+    "Regular expression not compiled"
+  };
+  PINDEX code = GetErrorCode();
+  return code < (PINDEX)PARRAYSIZE(ErrorText) ? ErrorText[code] : "Unknown error";
 }
 
 
@@ -3429,11 +3500,14 @@ bool PRegularExpression::InternalCompile(bool assertOnFail)
     return false;
   }
 
-  m_compiledRegex = malloc(sizeof(regex_t));
-  if ((s_lastRegExError = (ErrorCodes)regcomp((regex_t*)m_compiledRegex, m_pattern, m_compileOptions)) == NoError)
+  try {
+    m_compiledRegex = new Compiled(m_pattern, m_compileOptions);
+    s_lastRegExError = NoError;
     return true;
-
-  InternalClean();
+  }
+  catch (const std::regex_error & err) {
+    s_lastRegExError = Compiled::TranslateError(err.code());
+  }
 
   if (assertOnFail)
     PAssertAlways(PSTRSTRM("Regular expression " << m_pattern.ToLiteral() << " failed to compile: " << GetErrorText()));
@@ -3469,12 +3543,12 @@ bool PRegularExpression::Execute(const char * cstr, PINDEX & start, PINDEX & len
     return false;
   }
 
-  regmatch_t match;
-  if ((s_lastRegExError = (ErrorCodes)regexec((regex_t*)m_compiledRegex, cstr, 1, &match, options)) != NoError)
+  std::cmatch match;
+  if (!m_compiledRegex->Search(cstr, match, options))
     return false;
 
-  start = match.rm_so;
-  len = match.rm_eo - start;
+  start = (PINDEX)match.position(0);
+  len = (PINDEX)match.length(0);
   return true;
 }
 
@@ -3519,19 +3593,21 @@ bool PRegularExpression::Execute(const char * cstr,
   }
   ends.SetSize(count);
 
-  regmatch_t * matches = new regmatch_t[count];
+  std::cmatch match;
+  if (!m_compiledRegex->Search(cstr, match, options))
+    return false;
 
-  bool ok = (s_lastRegExError = (ErrorCodes)::regexec((regex_t*)m_compiledRegex, cstr, count, matches, options)) == NoError;
-  if (ok) {
-    for (PINDEX i = 0; i < count; i++) {
-      starts[i] = matches[i].rm_so;
-      ends[i] = matches[i].rm_eo;
+  // As for regexec(), unmatched or non-existent subexpressions are -1
+  for (PINDEX i = 0; i < count; i++) {
+    if ((size_t)i < match.size() && match[i].matched) {
+      starts[i] = (int)match.position(i);
+      ends[i] = (int)(match.position(i) + match.length(i));
     }
+    else
+      starts[i] = ends[i] = -1;
   }
 
-  delete [] matches;
-
-  return ok;
+  return true;
 }
 
 
@@ -3548,17 +3624,18 @@ bool PRegularExpression::Execute(const char * cstr, PStringArray & substring, Ex
     count = 1;
   }
 
-  regmatch_t * matches = new regmatch_t[count];
+  std::cmatch match;
+  if (!m_compiledRegex->Search(cstr, match, options))
+    return false;
 
-  bool ok = (s_lastRegExError = (ErrorCodes)::regexec((regex_t*)m_compiledRegex, cstr, count, matches, options)) == NoError;
-  if (ok) {
-    for (PINDEX i = 0; i < count; i++)
-      substring[i] = PString(cstr+matches[i].rm_so, matches[i].rm_eo-matches[i].rm_so);
+  for (PINDEX i = 0; i < count; i++) {
+    if ((size_t)i < match.size() && match[i].matched)
+      substring[i] = PString(match[i].first, match.length(i));
+    else
+      substring[i].MakeEmpty();
   }
 
-  delete [] matches;
-
-  return ok;
+  return true;
 }
 
 

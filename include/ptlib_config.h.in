@@ -226,7 +226,6 @@
 #undef P_VIDEO
 
 #undef P_TIMERS
-#undef P_REGEX
 #undef P_TEXT_TO_SPEECH
 #undef P_SPEECH_RECOGNITION
 #undef P_ASN
