@@ -229,23 +229,6 @@ class RegistryKey
     HKEY key;
 };
 
-#define PDEFINE_WINMAIN(hInstance, hPrevInstance, lpCmdLine, nCmdShow) \
-    int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
-#pragma warning(push)
-#pragma warning(disable:28251)
-extern "C" PDEFINE_WINMAIN(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
-#pragma warning(pop)
-
-#if defined(_MSC_VER) && !defined(_WIN32)
-  extern "C" int __argc;
-  extern "C" char ** __argv;
-#endif
-
-#ifdef __BORLANDC__
-  #define __argc _argc
-  #define __argv _argv
-#endif
-
 #undef Yield
 
 #define PNullThreadIdentifier ((PThreadIdentifier)0)

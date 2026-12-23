@@ -231,7 +231,7 @@ class PSystemLogToEvent : public PSystemLogTarget
       EVENTLOG_WARNING_TYPE
     };
     ReportEvent(hEventSource, // handle of event source
-      (WORD)(level < PSystemLog::Info ? levelType[level+1] : EVENTLOG_INFORMATION_TYPE), // event type
+      (WORD)(level < PSystemLog::Info ? levelType[(int)level+1] : EVENTLOG_INFORMATION_TYPE), // event type
                 (WORD)(level+1),      // event category
                 0x1000,               // event ID
                 NULL,                 // current user's SID
@@ -250,8 +250,17 @@ class PSystemLogToEvent : public PSystemLogTarget
 PServiceProcess::PServiceProcess(const char * manuf, const char * name,
                                  unsigned major, unsigned minor, CodeStatus stat, unsigned patch, unsigned oem)
   : PProcess(manuf, name, major, minor, stat, patch, false, true, oem)
-  , m_controlWindow(NULL)
-  , m_debugWindow(NULL)
+  , m_status(0)
+  , m_statusHandle(nullptr)
+  , m_startedEvent(nullptr)
+  , m_terminationEvent(nullptr)
+  , m_controlWindow(nullptr)
+  , m_debugWindow(nullptr)
+{
+}
+
+
+PServiceProcess::~PServiceProcess()
 {
 }
 
@@ -423,7 +432,7 @@ int PServiceProcess::InternalMain(void * arg)
         // This is a work around for '95 coming up with an erroneous error
         if (::GetLastError() == ERROR_INVALID_HANDLE && WaitForSingleObject(m_terminationEvent, 0) == WAIT_TIMEOUT)
           break;
-        // Else fall into next case
+        [[fallthrough]];
 
       case WAIT_OBJECT_0 :
         if (!m_debugMode || m_controlWindow == NULL || m_controlWindow == (HWND)-1)
@@ -949,11 +958,9 @@ void PServiceProcess::DebugOutput(const char * out)
   const char * prev = out;
   while ((lf = strchr(prev, '\n')) != NULL) {
     if (lf == out || *(lf-1) != '\r') {
-      len = lf - out;
-      char * line = (char *)alloca(len+3);
-      memcpy(line, out, len);
-      strcpy(line+len, crlfString);
-      SendMessage(m_debugWindow, EM_REPLACESEL, false, (LPARAM)line);
+      std::string line(out, lf);
+      line += crlfString;
+      SendMessage(m_debugWindow, EM_REPLACESEL, false, (LPARAM)line.c_str());
       out = lf+1;
     }
     prev = lf+1;

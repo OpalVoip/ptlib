@@ -60,6 +60,8 @@ class PServiceProcess : public PProcess
       unsigned patchVersion,  ///< Patch version number of the product
       unsigned oemVersion = 0 ///< OEM version number of the product
     );
+
+    ~PServiceProcess();
   //@}
 
     /** User override function for the main execution routine of the thread. A
@@ -160,9 +162,11 @@ class PServiceProcess : public PProcess
 #ifdef _WIN32
   #undef PCREATE_PROCESS
   #define PCREATE_PROCESS(cls) \
-    extern "C" PDEFINE_WINMAIN(hInstance, , , ) \
+    extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) \
       { \
         cls *pInstance = new cls(); \
+        extern "C" int __argc; \
+        extern "C" char ** __argv; \
         pInstance->PreInitialise(__argc, __argv); \
         int terminationValue = pInstance->InternalMain(hInstance); \
         delete pInstance; \
@@ -248,7 +252,6 @@ class PServiceProcess : public PProcess
     PString               m_description;
 #else // _WIN32
   public:
-    ~PServiceProcess();
     virtual void HandleRunTimeSignal(int signal) override;
   protected:
     int  InitialiseService();

@@ -751,7 +751,6 @@ class PProcess : public PThread
     friend UINT __stdcall PThread::MainFunction(void * thread);
     friend class PServiceProcess;
     friend class PApplication;
-    friend PDEFINE_WINMAIN(hInstance, hPrevInstance, lpCmdLine, nCmdShow);
 #else // _WIN32
   public:
     friend class PApplication;
