@@ -99,6 +99,7 @@ extern "C" {
 #include <openssl/sha.h>
 #include <openssl/x509v3.h>
 #include <openssl/evp.h>
+#include <openssl/rsa.h>
 #include <openssl/aes.h>
 };
 
@@ -309,6 +310,20 @@ void PSSLPrivateKey::Attach(evp_pkey_st * key)
 }
 
 
+struct PSSLKeyGenCallback
+{
+  void (*m_callback)(int,int,void *);
+  void * m_arg;
+
+  static int Progress(EVP_PKEY_CTX * ctx)
+  {
+    PSSLKeyGenCallback * info = (PSSLKeyGenCallback *)EVP_PKEY_CTX_get_app_data(ctx);
+    info->m_callback(EVP_PKEY_CTX_get_keygen_info(ctx, 0), EVP_PKEY_CTX_get_keygen_info(ctx, 1), info->m_arg);
+    return 1;
+  }
+};
+
+
 PBoolean PSSLPrivateKey::Create(unsigned modulus,
                             void (*callback)(int,int,void *),
                             void *cb_arg)
@@ -318,15 +333,24 @@ PBoolean PSSLPrivateKey::Create(unsigned modulus,
   if (!PAssert(modulus >= 384, PInvalidParameter))
     return false;
 
-  m_pkey = EVP_PKEY_new();
-  if (m_pkey == NULL)
+  EVP_PKEY_CTX * ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_RSA, NULL);
+  if (ctx == NULL)
     return false;
 
-  if (EVP_PKEY_assign_RSA(m_pkey, RSA_generate_key(modulus, 0x10001, callback, cb_arg)))
-    return true;
+  PSSLKeyGenCallback cbInfo = { callback, cb_arg };
+  if (callback != NULL) {
+    EVP_PKEY_CTX_set_app_data(ctx, &cbInfo);
+    EVP_PKEY_CTX_set_cb(ctx, &PSSLKeyGenCallback::Progress);
+  }
 
-  FreePrivateKey();
-  return false;
+  // Public exponent defaults to 65537
+  if (EVP_PKEY_keygen_init(ctx) <= 0 ||
+      EVP_PKEY_CTX_set_rsa_keygen_bits(ctx, modulus) <= 0 ||
+      EVP_PKEY_keygen(ctx, &m_pkey) <= 0)
+    FreePrivateKey();
+
+  EVP_PKEY_CTX_free(ctx);
+  return m_pkey != NULL;
 }
 
 
