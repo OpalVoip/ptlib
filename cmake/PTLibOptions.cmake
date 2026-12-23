@@ -6,6 +6,7 @@ option(PTLIB_BUILD_SAMPLES "Build the sample programs" OFF)
 option(PTLIB_TRACING "Include PTRACE logging" ON)
 cmake_dependent_option(PTLIB_TRACE_INSTANCE "Include object instance ids in PTRACE" ON "PTLIB_TRACING" OFF)
 option(PTLIB_EXCEPTIONS "C++ exceptions" ON)
+option(PTLIB_MEMORY_CHECK "Include memory leak testing code (PMEMORY_CHECK), matching --enable-memcheck" OFF)
 
 if(PTLIB_TRACING)
   if(PTLIB_TRACE_INSTANCE)
@@ -922,6 +923,25 @@ endfunction()
 ptlib_probe_portaudio()
 ptlib_pkg_probe(PORTAUDIO portaudio-2.0)
 
+# PortMixer adds volume control to PortAudio. It has no package files, so
+# look for the header and library, as configure.ac did.
+set(PTLIB_PORTMIXER_ENABLED FALSE)
+if(PTLIB_PORTAUDIO_ENABLED)
+  find_path(PTLIB_PORTMIXER_INCLUDE_DIR portmixer.h)
+  find_library(PTLIB_PORTMIXER_LIBRARY NAMES portmixer)
+  if(PTLIB_PORTMIXER_INCLUDE_DIR AND PTLIB_PORTMIXER_LIBRARY)
+    set(PTLIB_PORTMIXER_ENABLED TRUE)
+    set(PTLIB_PORTMIXER_LINK "${PTLIB_PORTMIXER_LIBRARY}")
+    # ptclib/portaudio.h includes portmixer.h, so users of PTLib need it too
+    if(NOT PTLIB_PORTMIXER_INCLUDE_DIR IN_LIST CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES)
+      set(PTLIB_PORTMIXER_INCLUDE "${PTLIB_PORTMIXER_INCLUDE_DIR}")
+    endif()
+    message(STATUS "PortMixer: ${PTLIB_PORTMIXER_LIBRARY}")
+  else()
+    message(STATUS "PortMixer not found; PortAudio has no volume control")
+  endif()
+endif()
+
 ptlib_wants(ODBC _want_odbc)
 set(PTLIB_ODBC_FOUND FALSE)
 if(_want_odbc)
@@ -1205,6 +1225,12 @@ endif()
 if(PTLIB_PORTAUDIO_ENABLED)
   ptlib_define(P_PORTAUDIO 1)
 endif()
+if(PTLIB_PORTMIXER_ENABLED)
+  ptlib_define(P_PORTMIXER 1)
+endif()
+if(PTLIB_MEMORY_CHECK)
+  ptlib_define(PMEMORY_CHECK 1)
+endif()
 if(PTLIB_SHM_VIDEO)
   ptlib_define(P_SHM_VIDEO 1)
 endif()
@@ -1235,8 +1261,11 @@ set(_simple
   CYPHER VARTYPE GUID SCRIPTS SPOOLDIR SYSTEMLOG CHANNEL_UTILS TIMERS
   NETWORKING WAVFILE VIDFILE MEDIAFILE VCARD ASN NAT STUN TURN STUNSRVR
   PIPECHAN DTMF SOCKS FTP SNMP TELNET CLI SERIAL POP3SMTP HAS_RDTSC
-  DIRECTSOUND VFW_CAPTURE DIRECTSHOW APPSHARE
   TEXT_TO_SPEECH SPEECH_RECOGNITION VXML VXML_VIDEO XMLRPC SOAP JABBER)
+# ptlib_config.h.in only has these inside #if defined(_WIN32)
+if(WIN32)
+  list(APPEND _simple DIRECTSOUND VFW_CAPTURE DIRECTSHOW APPSHARE)
+endif()
 foreach(feature IN LISTS _simple)
   if(PTLIB_${feature})
     ptlib_define(P_${feature} 1)
@@ -1248,7 +1277,7 @@ set(PTLIB_LINK_LIBRARIES "")
 # link helper is INTERFACE IMPORTED (not installable / not in the export set).
 set(PTLIB_PRIVATE_LINK_LIBRARIES "")
 foreach(feature IN ITEMS SSL EXPAT OPENLDAP SASL PCAP SDL GSTREAMER
-    ODBC LUA V8 AWS_SDK CURSES PORTAUDIO RESOLVER)
+    ODBC LUA V8 AWS_SDK CURSES PORTAUDIO PORTMIXER RESOLVER)
   if(PTLIB_${feature}_ENABLED AND PTLIB_${feature}_LINK)
     list(APPEND PTLIB_LINK_LIBRARIES ${PTLIB_${feature}_LINK})
   endif()
