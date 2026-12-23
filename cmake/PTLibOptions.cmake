@@ -71,9 +71,6 @@ elseif(NOT PTLIB_MINSIZE AND PTLIB_MINSIZE_PREV)
     endif()
     set(PTLIB_${name} AUTO CACHE STRING "Restored when PTLIB_MINSIZE was turned off" FORCE)
   endforeach()
-  if(WIN32)
-    set(PTLIB_V8 OFF CACHE STRING "V8 stays off on Windows unless requested" FORCE)
-  endif()
 endif()
 set(PTLIB_MINSIZE_PREV "${PTLIB_MINSIZE}" CACHE INTERNAL
   "Previous PTLIB_MINSIZE value, so a later change can reset cached features")
@@ -182,14 +179,7 @@ ptlib_tristate(SDL "SDL2" ${_pkg})
 ptlib_tristate(GSTREAMER "GStreamer" ${_pkg})
 ptlib_tristate(ODBC "ODBC" ${_pkg})
 ptlib_tristate(LUA "Lua" ${_pkg})
-# Windows V8 is a prebuilt v8_monolith tree, not a vcpkg port. Leave it out
-# until -DPTLIB_V8=ON (or -DPTLIB_V8_DIR) asks for the configure.exe search.
-if(WIN32)
-  set(_v8_default OFF)
-else()
-  set(_v8_default ${_pkg})
-endif()
-ptlib_tristate(V8 "V8" ${_v8_default})
+ptlib_tristate(V8 "V8" ${_pkg})
 ptlib_tristate(AWS_SDK "AWS SDK" AUTO)
 ptlib_tristate(CURSES "ncurses" AUTO)
 ptlib_tristate(PORTAUDIO "PortAudio" OFF)
@@ -682,15 +672,25 @@ ptlib_require(LUA PTLIB_LUA_FOUND)
 # Windows matches tools/configure/configure.exe (the dnl MSWIN_* lines in
 # configure.ac): a directory that contains include/v8.h, then v8_monolith.lib
 # under out.gn/<arch>.debug and out.gn/<arch>.release. There is no vcpkg
-# port. The feature stays off unless -DPTLIB_V8=ON or -DPTLIB_V8_DIR asks
-# for it. Other hosts use pkg-config, then the Unix library names.
+# port, so PTLIB_V8_DIR, V8DIR, then ../v8, ../v8/v8, ../../v8, ../../v8/v8,
+# ../external/v8, ../external/v8/v8, ../../external/v8 and
+# ../../external/v8/v8 relative to the PTLib source are searched.
+# PTLIB_V8_LIBRARY and PTLIB_V8_LIBRARY_DEBUG name v8_monolith.lib directly,
+# for a library that is not under out.gn. Other hosts use pkg-config, then
+# the Unix library names.
 set(PTLIB_V8_DIR "" CACHE PATH
   "Windows V8 directory (contains include/v8.h, or a fetch root that contains v8/include/v8.h)")
-if(WIN32 AND PTLIB_V8_DIR)
+if(WIN32)
+  set(PTLIB_V8_LIBRARY "" CACHE FILEPATH
+    "Windows V8 release library (v8_monolith.lib), instead of searching out.gn")
+  set(PTLIB_V8_LIBRARY_DEBUG "" CACHE FILEPATH
+    "Windows V8 debug library (v8_monolith.lib), instead of searching out.gn")
+endif()
+if(WIN32 AND (PTLIB_V8_DIR OR PTLIB_V8_LIBRARY OR PTLIB_V8_LIBRARY_DEBUG))
   set(_v8_mode "${PTLIB_V8}")
   if(_v8_mode STREQUAL "OFF" OR _v8_mode STREQUAL "FALSE" OR _v8_mode STREQUAL "0")
     set(PTLIB_V8 ON)
-    message(STATUS "PTLIB_V8_DIR is set; V8 support is enabled")
+    message(STATUS "A V8 location is set; V8 support is enabled")
   endif()
 endif()
 
@@ -737,10 +737,12 @@ function(ptlib_probe_v8_windows)
     if(DEFINED ENV{V8DIR} AND NOT "$ENV{V8DIR}" STREQUAL "")
       list(APPEND _candidates "$ENV{V8DIR}" "$ENV{V8DIR}/v8")
     endif()
+    # Each directory may be the V8 tree, or a gclient fetch root containing v8
     foreach(_rel IN ITEMS
         "../v8" "../v8/v8"
-        "../external/v8" "../../external/v8"
-        "../external/v8/v8" "../../external/v8/v8")
+        "../../v8" "../../v8/v8"
+        "../external/v8" "../external/v8/v8"
+        "../../external/v8" "../../external/v8/v8")
       list(APPEND _candidates "${PTLIB_SOURCE_DIR}/${_rel}")
     endforeach()
     if(DEFINED ENV{INCLUDE} AND NOT "$ENV{INCLUDE}" STREQUAL "")
@@ -766,6 +768,17 @@ function(ptlib_probe_v8_windows)
     set(_arch ia32)
   endif()
 
+  # User specified libraries replace the out.gn search, headers are still searched
+  set(_user_libs FALSE)
+  foreach(_lib IN ITEMS PTLIB_V8_LIBRARY PTLIB_V8_LIBRARY_DEBUG)
+    if(${_lib})
+      if(NOT EXISTS "${${_lib}}")
+        message(FATAL_ERROR "${_lib}=${${_lib}} does not exist")
+      endif()
+      set(_user_libs TRUE)
+    endif()
+  endforeach()
+
   set(_root "")
   set(_debug "")
   set(_release "")
@@ -774,6 +787,12 @@ function(ptlib_probe_v8_windows)
     ptlib_v8_has_headers("${_dir}" _try)
     if(NOT _try)
       continue()
+    endif()
+    if(_user_libs)
+      set(_root "${_try}")
+      set(_debug "${PTLIB_V8_LIBRARY_DEBUG}")
+      set(_release "${PTLIB_V8_LIBRARY}")
+      break()
     endif()
     if(NOT _header_root)
       set(_header_root "${_try}")
@@ -786,6 +805,10 @@ function(ptlib_probe_v8_windows)
     endif()
   endforeach()
 
+  if(NOT _root AND _user_libs)
+    message(FATAL_ERROR
+      "PTLIB_V8_LIBRARY or PTLIB_V8_LIBRARY_DEBUG is set, but include/v8.h was not found; set PTLIB_V8_DIR to the V8 headers")
+  endif()
   if(NOT _root)
     if(PTLIB_V8_DIR AND _header_root)
       message(FATAL_ERROR
@@ -809,7 +832,11 @@ function(ptlib_probe_v8_windows)
   set(PTLIB_V8_FOUND TRUE PARENT_SCOPE)
   set(PTLIB_V8_INCLUDE "${_root}/include" PARENT_SCOPE)
   set(PTLIB_V8_LINK "${_link}" PARENT_SCOPE)
-  message(STATUS "V8: ${_root} (${_arch}, v8_monolith.lib)")
+  if(_user_libs)
+    message(STATUS "V8: ${_root} (${_release} ${_debug})")
+  else()
+    message(STATUS "V8: ${_root} (${_arch}, v8_monolith.lib)")
+  endif()
 endfunction()
 
 ptlib_wants(V8 _want_v8)
