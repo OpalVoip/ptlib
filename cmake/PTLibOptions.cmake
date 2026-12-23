@@ -1209,6 +1209,27 @@ if(PTLIB_SHM_VIDEO)
   ptlib_define(P_SHM_VIDEO 1)
 endif()
 
+# Windows speech uses SAPI from the Windows SDK. With MSVC, pt_atl.h also
+# needs ATL, which is an optional Visual Studio component.
+if(WIN32 AND (PTLIB_TEXT_TO_SPEECH OR PTLIB_SPEECH_RECOGNITION))
+  cmake_push_check_state(RESET)
+  check_cxx_source_compiles("
+    #include <windows.h>
+    #ifdef _MSC_VER
+      #include <atlbase.h>
+    #endif
+    #include <sphelper.h>
+    #include <propvarutil.h>
+    int main() { ISpVoice * voice = NULL; return voice != NULL; }
+  " PTLIB_HAVE_SAPI)
+  cmake_pop_check_state()
+  if(PTLIB_HAVE_SAPI)
+    ptlib_define(P_SAPI 1)
+  else()
+    message(STATUS "SAPI headers (sphelper.h, or ATL atlbase.h) not found; Windows speech disabled")
+  endif()
+endif()
+
 set(_simple
   EXCEPTIONS AUDIO VIDEO URL HTTP CONFIG_FILE HTTPFORMS HTTPSVC SSDP
   CYPHER VARTYPE GUID SCRIPTS SPOOLDIR SYSTEMLOG CHANNEL_UTILS TIMERS
