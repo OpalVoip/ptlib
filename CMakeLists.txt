@@ -3,7 +3,8 @@
 # CMake at one:
 #   cmake -B build -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
 # Default manifest features are openssl, expat, sdl2, and ffmpeg. On Windows,
-# sasl, pcap, lua, and gstreamer are added. Other features are in vcpkg.json.
+# sasl, pcap, lua, gstreamer, and aws-sdk are added. Other features are in
+# vcpkg.json.
 #
 # The default target is Release. Other targets:
 #   cmake --build build --target debug   # Debug tree in build/debug

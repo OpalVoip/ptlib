@@ -163,8 +163,9 @@ function(ptlib_vcpkg_windows_features)
   endif()
   # OpenLDAP and ncurses do not support the Visual Studio triplet.
   # unixodbc is skipped because Windows ODBC comes from the SDK.
-  # The AWS SDK and PortAudio stay opt-in; V8 has no usable port.
+  # The AWS SDK (Polly and Transcribe only) provides text to speech and
+  # speech recognition. PortAudio stays opt-in; V8 has no usable port.
   # ALSA and PulseAudio are Linux-only features.
-  set(VCPKG_MANIFEST_FEATURES sasl pcap lua gstreamer PARENT_SCOPE)
-  message(STATUS "PTLib: vcpkg features sasl, pcap, lua, gstreamer")
+  set(VCPKG_MANIFEST_FEATURES sasl pcap lua gstreamer aws-sdk PARENT_SCOPE)
+  message(STATUS "PTLib: vcpkg features sasl, pcap, lua, gstreamer, aws-sdk")
 endfunction()

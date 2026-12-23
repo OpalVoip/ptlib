@@ -40,7 +40,9 @@
 #include <ptclib/qchannel.h>
 
 P_PUSH_MSVC_WARNINGS(26495)
+#ifndef USE_IMPORT_EXPORT // The AWSSDK CMake targets define it
 #define USE_IMPORT_EXPORT
+#endif
 #include <aws/polly/PollyClient.h>
 #include <aws/polly/model/DescribeVoicesRequest.h>
 #include <aws/polly/model/SynthesizeSpeechRequest.h>

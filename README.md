@@ -283,7 +283,8 @@ which means both libraries are installed under the same prefix.
 
 On Windows, CMake uses a vcpkg checkout for those libraries and for the
 other dependencies the build probes when the port supports the Visual
-Studio triplet: Cyrus SASL, libpcap, Lua, and GStreamer. The toolchain
+Studio triplet: Cyrus SASL, libpcap, Lua, GStreamer, and the AWS SDK
+(Polly and Transcribe, for text to speech and speech recognition). The toolchain
 is loaded automatically unless one was already given or
 `-DPTLIB_USE_VCPKG=OFF` is set. CMake looks at `VCPKG_ROOT`, then `vcpkg` on
 `PATH`, then each Visual Studio's `VC\vcpkg` (newest first), then a checkout
@@ -302,13 +303,12 @@ the defaults:
 
 OpenLDAP and ncurses are not selected for Visual Studio: those ports do
 not build for that triplet. ALSA and PulseAudio are Linux-only. Windows
-ODBC is the SDK library, so unixodbc is not selected. The AWS SDK,
-PortAudio, and V8 stay opt-in. On Windows, V8 is left out of the build
-until `-DPTLIB_V8=ON`. See the [Windows](#windows) section. PortAudio and the AWS SDK
-are features:
+ODBC is the SDK library, so unixodbc is not selected. PortAudio stays
+opt-in, and V8 has no port; see the [Windows](#windows) section for how
+V8 is found. PortAudio is a feature:
 
 ```sh
--DVCPKG_MANIFEST_FEATURES=aws-sdk,portaudio
+-DVCPKG_MANIFEST_FEATURES=sasl,pcap,lua,gstreamer,aws-sdk,portaudio
 ```
 
 On other systems, point CMake at a checkout:
@@ -417,21 +417,22 @@ checkout it would not find on its own:
 -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake
 ```
 
-V8 JavaScript is off by default. There is no vcpkg port. `-DPTLIB_V8=ON`
-turns it on and looks for a Windows V8 build the same way `configure.exe`
-does. The match is the first directory that contains `include\v8.h` and
-`v8_monolith.lib` under `out.gn\x64.release` or `out.gn\x64.debug` (`ia32` when
-the build is 32-bit). Relative to the PTLib tree, the search checks
-`%V8DIR%`, `..\v8`, `..\v8\v8`, `..\external\v8`, `..\..\external\v8`,
-`..\external\v8\v8`, `..\..\external\v8\v8`, then directories on the `INCLUDE`
-path. A `fetch v8` tree at `C:\Work\external\v8` is found when PTLib is in
-`C:\Work\ptlib`, because `include\v8.h` lives in `external\v8\v8`.
+V8 JavaScript has no vcpkg port, so a Windows V8 build is searched for
+the same way `configure.exe` does. The match is the first directory that
+contains `include\v8.h` and `v8_monolith.lib` under `out.gn\x64.release` or
+`out.gn\x64.debug` (`ia32` when the build is 32-bit). Relative to the PTLib
+tree, the search checks `%V8DIR%`, `..\v8`, `..\v8\v8`, `..\..\v8`,
+`..\..\v8\v8`, `..\external\v8`, `..\external\v8\v8`, `..\..\external\v8`,
+`..\..\external\v8\v8`, then directories on the `INCLUDE` path. A `fetch v8`
+tree at `C:\Work\external\v8` is found when PTLib is in `C:\Work\ptlib`,
+because `include\v8.h` lives in `external\v8\v8`.
 
 If that search finds nothing and `-DPTLIB_V8_DIR` is not set, V8 stays out
-of the build. `-DPTLIB_V8_DIR` enables V8 on its own and points at a build
-that is somewhere else: the directory that contains `include\v8.h`, or the
-fetch root above the inner `v8` directory. A path that does not contain
-those files is an error. `-DPTLIB_V8=AUTO` uses the same search.
+of the build. `-DPTLIB_V8_DIR` points at a build that is somewhere else:
+the directory that contains `include\v8.h`, or the fetch root above the
+inner `v8` directory. A path that does not contain those files is an
+error. `-DPTLIB_V8_LIBRARY` and `-DPTLIB_V8_LIBRARY_DEBUG` name the release
+and debug `v8_monolith.lib` directly, when they are not under `out.gn`.
 `-DPTLIB_V8=OFF` leaves V8 out even when a build is present. OPAL uses the
 V8 support compiled into this PTLib; it does not search for V8 again.
 
