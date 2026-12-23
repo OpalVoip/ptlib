@@ -326,7 +326,6 @@
 
 #if P_VIDEO
   #undef P_SDL
-  #undef P_SHM_VIDEO
 #endif
 
 
@@ -357,6 +356,13 @@
   #if P_TEXT_TO_SPEECH || P_SPEECH_RECOGNITION
     #undef P_SAPI
   #endif
+
+#else // _WIN32
+
+  #if P_VIDEO
+    #undef P_SHM_VIDEO
+  #endif
+
 #endif // _WIN32
 
 
