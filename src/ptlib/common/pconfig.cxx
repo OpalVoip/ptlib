@@ -51,6 +51,46 @@ PStringToString PConfig::GetAllKeyValues(const PString & section) const
 }
 
 
+bool PConfig::HasEnv(const char * key)
+{
+#if _MSC_VER >= 1400
+  size_t len = 0;
+  errno_t err = _dupenv_s(nullptr, &len, key);
+  return err == 0;
+#else
+  return std::getenv(key) != nullptr;
+#endif
+}
+
+
+bool PConfig::GetEnv(const char * key, std::string & value)
+{
+#if _MSC_VER >= 1400
+  char * env;
+  size_t len = 0;
+  errno_t err = _dupenv_s(&env, &len, key);
+  if (err != 0 || !env)
+    return false;
+  value = env;
+  free(env);
+  return true;
+#else
+  const char * env = std::getenv(key);
+  if (!env)
+    return false;
+  value = env;
+  return true;
+#endif
+}
+
+std::string PConfig::GetEnv(const char * key)
+{
+  std::string value;
+  GetEnv(key, value);
+  return value;
+}
+
+
 #if !defined(_WIN32)
 
 PBoolean PConfig::GetBoolean(const PString & section, const PString & key, PBoolean dflt) const

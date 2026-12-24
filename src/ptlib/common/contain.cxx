@@ -2354,6 +2354,24 @@ PString PString::FromLiteral(PINDEX & offset) const
 }
 
 
+bool PString::ToBuffer(char * buffer, PINDEX size) const
+{
+  if (buffer == NULL || size == 0)
+    return false;
+
+  bool copiedAll = true;
+
+  PINDEX len = GetLength();
+  if (len >= size) {
+    copiedAll = false;
+    len = size-1;
+  }
+
+  memcpy(buffer, c_str(), len+1);
+  return copiedAll;
+}
+
+
 bool PString::IsTrue() const
 {
   return IsTrue(c_str());
@@ -2401,9 +2419,6 @@ PString & PString::sprintf(const char * fmt, ...)
   return vsprintf(fmt, args);
 }
 
-#if defined(__GNUC__) || defined(__SUNPRO_CC)
-#define _vsnprintf vsnprintf
-#endif
 
 PString & PString::vsprintf(const char * fmt, va_list arg)
 {
@@ -2415,7 +2430,11 @@ PString & PString::vsprintf(const char * fmt, va_list arg)
     char* theArray = PCharArray::GetPointer(providedSpace+len);
     if (!theArray)
       break;
-    requiredSpace = _vsnprintf(theArray+len, providedSpace, fmt, arg);
+#if _MSC_VER
+    requiredSpace = _vsnprintf_s(theArray+len, providedSpace, _TRUNCATE, fmt, arg);
+#else
+    requiredSpace = vsnprintf(theArray+len, providedSpace, fmt, arg);
+#endif
   } while (requiredSpace == -1 || requiredSpace >= providedSpace);
   m_length += requiredSpace;
 

@@ -1847,6 +1847,12 @@ class PString : public PCharArray
       PINDEX & offset
     ) const;
 
+    /** Copy string to a char buffer (with null termination).
+        Returns true if all of the string was copied, false if the buffer was
+        too small and only part of the string was copied.
+      */
+    bool ToBuffer(char * buffer, PINDEX size) const;
+
     /**Determine if the string is a synonym for "true".
        Will indicate true if string is "true", "t", "on", "yes", "y" or
        a non-zero integer.

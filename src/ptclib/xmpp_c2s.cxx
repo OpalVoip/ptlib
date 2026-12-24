@@ -292,14 +292,15 @@ void XMPP::C2S::StreamHandler::OnOpen(XMPP::Stream& stream, P_INT_PTR extra)
         m_VersionMajor = 0;
         m_VersionMinor = 9;
       } else {
-        str = str.Mid(v + 9);
-        int maj, min;
-        if (sscanf(str, "%d.%d", &maj, &min) != 2) {
+        std::stringstream strm(str.Mid(v + 9).c_str());
+        WORD major, minor;
+        char dot;
+        if ((strm >> major >> dot >> minor) && dot == '.' && major >= 1) {
+          m_VersionMajor = major;
+          m_VersionMinor = minor;
+        } else {
           m_VersionMajor = 0;
           m_VersionMinor = 9;
-        } else {
-          m_VersionMajor = maj < 1 ? (WORD)0 : (WORD)1;
-          m_VersionMinor = maj < 1 ? (WORD)9 : (WORD)0;
         }
       }
     }

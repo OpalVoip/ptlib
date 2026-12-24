@@ -525,6 +525,9 @@ class PConfig : public PObject
 
 
     static const PString & DefaultSectionName();
+    static bool HasEnv(const char * key);
+    static bool GetEnv(const char * key, std::string & value);
+    static std::string GetEnv(const char * key);
 
   protected:
     // Member variables

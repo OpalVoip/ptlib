@@ -128,8 +128,7 @@ PNotifyIconData::PNotifyIconData(HWND window, UINT flags, const char * tip)
   uID    = SYSTRAY_ICON_ID;
   uFlags = flags;
   if (tip != NULL) {
-    strncpy(szTip, tip, sizeof(szTip)-1);
-    szTip[sizeof(szTip)-1] = '\0';
+    strncpy_s(szTip, sizeof(szTip), tip, _TRUNCATE);
     uFlags |= NIF_TIP;
   }
 }
@@ -211,17 +210,15 @@ class PSystemLogToEvent : public PSystemLogTarget
     if (hEventSource == NULL)
       return;
 
-    char errbuf[25];
+    std::string errbuf;
     if (level > PSystemLog::StdError && level < PSystemLog::Info && err != 0)
-      ::sprintf(errbuf, "Error code = %lu", err);
-    else
-      errbuf[0] = '\0';
+      errbuf = "Error code = " + std::to_string(err);
 
     LPCTSTR strings[4];
     PString threadName = PThread::GetCurrentThreadName();
     strings[0] = threadName.GetPointer();
     strings[1] = msg;
-    strings[2] = errbuf;
+    strings[2] = errbuf.c_str();
     strings[3] = level != PSystemLog::Fatal ? "" : " Program aborted.";
 
     static const WORD levelType[PSystemLog::Info+1] = {
@@ -784,11 +781,13 @@ LPARAM PServiceProcess::WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
             fileDlgInfo.hInstance = hInstance;
             fileBuffer[0] = '\0';
             fileDlgInfo.lpstrFile = fileBuffer;
-            char customFilter[100];
-            strcpy(customFilter, "All Files");
-            memcpy(&customFilter[strlen(customFilter)+1], "*.*\0", 5);
-            fileDlgInfo.lpstrCustomFilter = customFilter;
-            fileDlgInfo.nMaxCustFilter = sizeof(customFilter);
+            std::string customFilter;
+            customFilter = "All Files";
+            customFilter += '\0';
+            customFilter += "*.*";
+            customFilter += '\0';
+            fileDlgInfo.lpstrCustomFilter = customFilter.data();
+            fileDlgInfo.nMaxCustFilter = customFilter.length() + 1;
             fileDlgInfo.nMaxFile = sizeof(fileBuffer);
             fileDlgInfo.Flags = OFN_ENABLEHOOK|OFN_HIDEREADONLY|OFN_NOVALIDATE|OFN_EXPLORER|OFN_CREATEPROMPT;
             //fileDlgInfo.lCustData = (DWORD)this;

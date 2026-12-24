@@ -716,9 +716,9 @@ void PConfig::DeleteKey(const PString & section, const PString & key)
 PBoolean PConfig::HasKey(const PString & section, const PString & key) const
 {
   switch (source) {
-    case Environment :
+    case Environment:
       PAssert(!key.IsEmpty(), PInvalidParameter);
-      return getenv(key) != NULL;
+      return PConfig::HasEnv(key);
 
     case Application : {
       PAssert(!section.IsEmpty(), PInvalidParameter);
@@ -742,16 +742,15 @@ PBoolean PConfig::HasKey(const PString & section, const PString & key) const
 }
 
 
-PString PConfig::GetString(const PString & section,
-                               const PString & key, const PString & dflt) const
+PString PConfig::GetString(const PString & section, const PString & key, const PString & dflt) const
 {
   PString str;
 
   switch (source) {
     case Environment : {
       PAssert(!key.IsEmpty() && key.Find('=') == P_MAX_INDEX, PInvalidParameter);
-      char * env = getenv(key);
-      if (env != NULL)
+      std::string env;
+      if (PConfig::GetEnv(key, env))
         str = env;
       else
         str = dflt;

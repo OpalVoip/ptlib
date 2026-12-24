@@ -367,13 +367,13 @@ PVarType & PVarType::SetString(const char * value, bool dynamic)
   else if (dynamic) {
     size_t len = strlen(value)+1;
     if (m_type == VarDynamicString && m_.dynamic.size >= len)
-      strcpy(m_.dynamic.data, value);
+      memcpy(m_.dynamic.data, value, len);
     else if (m_type == VarFixedString)
-      strncpy(m_.dynamic.data, value, m_.dynamic.size-1);
+      memcpy(m_.dynamic.data, value, m_.dynamic.size);
     else {
       InternalDestroy();
       m_type = VarDynamicString;
-      strcpy(m_.dynamic.Alloc(strlen(value)+1), value);
+      memcpy(m_.dynamic.Alloc(len), value, len);
     }
   }
   else {

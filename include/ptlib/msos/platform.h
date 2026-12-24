@@ -30,40 +30,12 @@
 #ifndef PTLIB_PLATFORM_H
 #define PTLIB_PLATFORM_H
 
-
 #ifdef _MSC_VER
-
-  #pragma warning(disable:4201)  // nonstandard extension: nameless struct/union
-  #pragma warning(disable:4250)  // inherits '' via dominance
-  #pragma warning(disable:4251)  // disable warning exported structs
-  #pragma warning(disable:4324)  // structure was padded due to __declspec(align())
-  #pragma warning(disable:4511)  // default copy ctor not generated warning
-  #pragma warning(disable:4512)  // default assignment op not generated warning
-  #pragma warning(disable:4514)  // unreferenced inline removed
-  #pragma warning(disable:4699)  // precompiled headers
-  #pragma warning(disable:4710)  // inline not expanded warning
-  #pragma warning(disable:4711)  // auto inlining warning
-  #pragma warning(disable:4786)  // identifier was truncated to '255' characters in the debug information
-  #pragma warning(disable:4097)  // typedef synonym for class
-  #pragma warning(disable:4800)  // forcing value to bool 'true' or 'false' (performance warning)
-  #pragma warning(disable:26439) // This kind of function may not throw.Declare it 'noexcept' (f.6).
-
-  #if P_64BIT
-    #pragma warning(disable:4267)  // possible loss of data -- just too many to fix.
-  #endif
-
-  #if !defined(_CRT_SECURE_NO_DEPRECATE) && (_MSC_VER>=1400)
-    #define _CRT_SECURE_NO_DEPRECATE 1
-  #endif
-
-  #if !defined(_CRT_NONSTDC_NO_WARNINGS) && (_MSC_VER>=1400)
-    #define _CRT_NONSTDC_NO_WARNINGS 1
-  #endif
-
+  #pragma warning(disable:4267)  // possible loss of data -- just too many to fix.
 #endif // _MSC_VER
 
 
-///////////////////////////////////////////////////////////////////////////////
+ ///////////////////////////////////////////////////////////////////////////////
 // Machine & Compiler dependent declarations
 
 #ifndef WIN32

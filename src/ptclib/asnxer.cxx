@@ -146,14 +146,11 @@ PBoolean PXER_Stream::OctetStringDecode(PASN_OctetString & value)
     return false;
 
   BYTE * bin = value.GetPointer(len / 2);
-  unsigned octet;
-
   for (PINDEX i = 0, j = 0 ; i < len ; i += 2, j++)
   {
     elem[0] = data[i];
     elem[1] = data[i + 1];
-    sscanf(elem, "%x", &octet);
-    bin[j] = (BYTE)octet;
+    bin[j] = (BYTE)std::strtoul(elem, NULL, 16);
   }
 
   return true;

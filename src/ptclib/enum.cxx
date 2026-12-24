@@ -298,11 +298,11 @@ PBoolean PDNS::ENUMLookup(const PString & e164,
 {
   PWaitAndSignal m(GetENUMServerMutex());
   PStringArray domains;
-  char * env = ::getenv(PWLIB_ENUM_PATH);
-  if (env == NULL)
-    domains += GetENUMServers();
-  else
+  std::string env;
+  if (PConfig::GetEnv(PWLIB_ENUM_PATH, env))
     domains += PString(env).Tokenise(PATH_SEP);
+  else
+    domains += GetENUMServers();
 
   return PDNS::ENUMLookup(e164, service, domains, dn);
 }
@@ -550,11 +550,11 @@ PBoolean PDNS::RDSLookup(const PURL & url,
 {
   PWaitAndSignal m(GetRDSServerMutex());
   PStringArray domains;
-  char * env = ::getenv(PWLIB_RDS_PATH);
-  if (env == NULL)
-    domains += GetRDSServers();
-  else
+  std::string env;
+  if (PConfig::GetEnv(PWLIB_RDS_PATH, env))
     domains += PString(env).Tokenise(PATH_SEP);
+  else
+    domains += GetRDSServers();
 
   return PDNS::RDSLookup(url, service, domains, dn);
 }

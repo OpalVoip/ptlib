@@ -602,8 +602,11 @@ PString PChannel::GetErrorText(Errors lastError, int osError)
       return psprintf("High level error %u", lastError);
   }
 
-  if (osError > 0 && osError < _sys_nerr && _sys_errlist[osError][0] != '\0')
-    return _sys_errlist[osError];
+  if (osError > 0) {
+    char msg[256];
+    if (strerror_s(msg, sizeof(msg), osError) == 0)
+      return msg;
+  }
 
   if ((osError&PWIN32ErrorFlag) == 0)
     return psprintf("C runtime error %u", osError);
@@ -1306,16 +1309,16 @@ PBoolean PProcess::SetUserName(const PString & username, PBoolean)
 
 PDirectory PProcess::GetHomeDirectory() const
 {
-  const char * dir;
-  if ((dir = getenv("HOME")) != NULL)
-    return dir;
+  std::string dir;
+  if (PConfig::GetEnv("HOME", dir) && !dir.empty())
+    return dir.c_str();
 
   TCHAR szPath[MAX_PATH];
   if (SHGetFolderPath(NULL, CSIDL_PROFILE, NULL, 0, szPath) == S_OK)
     return szPath;
 
-  if ((dir = getenv("USERPROFILE")) != NULL)
-    return dir;
+  if (PConfig::GetEnv("USERPROFILE", dir) && !dir.empty())
+    return dir.c_str();
 
   return ".";
 }

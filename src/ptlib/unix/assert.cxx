@@ -126,7 +126,7 @@
         cmd << "addr2line '--exe=" << exeFile << '\'';
 
         uint64_t textSegmentOffset = 0;
-        if (::getenv("PTLIB_BACKTRACE_MAPPING")) {
+        if (PConfig::HasEnv("PTLIB_BACKTRACE_MAPPING")) {
           std::ifstream maps("/proc/self/maps");
           while (maps.good()) {
             std::string line;
@@ -466,8 +466,8 @@
           // PTLIB_ASSERT_DEBUGGER is a program name plus literal arguments,
           // separated by spaces. execvp does not use a shell, so metacharacters
           // in that setting or in the executable path cannot run another command.
-          const char * debugger = ::getenv("PTLIB_ASSERT_DEBUGGER");
-          if (debugger == NULL || debugger[0] == '\0')
+          std::string debugger;
+          if (!PConfig::GetEnv("PTLIB_ASSERT_DEBUGGER", debugger))
             debugger = "gdb";
 
           PStringArray args;

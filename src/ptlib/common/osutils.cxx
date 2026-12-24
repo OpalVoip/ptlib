@@ -35,6 +35,7 @@
 
 #include <ctype.h>
 #include <sstream>
+#include <fstream>
 #include <ptlib/pfactory.h>
 #include <ptlib/id_generator.h>
 #include <ptlib/ipsock.h>
@@ -242,33 +243,31 @@ PTHREAD_MUTEX_RECURSIVE_NP
 
   void InitialiseFromEnvironment()
   {
-    const char * levelEnv = getenv("PTLIB_TRACE_LEVEL");
-    if (levelEnv == NULL) {
-      levelEnv = getenv("PWLIB_TRACE_LEVEL");
-      if (levelEnv == NULL) {
-        levelEnv = getenv("PTLIB_TRACE_STARTUP"); // Backward compatibility test
-        if (levelEnv == NULL)
-          levelEnv = getenv("PWLIB_TRACE_STARTUP"); // Backward compatibility test
-      }
-    }
+    std::string levelEnv;
+    if (!PConfig::GetEnv("PTLIB_TRACE_LEVEL", levelEnv) &&
+        !PConfig::GetEnv("PWLIB_TRACE_LEVEL", levelEnv) &&
+        !PConfig::GetEnv("PTLIB_TRACE_STARTUP", levelEnv)) // Backward compatibility 
+      levelEnv = PConfig::GetEnv("PWLIB_TRACE_STARTUP");
 
-    const char * fileEnv = getenv("PTLIB_TRACE_FILE");
-    if (fileEnv == NULL)
-      fileEnv = getenv("PWLIB_TRACE_FILE");
+    std::string fileEnv;
+    if (!PConfig::GetEnv("PTLIB_TRACE_FILE", fileEnv))
+      fileEnv = PConfig::GetEnv("PWLIB_TRACE_FILE");
 
-    const char * optEnv = getenv("PWLIB_TRACE_OPTIONS");
-    if (optEnv == NULL)
-      optEnv = getenv("PTLIB_TRACE_OPTIONS");
+    std::string optEnv;
+    if (!PConfig::GetEnv("PWLIB_TRACE_OPTIONS", optEnv))
+      optEnv = PConfig::GetEnv("PTLIB_TRACE_OPTIONS");
 
-    const char * mutEnv = getenv("PTLIB_MUTEX_CTOR_DTOR_LOG");
-    if (mutEnv != NULL)
-      PTimedMutex::CtorDtorLogLevel = atoi(mutEnv);
+    std::string mutEnv;
+    if (!PConfig::GetEnv("PTLIB_MUTEX_CTOR_DTOR_LOG", mutEnv))
+      mutEnv = PConfig::GetEnv("PTLIB_MUTEX_CTOR_DTOR_LOG");
+    if (!mutEnv.empty())
+      PTimedMutex::CtorDtorLogLevel = atoi(mutEnv.c_str());
 
-    if (levelEnv != NULL || fileEnv != NULL || optEnv != NULL)
-      InternalInitialise(levelEnv != NULL ? atoi(levelEnv) : m_thresholdLevel.load(),
-                         fileEnv,
+    if (!levelEnv.empty() || !fileEnv.empty() || !optEnv.empty())
+      InternalInitialise(!levelEnv.empty() ? atoi(levelEnv.c_str()) : m_thresholdLevel.load(),
+                         fileEnv.c_str(),
                          NULL,
-                         optEnv != NULL ? atoi(optEnv) : m_options.load());
+                         !optEnv.empty() ? atoi(optEnv.c_str()) : m_options.load());
   }
 
   ~PTraceInfo()
@@ -1278,15 +1277,15 @@ bool PDirectory::RemoveTree(const PString & path, bool force)
 
 PDirectory PDirectory::GetTemporary()
 {
-  const char * tmpdir = getenv("TMPDIR");
-  if (tmpdir == NULL) {
-    tmpdir = getenv("TMP");
-    if (tmpdir == NULL)
-      tmpdir = getenv("TEMP");
+  std::string tmpdir = PConfig::GetEnv("TMPDIR");
+  if (tmpdir.empty()) {
+    tmpdir = PConfig::GetEnv("TMP");
+    if (tmpdir.empty())
+      tmpdir = PConfig::GetEnv("TEMP");
   }
 
-  if (tmpdir != NULL && *tmpdir != '\0')
-    return tmpdir;
+  if (!tmpdir.empty())
+    return tmpdir.c_str();
 
 #ifdef _WIN32
   return PDirectory("C:\\");
@@ -2639,7 +2638,7 @@ void PProcess::Startup()
   if (PTimedMutex::CtorDtorLogLevel != UINT_MAX)
     s_MutexLeakCheck = new PMutexLeakCheck();
 
-  PString profileUpdateLogPeriodStr(getenv("PTLIB_PROFILE_LOG_PERIOD"));
+  PString profileUpdateLogPeriodStr(PConfig::GetEnv("PTLIB_PROFILE_LOG_PERIOD"));
   if (profileUpdateLogPeriodStr.empty())
     profileUpdateLogPeriodStr = "60";
   PTimeInterval profileUpdateLogPeriod(0, profileUpdateLogPeriodStr.AsUnsigned());
@@ -3031,25 +3030,18 @@ void PProcess::RemoveRunTimeSignalHandlers()
 
 static atomic<bool> InSignalHandler(false);
 
-static FILE * OpenCrashLog(const char * mode)
+static std::string GetCrashLogName()
 {
 #ifdef _WIN32
   char exe[MAX_PATH];
   DWORD length = GetModuleFileNameA(NULL, exe, MAX_PATH);
   if (length > 0 && length < MAX_PATH) {
     char * slash = strrchr(exe, '\\');
-    if (slash != NULL) {
-      slash[1] = '\0';
-      char path[MAX_PATH];
-      if (snprintf(path, sizeof(path), "%sptlib-crash.log", exe) < (int)sizeof(path)) {
-        FILE * file = fopen(path, mode);
-        if (file != NULL)
-          return file;
-      }
-    }
+    if (slash != NULL)
+      return std::string(exe, slash) + "\\ptlib-crash.log";
   }
 #endif
-  return fopen("ptlib-crash.log", mode);
+  return "ptlib-crash.log";
 }
 
 
@@ -3058,23 +3050,19 @@ static void AppendCrashLog(const char * text)
   if (text == NULL || text[0] == '\0')
     return;
 
-  FILE * file = OpenCrashLog("a");
-  if (file == NULL)
+  std::ofstream file(GetCrashLogName().c_str(), std::ios::app);
+  if (!file.is_open())
     return;
 
-  fputs(text, file);
+  file << text;
   if (text[strlen(text)-1] != '\n')
-    fputc('\n', file);
-  fflush(file);
-  fclose(file);
+    file << '\n';
 }
 
 
 void PProcess::ResetCrashLog()
 {
-  FILE * file = OpenCrashLog("w");
-  if (file != NULL)
-    fclose(file);
+  std::ofstream file(GetCrashLogName().c_str(), std::ios::trunc);
 }
 
 
@@ -3950,11 +3938,11 @@ void PSimpleThread::Main()
 
 static PTimedMutex::DeadlockStackWalkModes InitialiseDeadlockStackWalkMode()
 {
-  const char * env = getenv("PTLIB_DEADLOCK_STACK_WALK_MODE");
-  if (env != NULL)
-    return (PTimedMutex::DeadlockStackWalkModes)std::min((int)PTimedMutex::DeadlockStackWalkOnPhantomRelease, std::abs(atoi(env)));
+  std::string env;
+  if (PConfig::GetEnv("PTLIB_DEADLOCK_STACK_WALK_MODE", env))
+    return (PTimedMutex::DeadlockStackWalkModes)std::min((long)PTimedMutex::DeadlockStackWalkOnPhantomRelease, std::stol(env));
 
-  if (getenv("PTLIB_DISABLE_DEADLOCK_STACK_WALK") != NULL)
+  if (PConfig::HasEnv("PTLIB_DISABLE_DEADLOCK_STACK_WALK"))
     return PTimedMutex::DeadlockStackWalkDisabled;
 
   return PTimedMutex::DeadlockStackWalkEnabled;
@@ -4001,9 +3989,12 @@ void PMutexExcessiveLockInfo::Construct(unsigned timeout)
       m_excessiveLockTimeout = timeout;
   else {
     if (PTimedMutex::ExcessiveLockWaitTime == 0) {
-      const char * env = getenv("PTLIB_DEADLOCK_TIME");
-      int seconds = env != NULL ? atoi(env) : 0;
-      PTimedMutex::ExcessiveLockWaitTime = seconds > 0 ? seconds*1000 : 15000;
+      PTimedMutex::ExcessiveLockWaitTime = 15000;
+      std::string env;
+      if (PConfig::GetEnv("PTLIB_DEADLOCK_TIME", env)) {
+        int seconds = std::stoi(env);
+        PTimedMutex::ExcessiveLockWaitTime = seconds > 0 ? seconds*1000 : 15000;
+      }
     }
     m_excessiveLockTimeout = PTimedMutex::ExcessiveLockWaitTime;
   }

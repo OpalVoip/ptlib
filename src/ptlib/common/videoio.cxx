@@ -458,7 +458,10 @@ bool PVideoFrameInfo::ParseSize(const PString & str, unsigned & width, unsigned 
     }
   }
 
-  return sscanf(str, "%ux%u", &width, &height) == 2 && width > 0 && height > 0;
+  std::stringstream strm(str);
+  char x;
+  strm >> width >> x >> height;
+  return !strm.bad() && x == 'x' && width > 0 && height > 0;
 }
 
 

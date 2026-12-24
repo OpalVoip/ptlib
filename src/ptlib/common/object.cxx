@@ -156,13 +156,13 @@ extern void PPlatformWalkStack(ostream & strm, PThreadIdentifier id, PUniqueThre
 
 static PAssertWalkStackModes InitialisePAssertWalkStackMode()
 {
-  const char* mode = getenv("PTLIB_WALK_STACK_MODE");
-  if (mode == NULL)
+  std::string mode;
+  if (!PConfig::GetEnv("PTLIB_WALK_STACK_MODE", mode))
     return PAssertWalkStackSymbols;
-  size_t len = strlen(mode);
-  if (strncasecmp(mode, "disable", len) == 0)
+  size_t len = mode.length();
+  if (strncasecmp(mode.c_str(), "disable", len) == 0)
     return PAssertWalkStackDisabled;
-  if (strncasecmp(mode, "symbols", len) == 0)
+  if (strncasecmp(mode.c_str(), "symbols", len) == 0)
     return PAssertWalkStackSymbols;
   return PAssertWalkStackNoSymbols;
 }
@@ -209,23 +209,14 @@ static void InternalAssertFunc(const PDebugLocation & location, const char * msg
     str = strm.str();
   }
 
-  const char * env;
-#if P_EXCEPTIONS
+  std::string env;
   //Throw a runtime exception if the environment variable is set
-  env = ::getenv("PTLIB_ASSERT_EXCEPTION");
-  if (env == NULL)
-    env = ::getenv("PWLIB_ASSERT_EXCEPTION");
-  if (env != NULL)
+  if (PConfig::GetEnv("PTLIB_ASSERT_EXCEPTION", env) || PConfig::GetEnv("PWLIB_ASSERT_EXCEPTION", env))
     env = "T";
-  else
-#endif
-    env = ::getenv("PTLIB_ASSERT_ACTION");
-  if (env == NULL)
-    env = ::getenv("PWLIB_ASSERT_ACTION");
-  if (env == NULL)
+  else if (!PConfig::GetEnv("PTLIB_ASSERT_ACTION", env) || !PConfig::GetEnv("PWLIB_ASSERT_ACTION", env))
     env = PProcess::Current().IsServiceProcess() ? "i" : "";
 
-  PPlatformAssertFunc(location, str.c_str(), *env);
+  PPlatformAssertFunc(location, str.c_str(), env[0]);
 
   s_RecursiveAssert = false;
 }

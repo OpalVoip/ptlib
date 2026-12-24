@@ -55,32 +55,6 @@ extern "C" HRESULT WINAPI WerAddExcludedApplication(PCWSTR pwzExeName, WINBOOL b
 #define PTraceModule() "PTLib"
 
 
-ostream & operator<<(ostream & s, PInt64 v)
-{
-  char buffer[25];
-
-  if ((s.flags()&ios::hex) != 0)
-    return s << _ui64toa(v, buffer, 16);
-
-  if ((s.flags()&ios::oct) != 0)
-    return s << _ui64toa(v, buffer, 8);
-
-  if (v < 0) {
-    s << '-';
-    v = -v;
-  }
-
-  return s << _i64toa(v, buffer, 10);
-}
-
-
-ostream & operator<<(ostream & s, PUInt64 v)
-{
-  char buffer[25];
-  return s << _ui64toa(v, buffer, (s.flags()&ios::oct) ? 8 : ((s.flags()&ios::hex) ? 16 : 10));
-}
-
-
 const PINDEX MaxDigits = (64+2)/3+1; // Maximum is 22 digit octal number, plus sign
 
 static void GetDigits(PBoolean sign, istream & s, char * buffer)
@@ -623,7 +597,9 @@ bool PFile::InternalOpen(OpenMode mode, OpenOptions opts, PFileInfo::Permissions
   else if (opts & (DenySharedRead|DenySharedWrite))
     sflags = _SH_DENYWR;
 
-  os_handle = _wsopen(m_path.AsWide(), oflags, sflags, permissions.AsBits());
+  int h = -1;
+  _wsopen_s(&h, m_path.AsWide(), oflags, sflags, permissions.AsBits());
+  os_handle = h;
 
   // As ConvertOSError tests for < 0 and some return values _sopen may be
   // negative, only pass -1 through.

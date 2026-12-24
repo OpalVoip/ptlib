@@ -41,13 +41,10 @@ void PSerialChannel::Construct()
 {
   commsResource = INVALID_HANDLE_VALUE;
 
-  char str[50];
-  strcpy(str, "com1");
-  GetProfileString("ports", str, "9600,n,8,1,x", &str[5], sizeof(str)-6);
-  str[4] = ':';
   memset(&deviceControlBlock, 0, sizeof(deviceControlBlock));
   deviceControlBlock.DCBlength = sizeof(deviceControlBlock);
-  BuildCommDCB(str, &deviceControlBlock);
+  PConfig cfg(PConfig::System);
+  BuildCommDCB("com1:" + cfg.GetString("ports", "com1", "9600,n,8,1,x"), &deviceControlBlock);
 
   // These values are not set by BuildCommDCB
   deviceControlBlock.XoffChar = 19;

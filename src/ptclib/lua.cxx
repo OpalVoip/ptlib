@@ -464,7 +464,7 @@ static char * my_lua_tostring(lua_State * lua, int index)
     return NULL;
 
   char * buf = new char[len+1];
-  strcpy(buf, str);
+  memcpy(buf, str, len+1);
   return buf;
 }
 

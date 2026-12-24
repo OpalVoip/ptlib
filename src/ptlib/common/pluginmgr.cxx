@@ -510,14 +510,16 @@ void PluginLoaderStartup::OnStartup()
 {
   PPluginManager & pluginMgr = PPluginManager::GetPluginManager();
   if (pluginMgr.GetDirectories().IsEmpty()) {
-    PString env = ::getenv(P_PTLIB_PLUGIN_DIR_ENV_VAR);
-    if (env.IsEmpty())
-      env = ::getenv(P_PWLIB_PLUGIN_DIR_ENV_VAR);
-    if (env.IsEmpty()) {
+    std::string env = PConfig::GetEnv(P_PTLIB_PLUGIN_DIR_ENV_VAR);
+    if (env.empty())
+      env = PConfig::GetEnv(P_PWLIB_PLUGIN_DIR_ENV_VAR);
+    if (env.empty()) {
       env = P_DEFAULT_PLUGIN_DIR;
       PDirectory appdir = PProcess::Current().GetFile().GetDirectory();
-      if (!appdir.IsRoot())
-        env += PPATH_SEPARATOR + appdir;
+      if (!appdir.IsRoot()) {
+        env += PPATH_SEPARATOR;
+        env += appdir.c_str();
+      }
     }
     pluginMgr.SetDirectories(env);
   }

@@ -194,10 +194,10 @@
         /* Add in the environment variables as per default, but do not add in
            current directory (as default does), as if that is C:\, it searches
            the entire disk. Slooooow. */
-        const char * env;
-        if ((env = getenv("_NT_SYMBOL_PATH")) != NULL)
+        std::string env;
+        if (PConfig::GetEnv("_NT_SYMBOL_PATH", env))
           path << ';' << env;
-        if ((env = getenv("_NT_ALTERNATE_SYMBOL_PATH")) != NULL)
+        if (PConfig::GetEnv("_NT_ALTERNATE_SYMBOL_PATH", env))
           path << ';' << env;
 
         // Initialise the symbols with path for PDB files.
@@ -210,14 +210,13 @@
         strm << "\n    Stack walk symbols initialised, path=\"" << path.str() << '"';
 
         // See if PDB file exists
+        std::string pdbfile = filename;
         ptr = strrchr(filename, '.');
-        if (ptr == NULL)
-          strcat(filename, ".pdb");
-        else
-          strcpy(ptr, ".pdb");
+        if (pdbfile.find('.') == std::string::npos)
+          pdbfile += ".pdb";
 
-        if (_access(filename, 4) != 0)
-          strm << "\n    Stack walk could not find symbols file \"" << filename << '"';
+        if (_access(pdbfile.c_str(), 4) != 0)
+          strm << "\n    Stack walk could not find symbols file \"" << pdbfile << '"';
 
         m_SymSetOptions(m_SymGetOptions()|SYMOPT_LOAD_LINES|SYMOPT_FAIL_CRITICAL_ERRORS|SYMOPT_NO_PROMPTS);
         return true;
@@ -378,8 +377,6 @@
 
 #endif // __MINGW32__
 
-
-static const char ActionMessage[] = "<A>bort, <B>reak, T>hrow exception, <I>gnore";
 
 static bool AssertAction(int c, const char * msg)
 {
@@ -693,7 +690,7 @@ void PPlatformAssertFunc(const PDebugLocation & PTRACE_PARAM(location), const ch
   }
   else {
     do {
-      cerr << msg << '\n' << ActionMessage << "? " << flush;
+      cerr << msg << "\n<A>bort, <B>reak, T>hrow exception, <I>gnore ? " << flush;
     } while (AssertAction(cin.get(), msg));
   }
 }
