@@ -159,7 +159,7 @@ PBoolean PInternetProtocol::Write(const void * buf, PINDEX len)
           totalWritten += GetLastWriteCount();
           base = current;
         }
-        // Then do default state
+        [[fallthrough]];
 
       default :
         stuffingState = StuffIdle;
@@ -302,7 +302,7 @@ PBoolean PInternetProtocol::ReadLine(PString & line, PBoolean allowContinuation)
               break;
             UnRead(c);
             c = '\r';
-            // Then do default case
+            [[fallthrough]];
 
           default :
             UnRead(c);

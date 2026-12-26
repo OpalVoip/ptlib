@@ -133,7 +133,7 @@ class PSampleGrabberCB : public ISampleGrabberCB
 
   public:
     PSampleGrabberCB();
-    ~PSampleGrabberCB();
+    virtual ~PSampleGrabberCB();
 
     void Start();
     void Stop();
@@ -235,7 +235,7 @@ PCREATE_VIDINPUT_PLUGIN(DirectShow);
 ////////////////////////////////////////////////////////////////////
 
 #ifndef __MINGW32__
-static const GUID MEDIASUBTYPE_I420 = { 0x30323449, 0x0000, 0x0010, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71 };
+static const GUID MEDIASUBTYPE_I420 = { 0x30323449, 0x0000, 0x0010, { 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71 } };
 #endif
 
 static PString GUID2Format(GUID guid)
@@ -261,7 +261,7 @@ static PString GUID2Format(GUID guid)
     { "UYVY422", MEDIASUBTYPE_UYVY   }
   };
 
-  for (int j = 0; j < sizeof(ColourFormat2GUID)/sizeof(ColourFormat2GUID[0]); j++) {
+  for (size_t j = 0; j < sizeof(ColourFormat2GUID)/sizeof(ColourFormat2GUID[0]); j++) {
     if (guid == ColourFormat2GUID[j].m_guid)
       return ColourFormat2GUID[j].m_colourFormat;
   }
@@ -998,7 +998,7 @@ void PSampleGrabberCB::Stop()
     ostream & trace = PTRACE_BEGIN(Level);
     trace << "Grabber Stopped";
     if (ms > 0)
-      trace << ", frames/second=" << fixed << setprecision(2) << m_totalFrames*1000.0/ms;
+      trace << ", frames/second=" << fixed << setprecision(2) << m_totalFrames*1000.0/(double)ms;
     trace << PTrace::End;
   }
 #endif

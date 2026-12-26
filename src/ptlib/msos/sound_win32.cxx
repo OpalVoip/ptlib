@@ -642,7 +642,7 @@ PStringArray PSoundChannelWin32::GetDeviceNames(Directions dir)
           devices.AppendString(dev);
       } while (++id < numDevs);
       break;
-    case Closed:
+    default:
       break;
   }
 
@@ -670,7 +670,8 @@ PBoolean PSoundChannelWin32::GetDeviceID(const PString & device, Directions dir,
         if (id < waveInGetNumDevs())
           GetWaveInDeviceName(id, deviceName);
         break;
-      case Closed :
+
+      default :
         break;
     }
   }
@@ -700,7 +701,7 @@ PBoolean PSoundChannelWin32::GetDeviceID(const PString & device, Directions dir,
         } while (++id < numDevs);
         break;
 
-      case Closed :
+      default :
         break;
     }
   }
@@ -783,7 +784,7 @@ PBoolean PSoundChannelWin32::OpenDevice(P_INT_PTR id)
       }
       break;
 
-    case Closed:
+    default:
       break;
   }
 
@@ -1547,7 +1548,7 @@ PBoolean PSoundChannelWin32::GetVolume(unsigned & oldVolume)
 bool PSoundChannelWin32::SetMute(bool newMute)
 {
   if (CheckNotOpen())
-    false;
+    return false;
   if (hMixer == NULL)
     return SetErrorValues(Unavailable, EBADF);
 
@@ -1592,7 +1593,7 @@ bool PSoundChannelWin32::GetMute(bool & oldMute)
   if (result != MMSYSERR_NOERROR)
     return SetErrorValues(Miscellaneous, result|PWIN32ErrorFlag);
 
-  oldMute = mute.dwValue;
+  oldMute = mute.dwValue != 0;
   return true;
 }
 

@@ -130,8 +130,9 @@ class PSpStreamFormat
         case SPSF_48kHz16BitMono :
         case SPSF_48kHz16BitStereo :
           return 48000;
+        default:
+          return 0;
       }
-      return 0;
     }
 
 
@@ -177,6 +178,8 @@ class PSpStreamFormat
             case SPSF_48kHz16BitStereo :
               m_spStreamFormat = SPSF_48kHz16BitMono;
               return true;
+            default :
+              break;
           }
           break;
 
@@ -219,8 +222,11 @@ class PSpStreamFormat
             case SPSF_44kHz16BitStereo :
             case SPSF_48kHz16BitStereo :
               return true;
+            default:
+              break;
           }
       }
+      PTRACE(3, "Unknown channel count " << channels << " for format " << m_spStreamFormat);
       return false;
     }
 
@@ -248,8 +254,9 @@ class PSpStreamFormat
         case SPSF_44kHz16BitStereo :
         case SPSF_48kHz16BitStereo :
           return 2;
+        default :
+          return 0;
       }
-      return 0;
     }
 };
 
@@ -636,7 +643,8 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
           case SPEI_END_SR_STREAM :
             return ProcessEventFinished;
 
-          case SPEI_RECOGNITION :
+          case SPEI_RECOGNITION:
+          {
             ISpRecoResult * pResult = spEvent.RecoResult();
             SPPHRASE * pPhrase;
             if (PCOM_SUCCEEDED(pResult->GetPhrase, (&pPhrase))) {
@@ -646,6 +654,11 @@ class PSpeechRecognition_SAPI : public PSpeechRecognition, protected PSpStreamFo
                 m_notifier(*this, Transcript(true, PTimer::Tick(), pwszText, 1));
               CoTaskMemFree(pwszText);
             }
+            break;
+          }
+
+          default :
+            break;
         }
         spEvent.Clear();
       }

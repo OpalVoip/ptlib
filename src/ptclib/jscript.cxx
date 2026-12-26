@@ -105,21 +105,17 @@ etc
 Finally, reconfigure PTLib and rebuild.
 */
 
-#ifdef _MSC_VER
-#pragma warning(disable:4100 4127)
-#endif
-
 #include <ptclib/jscript.h>
 
 #include <iomanip>
 
+P_PUSH_MSVC_WARNINGS(4100 4458 5204) // Disable warnings inside v8 headers
+
 #define V8_DEPRECATION_WARNINGS 1
 #define V8_IMMINENT_DEPRECATION_WARNINGS 1
 #define V8_COMPRESS_POINTERS 1
-#pragma warning(push)
-#pragma warning(disable:4996 4458)
+
 #include <v8.h>
-#pragma warning(pop)
 
 #ifndef V8_MAJOR_VERSION
   // This is the version distributed with many Linux distros
@@ -146,6 +142,7 @@ Finally, reconfigure PTLib and rebuild.
   #endif
 #endif
 
+  P_POP_MSVC_WARNINGS()
 
 #define PTraceModule() "JavaScript"
 
@@ -897,7 +894,7 @@ public:
 ///////////////////////////////////////////////////////////////////////////////
 
 PJavaScript::PJavaScript()
-  : m_private(new Private(*this))
+  : P_DISABLE_MSVC_WARNINGS(4355, m_private(new Private(*this)))
 {
 }
 

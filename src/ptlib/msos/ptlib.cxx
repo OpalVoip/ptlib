@@ -84,7 +84,7 @@ static void GetDigits(PBoolean sign, istream & s, char * buffer)
 
   buffer[count] = '\0';
 
-  if (count > (buffer[0] == '-' ? 1 : 0))
+  if (count > (buffer[0] == '-' ? 1U : 0U))
     return;
 
   s.clear(ios::failbit);

@@ -379,20 +379,16 @@ bool PDirectory::GetVolumeSpace(PInt64 & total, PInt64 & free, DWORD & clusterSi
 
   PBoolean needTotalAndFree = true;
 
-  static GetDiskFreeSpaceExType GetDiskFreeSpaceEx =
-        (GetDiskFreeSpaceExType)GetProcAddress(LoadLibrary("KERNEL32.DLL"), "GetDiskFreeSpaceExA");
-  if (GetDiskFreeSpaceEx != NULL) {
-    ULARGE_INTEGER freeBytesAvailableToCaller;
-    ULARGE_INTEGER totalNumberOfBytes; 
-    ULARGE_INTEGER totalNumberOfFreeBytes;
-    if (GetDiskFreeSpaceEx(root,
-                           &freeBytesAvailableToCaller,
-                           &totalNumberOfBytes,
-                           &totalNumberOfFreeBytes)) {
-      total = totalNumberOfBytes.QuadPart;
-      free = totalNumberOfFreeBytes.QuadPart;
-      needTotalAndFree = false;
-    }
+  ULARGE_INTEGER freeBytesAvailableToCaller;
+  ULARGE_INTEGER totalNumberOfBytes; 
+  ULARGE_INTEGER totalNumberOfFreeBytes;
+  if (GetDiskFreeSpaceEx(root,
+                         &freeBytesAvailableToCaller,
+                         &totalNumberOfBytes,
+                         &totalNumberOfFreeBytes)) {
+    total = totalNumberOfBytes.QuadPart;
+    free = totalNumberOfFreeBytes.QuadPart;
+    needTotalAndFree = false;
   }
 
   clusterSize = 0;
@@ -825,7 +821,7 @@ bool PThread::CoInitialise()
                                     EOAC_NONE,                   // Additional capabilities 
                                     NULL                         // Reserved
                                     );
-    PTRACE_IF(2, result, "PTLib", "Could not initialise COM security: error=0x" << hex << result);
+    PTRACE_IF(2, FAILED(result), "PTLib", "Could not initialise COM security: error=0x" << hex << result);
   }
 
   m_comInitialised = true;
@@ -1107,10 +1103,9 @@ static bool RealGetVersion(POSVERSIONINFOW info)
   memset(info, 0, sizeof(*info));
   info->dwOSVersionInfoSize = sizeof(*info);
 
-  HMODULE hNTDLL = ::GetModuleHandleW(L"ntdll.dll");
-  if (hNTDLL != NULL) {
-    typedef LONG (WINAPI* RtlGetVersionPtr)(PRTL_OSVERSIONINFOW);
-    RtlGetVersionPtr fxPtr = (RtlGetVersionPtr)::GetProcAddress(hNTDLL, "RtlGetVersion");
+  PDynaLink ntdll("ntdll.dll");
+  if (ntdll.IsLoaded()) {
+    auto fxPtr = ntdll.GetFunctionAs<LONG(WINAPI *)(PRTL_OSVERSIONINFOW)>("RtlGetVersion");
     if (fxPtr != NULL && fxPtr(info) == 0)
       return true;
   }
@@ -1821,7 +1816,7 @@ PBoolean PDynaLink::GetFunction(PINDEX index, Function & func, bool compulsory)
     return false;
 
   LPCSTR ordinal = (LPCSTR)(DWORD_PTR)LOWORD(index);
-  func = (Function)GetProcAddress(m_hDLL, ordinal);
+  func = P_DISABLE_MSVC_WARNINGS(4191, (Function)GetProcAddress(m_hDLL, ordinal));
   if (func != NULL)
     return true;
 
@@ -1833,7 +1828,7 @@ PBoolean PDynaLink::GetFunction(PINDEX index, Function & func, bool compulsory)
 }
 
 
-PBoolean PDynaLink::GetFunction(const PString & name, Function & func, bool compulsory)
+PBoolean PDynaLink::GetFunction(const char * name, Function & func, bool compulsory)
 {
   m_lastError.MakeEmpty();
   func = NULL;
@@ -1842,7 +1837,7 @@ PBoolean PDynaLink::GetFunction(const PString & name, Function & func, bool comp
     return false;
 
   PVarString funcname = name;
-  func = (Function)GetProcAddress(m_hDLL, funcname);
+  func = P_DISABLE_MSVC_WARNINGS(4191, (Function)GetProcAddress(m_hDLL, funcname));
   if (func != NULL)
     return true;
 

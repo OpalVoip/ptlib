@@ -117,7 +117,7 @@ namespace PProfiling
 #elif defined(_WIN32)
     LARGE_INTEGER li;
     QueryPerformanceCounter(&li);
-    return li.QuadPart;
+    return (uint64_t)li.QuadPart;
 #elif defined(CLOCK_MONOTONIC)
     timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);

@@ -31,7 +31,31 @@
 #define PTLIB_PLATFORM_H
 
 #ifdef _MSC_VER
+  #pragma warning(disable:4061)  // enumerator 'enum' in switch of enum 'value' is not explicitly handled by a case label
+  #pragma warning(disable:4242)  // 'argument' : conversion from 'xxx' to 'yyy', possible loss of data
+  #pragma warning(disable:4244)  // 'return' : conversion from 'xxx' to 'yyy', possible loss of data
   #pragma warning(disable:4267)  // possible loss of data -- just too many to fix.
+  #pragma warning(disable:4365)  // 'argument' : conversion from 'unsigned int' to 'int', signed/unsigned mismatch
+  #pragma warning(disable:4371)  // 'cls' : layout of class may have changed from a previous version of the compiler due to better packing of member 'fn'
+  #pragma warning(disable:4623)  // 'cls' : default constructor was implicitly defined as deleted
+  #pragma warning(disable:4625)  // 'var' : copy constructor was implicitly defined as deleted
+  #pragma warning(disable:4626)  // 'var' : assignment operator was implicitly defined as deleted
+  #pragma warning(disable:4668)  // 'var' is not defined as a preprocessor macro, replacing with '0' for '#if/#elif'
+  #pragma warning(disable:4710)  // 'fn' : function not inlined
+  #pragma warning(disable:4820)  // 'var' : 'x' bytes padding added after data member 'var'
+  #pragma warning(disable:4866)  // compiler may not enforce left-to-right evaluation order for call to 'operator<<'
+  #pragma warning(disable:4946)  // 'var' : reinterpret_cast used between related classes : 'cls' and 'cls'
+  #pragma warning(disable:5026)  // 'var' : move constructor was implicitly defined as deleted
+  #pragma warning(disable:5027)  // 'var' : move assignment operator was implicitly defined as deleted
+  #pragma warning(disable:5039)  // 'fn' : pointer or reference to potentially throwing function passed to 'extern "C"' function under -EHc.Undefined behavior may occur if this function throws an exception.
+  #pragma warning(disable:5045)  // 'var' : 'x' bytes padding added after data member 'var'
+  #pragma warning(disable:5219)  // implicit conversion from 'PInt64' to 'double', possible loss of data
+  #pragma warning(disable:5267)  // 'var' : definition of implicit copy constructor for 'cls' is deprecated because it has a user-provided destructor
+
+  // Should really fix these
+  #pragma warning(disable:4263)  // 'fn' : member function does not override any base class virtual member function
+  #pragma warning(disable:4264)  // 'fn' : no override available for virtual member function from base 'cls'; function is hidden
+  #pragma warning(disable:4266)  // 'fn' : no override available for virtual member function from base 'cls'; function is hidden
 #endif // _MSC_VER
 
 

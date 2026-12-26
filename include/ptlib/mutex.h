@@ -224,7 +224,7 @@ typedef PTimedMutex PMutex;
         unsigned thresholdPercent = 5,    ///< Percentage of samples above thresholdTime to trigger throttledLogLevel
         unsigned maxHistory = 0           ///< Optional number of samples above thresholdTime to display sincle last PTRACE()
       ) : PDebugLocation(file, line, baseName)
-        , PTimedMutex(this, MinDeadlockTime(waitTime))
+        , P_DISABLE_MSVC_WARNINGS(4355, PTimedMutex(this, MinDeadlockTime(waitTime)))
         , m_timeWaitContext(PDebugLocation(file, line, waitName), waitTime, throttleTime, throttledLogLevel, unthrottledLogLevel, thresholdPercent, maxHistory)
         , m_timeHeldContext(PDebugLocation(file, line, heldName), heldTime, throttleTime, throttledLogLevel, unthrottledLogLevel, thresholdPercent, maxHistory)
       { }

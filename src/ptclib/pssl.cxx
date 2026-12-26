@@ -2024,7 +2024,7 @@ static int VerifyCallback(int preverify_ok, X509_STORE_CTX * ctx)
   PSSLChannel * channel = NULL;
   SSL * ssl = reinterpret_cast<SSL *>(X509_STORE_CTX_get_ex_data(ctx, SSL_get_ex_data_X509_STORE_CTX_idx()));
   if (ssl != NULL && (channel = reinterpret_cast<PSSLChannel*>(SSL_get_app_data(ssl))) != NULL) {
-    PSSLChannel::VerifyInfo info(preverify_ok, X509_STORE_CTX_get_current_cert(ctx), X509_STORE_CTX_get_error(ctx));
+    PSSLChannel::VerifyInfo info(preverify_ok != 0, X509_STORE_CTX_get_current_cert(ctx), X509_STORE_CTX_get_error(ctx));
     channel->OnVerify(info);
     final_ok = info.m_ok ? 1 : 0;
   }
@@ -2307,7 +2307,7 @@ bool PSSLContext::SetVerifyLocations(const PFilePath & caFile, const PDirectory 
   }
 
   PTRACE(2, "Could not set context " << m_context << " verify locations file=\"" << caFile << "\", dir=\"" << caDir << '"');
-  return SSL_CTX_set_default_verify_paths(m_context);
+  return SSL_CTX_set_default_verify_paths(m_context) != 0;
 }
 
 
@@ -2319,7 +2319,7 @@ bool PSSLContext::SetVerifyDirectory(const PDirectory & caDir)
   }
 
   PTRACE(2, "Could not set context " << m_context << " verify directory \"" << caDir << '"');
-  return SSL_CTX_set_default_verify_paths(m_context);
+  return SSL_CTX_set_default_verify_paths(m_context) != 0;
 }
 
 
@@ -2331,7 +2331,7 @@ bool PSSLContext::SetVerifyFile(const PFilePath & caFile)
   }
 
   PTRACE(2, "Could not set context " << m_context << " verify locations file \"" << caFile << '"');
-  return SSL_CTX_set_default_verify_paths(m_context);
+  return SSL_CTX_set_default_verify_paths(m_context) != 0;
 }
 
 
@@ -2386,7 +2386,7 @@ bool PSSLContext::SetVerifySystemDefault()
     PTRACE(2, "Could not set context " << m_context << " to system certificate store.");
 #endif // _WIN32
 
-  return SSL_CTX_set_default_verify_paths(m_context);
+  return SSL_CTX_set_default_verify_paths(m_context) != 0;
 }
 
 
@@ -2399,7 +2399,7 @@ bool PSSLContext::SetVerifyCertificate(const PSSLCertificate & cert)
   if (store == NULL)
     return false;
 
-  return X509_STORE_add_cert(store, cert);
+  return X509_STORE_add_cert(store, cert) != 0;
 }
 
 
@@ -2784,6 +2784,7 @@ int PSSLChannel::BioRead(char * buf, int len)
       break;
     case PChannel::Timeout :
       PTRACE(3, "BIO read timeout");
+      [[fallthrough]];
     default :
         break;
   }
@@ -2854,6 +2855,7 @@ int PSSLChannel::BioWrite(const char * buf, int len)
       break;
     case PChannel::Timeout:
       PTRACE(3, "BIO write timeout");
+      [[fallthrough]];
     default :
         break;
   }

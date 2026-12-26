@@ -128,6 +128,7 @@ void PvCard::Separator::ReadFrom(istream & strm)
     switch (m_separator) {
       case '\n' :
         strm.putback('\n');
+        [[fallthrough]];
       case ':' :
       case ';' :
       case ',' :
@@ -252,6 +253,7 @@ void PvCard::TextValue::PrintOn(ostream & strm) const
       case ',' :
       case ';' :
         strm << '\\';
+        [[fallthrough]];
 
       default :
         strm << Separator(c);

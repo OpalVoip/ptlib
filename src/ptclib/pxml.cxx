@@ -851,21 +851,25 @@ bool PXML::ValidateElement(ValidationContext & context, PXMLElement * baseElemen
 
     case RequiredElementWithBodyMatching:
       extendedRegex = true;
+      [[fallthrough]];
     case RequiredElementWithBodyMatchingEx:
       checkValue = true;
+      [[fallthrough]];
     case RequiredElement:
       if (baseElement->GetElement(elementNameWithNs) == NULL) {
         m_errorString << "Element \"" << baseElement->GetName() << "\" missing required subelement \"" << elementNameWithNs << '"';
         baseElement->GetFilePosition(m_errorColumn, m_errorLine);
         return false;
       }
-      // fall through
+      [[fallthrough]];
 
     case OptionalElementWithBodyMatchingEx:
       extendedRegex = extendedRegex || validator->m_op == OptionalElementWithBodyMatchingEx;
       checkValue    = checkValue    || validator->m_op == OptionalElementWithBodyMatching;
+      [[fallthrough]];
     case OptionalElementWithBodyMatching:
       checkValue    = checkValue    || validator->m_op == OptionalElementWithBodyMatching;
+      [[fallthrough]];
     case OptionalElement:
       {
         if (baseElement->GetElement(validator->m_name) == NULL) 
@@ -896,6 +900,7 @@ bool PXML::ValidateElement(ValidationContext & context, PXMLElement * baseElemen
 
     case OptionalAttributeWithValueMatchingEx:
       extendedRegex = true;
+      [[fallthrough]];
     case OptionalAttributeWithValueMatching:
     case OptionalAttributeWithValue:
     case OptionalNonEmptyAttribute:
@@ -905,6 +910,7 @@ bool PXML::ValidateElement(ValidationContext & context, PXMLElement * baseElemen
       // fall through
     case RequiredAttributeWithValueMatchingEx:
       extendedRegex = extendedRegex || validator->m_op == RequiredAttributeWithValueMatchingEx;
+      [[fallthrough]];
     case RequiredAttributeWithValueMatching:
     case RequiredAttributeWithValue:
     case RequiredNonEmptyAttribute:

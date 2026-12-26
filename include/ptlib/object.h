@@ -347,12 +347,12 @@ extern int PParseEnum(const char * str, int begin, int end, char const * const *
 struct PDebugLocation
 {
   const char * m_file;
-  unsigned     m_line;
+  int          m_line;
   const char * m_extra; // Function or class name, if available
 
   PDebugLocation(const char * extra = NULL) // Not explicit for backward compatibility
       : m_file(NULL), m_line(0), m_extra(extra) { }
-  PDebugLocation(const char * file, unsigned line, const char * extra = NULL)
+  PDebugLocation(const char * file, int line, const char * extra = NULL)
       : m_file(file), m_line(line), m_extra(extra) { }
   PDebugLocation(const PDebugLocation * location);
 

@@ -512,7 +512,7 @@ PString PGstElement::GetName() const
 
 bool PGstElement::SetName(const PString & name)
 {
-  return gst_element_set_name(As<GstElement>(), name);
+  return gst_element_set_name(As<GstElement>(), name) != 0;
 }
 
 
@@ -728,7 +728,7 @@ bool PGstAppSink::Pull(void * data, PINDEX & size)
 
 bool PGstAppSink::IsEndStream()
 {
-  return gst_app_sink_is_eos(As<GstAppSink>());
+  return gst_app_sink_is_eos(As<GstAppSink>()) != 0;
 }
 
 

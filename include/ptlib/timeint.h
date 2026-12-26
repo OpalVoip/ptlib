@@ -499,7 +499,7 @@ class PTimeInterval : public PObject
 
 inline PString PScaleSI(const PTimeInterval & value, unsigned significantFigures = 3, const char * units = "s" )
 {
-  return value.AsString(significantFigures, PTimeInterval::SecondsSI) + units;
+  return value.AsString((int)significantFigures, PTimeInterval::SecondsSI) + units;
 }
 
 

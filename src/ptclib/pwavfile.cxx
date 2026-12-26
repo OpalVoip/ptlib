@@ -510,6 +510,7 @@ bool PWAVFile::SelectFormat(PWAVFileFormat * handler)
       break;
     case e_Reading:
       m_formatHandler->ProcessHeader(m_wavFmtChunk, m_wavHeaderData);
+      [[fallthrough]];
     default:
       break;
   }

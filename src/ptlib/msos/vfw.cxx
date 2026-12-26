@@ -367,10 +367,10 @@ PCREATE_VIDINPUT_PLUGIN(VideoForWindows);
 PVideoInputDevice_VideoForWindows::PVideoInputDevice_VideoForWindows()
   : m_captureThread(NULL)
   , m_hCaptureWindow(NULL)
-  , m_lastFrameSize(0)
-  , m_isCapturingNow(false)
   , m_useVideoMode(false)
   , m_lastFrameData(NULL)
+  , m_lastFrameSize(0)
+  , m_isCapturingNow(false)
 {
 }
 

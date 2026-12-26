@@ -270,7 +270,7 @@
       {
         // The thread information.
         HANDLE hThread;
-        int resumeCount = -1;
+        long resumeCount = -1;
 
         CONTEXT threadContext;
         memset(&threadContext, 0, sizeof(threadContext));
@@ -384,6 +384,7 @@ static bool AssertAction(int c, const char * msg)
     case 'A':
     case 'a':
       cerr << "Aborted" << endl;
+      [[fallthrough]];
     case IDABORT :
       PTRACE(0, "Assert abort, application exiting immediately");
       abort(); // Never returns
@@ -391,6 +392,7 @@ static bool AssertAction(int c, const char * msg)
     case 'B':
     case 'b':
       cerr << "Break" << endl;
+      [[fallthrough]];
     case IDRETRY :
       PBreakToDebugger();
       return false; // Then ignore it
@@ -403,6 +405,7 @@ static bool AssertAction(int c, const char * msg)
     case 'I':
     case 'i':
       cerr << "Ignored" << endl;
+      [[fallthrough]];
 
     case IDIGNORE :
     case EOF:
@@ -650,7 +653,7 @@ static int ShowCrashDialog(const wchar_t * text, const wchar_t * title, bool cho
   int actionLeft = client.right - margin - actionCount * actionWidth;
   for (int i = 0; i < actionCount; ++i) {
     HWND button = CreateWindowW(L"BUTTON", actionText[i],
-                                WS_CHILD | WS_VISIBLE | WS_TABSTOP | (i == 0 ? BS_DEFPUSHBUTTON : BS_PUSHBUTTON),
+                                (DWORD)(WS_CHILD | WS_VISIBLE | WS_TABSTOP | (i == 0 ? BS_DEFPUSHBUTTON : BS_PUSHBUTTON)),
                                 actionLeft, buttonTop, actionWidth - 8, buttonHeight,
                                 dialog, (HMENU)(INT_PTR)actionIds[i], instance, NULL);
     SendMessageW(button, WM_SETFONT, (WPARAM)font, TRUE);

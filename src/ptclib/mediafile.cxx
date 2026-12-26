@@ -688,7 +688,7 @@ class PMediaFile_FFMPEG : public PMediaFile
 
 #if PTRACING
   protected:
-    static void logCallbackFFMPEG(void * /*avcl*/, int severity, const char* fmt , va_list arg)
+    static void logCallbackFFMPEG(void * /*avcl*/, int severity, const char* fmt , va_list arg) noexcept
     {
       unsigned level;
       if (severity <= AV_LOG_FATAL)

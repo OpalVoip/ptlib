@@ -44,8 +44,11 @@
 #include <ptlib/pluginmgr.h>
 #include <ptlib/syslog.h>
 #include <ptclib/random.h>
-#include "../../../version.h"
 #include <revision.h>
+
+P_PUSH_MSVC_WARNINGS(4464) // relative include path contains '..'
+#include "../../../version.h"
+P_POP_MSVC_WARNINGS()
 
 #ifdef _WIN32
   #include <ptlib/msos/debstrm.h>
@@ -1367,7 +1370,7 @@ struct PDirectorySortPred
   PDirectorySortPred(PDirectory::Sorting sortBy) : m_sortBy(sortBy) { }
 
   struct Base {
-    ~Base() {}
+    virtual ~Base() = default;
     virtual bool Compare(const PDirectory::Entry& first, const PDirectory::Entry& second) const = 0;
   };
 
@@ -4194,7 +4197,7 @@ void PTimedMutex::InternalWait(const PDebugLocation * location)
     case DeadlockStackWalkNoSymbols :
       trace << ", Blocked Thread:";
       OutputThreadInfo(trace, PThread::GetCurrentThreadId(), PThread::GetCurrentUniqueIdentifier(), true);
-      // do next case
+      [[fallthrough]];
     default :
       trace << ", ";
     }
@@ -4355,12 +4358,16 @@ void PIntCondMutex::PrintOn(ostream & strm) const
   switch (operation) {
     case LT :
       strm << " < ";
+      break;
     case LE :
       strm << " <= ";
+      break;
     case GE :
       strm << " >= ";
+      break;
     case GT :
       strm << " > ";
+      break;
     default:
       strm << " == ";
   }

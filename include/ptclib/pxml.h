@@ -522,7 +522,10 @@ class PXMLParserBase
     PXMLParserBase(PXMLBase::Options options, const char * encoding);
 
   public:
-    ~PXMLParserBase();
+    virtual ~PXMLParserBase();
+    PXMLParserBase(const PXMLParserBase &) = delete;
+    PXMLParserBase(PXMLParserBase &&) = delete;
+    PXMLParserBase & operator=(const PXMLParserBase &) = delete;
 
     bool Parse(istream & strm);
     bool Parse(const char * data, size_t dataLen, bool final);

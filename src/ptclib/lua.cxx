@@ -375,7 +375,7 @@ bool PLua::GetBoolean(const PString & name)
   if (!InternalGetVariable(name))
     return false;
 
-  bool result = lua_toboolean(m_lua, -1);
+  bool result = lua_toboolean(m_lua, -1) != 0;
   lua_pop(m_lua, 1);
   return result;
 }
@@ -554,7 +554,7 @@ bool PLua::Call(const PString & name, const char * signature, ...)
       switch (*resultSignature++) {
         case 'B':
         case 'b':
-          *va_arg(args, bool *) = lua_toboolean(m_lua, result++);
+          *va_arg(args, bool *) = lua_toboolean(m_lua, result++) != 0;
           break;
 
         case 'I':

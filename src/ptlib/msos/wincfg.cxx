@@ -398,7 +398,7 @@ BOOL RegistryKey::QueryValue(const PString & valueName, DWORD & num, BOOL boolea
         return false;
 
       num = 0;
-      // Do REG_DWORD case
+      [[fallthrough]];
 
     case REG_DWORD :
       return RegQueryValueEx(key, varValueName, NULL, &type, (LPBYTE)&num, &size) == ERROR_SUCCESS;

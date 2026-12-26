@@ -234,9 +234,6 @@ static bool SQLFailed(PODBC & odbc, SQLSMALLINT type, SQLHANDLE handle, SQLRETUR
 #define new PNEW
 
 
-P_PUSH_MSVC_WARNINGS(4244)
-
-
 /////////////////////////////////////////////////////////////////
 ///PODBC
 

@@ -229,7 +229,7 @@ bool PAssertFunc(const PDebugLocation & location, PStandardAssertMessage msg)
     // a memory out situation as that would probably also fail!
     static const char fmt[] = "Out of memory at file %.100s, line %u, class %.30s";
     char msgbuf[sizeof(fmt)+100+10+30];
-    snprintf(msgbuf, sizeof(msgbuf), fmt, location.m_file, location.m_line, location.m_extra);
+    P_DISABLE_MSVC_WARNINGS(4774, snprintf(msgbuf, sizeof(msgbuf), fmt, location.m_file, location.m_line, location.m_extra));
     PPlatformAssertFunc(location, msgbuf, 'A');
     return false;
   }
@@ -1116,7 +1116,7 @@ PMemoryHeap::Validation PMemoryHeap::Validate(const void * ptr, const char * cla
 PBoolean PMemoryHeap::ValidateHeap(ostream * /*strm*/)
 {
   CreateInstance();
-  return _CrtCheckMemory();
+  return _CrtCheckMemory() != 0;
 }
 
 
@@ -1465,13 +1465,13 @@ namespace PProfiling
   int64_t CyclesToNanoseconds(uint64_t cycles)
   {
     static long double const gs_CyclesPerNanoseconds = (long double)gs_Frequency/PTimeInterval::SecsToNano;
-    return (int64_t)(cycles/gs_CyclesPerNanoseconds);
+    return (int64_t)((long double)cycles/gs_CyclesPerNanoseconds);
   }
 
 
   float CyclesToSeconds(uint64_t cycles)
   {
-    return (float)((double)cycles/gs_Frequency);
+    return (float)((long double)cycles/(long double)gs_Frequency);
   }
 
 

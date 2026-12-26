@@ -948,6 +948,7 @@ bool PHTTPClient::ConnectURL(const PURL & destURL)
       m_auth[true].m_userName = proxyURL.GetUserName();
       m_auth[true].m_password = proxyURL.GetPassword();
       usingProxy = true;
+      [[fallthrough]];
     default :
       break;
   }

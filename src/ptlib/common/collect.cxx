@@ -1460,7 +1460,7 @@ PObject * PAbstractSet::GetAt(PINDEX index) const
 
 PBoolean PAbstractSet::SetAt(PINDEX, PObject * obj)
 {
-  return Append(obj);
+  return Append(obj) != 0;
 }
 
 
@@ -1552,7 +1552,7 @@ PINDEX PAbstractDictionary::GetValuesIndex(const PObject & obj) const
 
 PBoolean PAbstractDictionary::SetAt(PINDEX index, PObject * val)
 {
-  return AbstractSetAt(AbstractGetKeyAt(index), val);
+  return AbstractSetAt(AbstractGetKeyAt(index), val) != NULL;
 }
 
 
@@ -1565,7 +1565,7 @@ PObject * PAbstractDictionary::GetAt(PINDEX index) const
  
 PBoolean PAbstractDictionary::SetDataAt(PINDEX index, PObject * val)
 {
-  return AbstractSetAt(AbstractGetKeyAt(index), val);
+  return AbstractSetAt(AbstractGetKeyAt(index), val) != NULL;
 }
 
 

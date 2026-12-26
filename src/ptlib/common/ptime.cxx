@@ -486,7 +486,7 @@ PString PTime::AsString(TimeFormat format, int zone) const
         case LongDateTime :
         case LongTime :
           fmt += tsep + "ss";
-
+          [[fallthrough]];
         default :
           break;
       }

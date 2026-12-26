@@ -130,7 +130,7 @@ class PDynaLink : public PObject
        true if function was found.
      */
     PBoolean GetFunction(
-      const PString & name,  ///< Name of the function to get.
+      const char * name,      ///< Name of the function to get.
       Function & func,        ///< Reference to point to function to get.
       bool compulsory = false ///< if true, close DLL if not present
     );
@@ -138,6 +138,15 @@ class PDynaLink : public PObject
     ///< Return OS error code for last operation
     const PString & GetLastError() const { return m_lastError; }
   //@}
+
+    template <typename T> T GetFunctionAs(
+      const char * name,      ///< Name of the function to get.
+      bool compulsory = false ///< if true, close DLL if not present
+    )
+    {
+      Function fn;
+      return GetFunction(name, fn, compulsory) ? P_DISABLE_MSVC_WARNINGS(4191, reinterpret_cast<T>(fn)) : nullptr;
+    }
 
     /**Helper class for creating members to functions in the DLL.
        An entry point is a function within the DLL. If \p compulsory
@@ -149,17 +158,9 @@ class PDynaLink : public PObject
       protected:
         FuncPtr m_function;
       public :
-        EntryPoint(
-          PDynaLink & dll,
-          const char * name,
-          bool compulsory = true
-        ) {
-          Function fn;
-          if (dll.GetFunction(name, fn, compulsory))
-            m_function = reinterpret_cast<FuncPtr>(fn);
-          else
-            m_function = NULL;
-        }
+        EntryPoint(PDynaLink & dll, const char * name, bool compulsory = true)
+          : m_function(dll.GetFunctionAs<FuncPtr>(name, compulsory))
+        { }
 
         bool IsPresent() const { return m_function != NULL; }
         operator FuncPtr() const { return PAssertNULL(m_function); }

@@ -119,7 +119,7 @@ if(MSVC)
   # Maximum warning level. Drop CMake's default /W3 so /Wall does not clash (D9025).
   string(REGEX REPLACE "/W[0-4]" "" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
   string(REGEX REPLACE "/W[0-4]" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
-  add_compile_options(/W4)
+  add_compile_options(/Wall)
 endif()
 # cmake --build --parallel N is msbuild /m:N. That switch schedules projects,
 # and this tree is one vcxproj, so the sources would still compile one at a
@@ -175,6 +175,12 @@ if(BISON_FOUND AND BISON_VERSION VERSION_GREATER_EQUAL "3.0")
   set(PTLIB_GETDATE_SOURCE "${BISON_PTLibGetdate_OUTPUT_SOURCE}")
 else()
   set(PTLIB_GETDATE_SOURCE "${PTLIB_SOURCE_DIR}/src/ptlib/common/getdate.tab.c")
+endif()
+# Bison generated parser, so do not report its warnings
+if(MSVC)
+  set_source_files_properties("${PTLIB_GETDATE_SOURCE}" PROPERTIES COMPILE_OPTIONS /W0)
+else()
+  set_source_files_properties("${PTLIB_GETDATE_SOURCE}" PROPERTIES COMPILE_OPTIONS -w)
 endif()
 
 find_package(Git QUIET)

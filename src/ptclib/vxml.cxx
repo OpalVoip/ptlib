@@ -1426,7 +1426,7 @@ PVXMLSession::PVXMLSession()
   : m_textToSpeech(NULL)
   , m_autoDeleteTextToSpeech(false)
 #if P_VXML_VIDEO
-  , m_videoReceiver(*this)
+  , P_DISABLE_MSVC_WARNINGS(4355, m_videoReceiver(*this))
 #endif
   , m_vxmlThread(NULL)
   , m_closing(false)

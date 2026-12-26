@@ -170,7 +170,7 @@ void P_fd_set::Zero()
 
 PBoolean P_fd_set::IsPresent(intptr_t fd) const
 {
-  return FD_ISSET(fd, set);
+  return FD_ISSET(fd, set) != 0;
 }
 
 
@@ -285,7 +285,7 @@ PBoolean PSocket::Write(const Slice * slices, size_t sliceCount)
     return false;
 
   flush();
-  return os_vwrite(slices, sliceCount, 0, NULL, 0) && GetLastWriteCount() >= 0;
+  return os_vwrite(slices, sliceCount, 0, NULL, 0);
 }
 
 
@@ -427,7 +427,7 @@ PBoolean PSocket::os_accept(PSocket & listener, struct sockaddr * addr, socklen_
         break;
       case 0 :
         SetLastError(WSAETIMEDOUT);
-        // Then return -1
+        [[fallthrough]];
       default :
         return ConvertOSError(-1);
     }
@@ -815,10 +815,10 @@ public:
   PIPRouteTableIPv6()
     : m_buffer(sizeof(MIB_IPFORWARD_TABLE2)) // So ->NumEntries returns zero
   {
-    HINSTANCE hInst = LoadLibrary(_T("iphlpapi.dll"));
-    if (hInst != NULL) {
-      GETIPFORWARDTABLE2 pfGetIpForwardTable2 = (GETIPFORWARDTABLE2)GetProcAddress(hInst, _T("GetIpForwardTable2"));
-      FREEMIBTABLE pfFreeMibTable = (FREEMIBTABLE)GetProcAddress(hInst, _T("FreeMibTable"));
+    PDynaLink dll("iphlpapi.dll");
+    if (dll.IsLoaded()) {
+      auto pfGetIpForwardTable2 = dll.GetFunctionAs<GETIPFORWARDTABLE2>("GetIpForwardTable2");
+      auto pfFreeMibTable = dll.GetFunctionAs<FREEMIBTABLE>("FreeMibTable");
       if (pfGetIpForwardTable2 != NULL && pfFreeMibTable != NULL) {
         PMIB_IPFORWARD_TABLE2 pt = NULL;
         if (pfGetIpForwardTable2(AF_UNSPEC, &pt) == NO_ERROR) {
@@ -827,7 +827,6 @@ public:
           pfFreeMibTable(pt);
         }
       }
-      FreeLibrary(hInst);
     }
   }
 
@@ -1283,7 +1282,7 @@ class Win32RouteTableDetector : public PIPSocket::RouteTableDetector
         case WAIT_OBJECT_0+1 :
           if (m_pCancelIPChangeNotify != NULL)
             m_pCancelIPChangeNotify(&overlap);
-          // Do next case
+          [[fallthrough]];
 
         default :
           return false;

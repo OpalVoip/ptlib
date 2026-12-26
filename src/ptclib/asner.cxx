@@ -2096,6 +2096,7 @@ void PASN_Sequence::PrintOn(ostream & strm) const
         break;
       case PrivateTagClass :
         strm << "Private";
+        [[fallthrough]];
       default :
         break;
     }

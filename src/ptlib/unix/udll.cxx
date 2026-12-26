@@ -144,7 +144,7 @@ PBoolean PDynaLink::GetFunction(PINDEX, Function &, bool)
   return false;
 }
 
-PBoolean PDynaLink::GetFunction(const PString & fn, Function & func, bool compulsory)
+PBoolean PDynaLink::GetFunction(const char * fn, Function & func, bool compulsory)
 {
   m_lastError.MakeEmpty();
   func = NULL;
@@ -153,7 +153,7 @@ PBoolean PDynaLink::GetFunction(const PString & fn, Function & func, bool compul
     return false;
 
   LOCK_DLFCN();
-  func = (Function)dlsym(m_dll, (const char *)fn);
+  func = (Function)dlsym(m_dll, fn);
   m_lastError = dlerror();
   UNLOCK_DLFCN();
 

@@ -975,7 +975,7 @@ void PPER_Stream::ArrayEncode(const PASN_Array & array)
 
 PPER_Stream::PPER_Stream(int alignment)
 {
-  aligned = alignment;
+  aligned = alignment != 0;
 }
 
 

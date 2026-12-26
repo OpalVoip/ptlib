@@ -193,27 +193,27 @@ PBoolean PPluginManager::LoadPlugin(const PString & fileName)
   }
 
   else {
-    PDynaLink::Function fn;
-    if (!dll->GetFunction("PWLibPlugin_GetAPIVersion", fn))
+    auto GetAPIVersion = dll->GetFunctionAs<unsigned (*)()>("PWLibPlugin_GetAPIVersion");
+    if (!GetAPIVersion) {
       PTRACE(2, "PLUGIN\t" << fileName << " is not a PWLib plugin");
+    }
 
     else {
-      unsigned (*GetAPIVersion)() = (unsigned (*)())fn;
-      int version = (*GetAPIVersion)();
+      int version = GetAPIVersion();
       PTRACE(5, "PLUGIN\t" << fileName << " API version " << version);
       switch (version) {
         case 0 : // old-style service plugins, and old-style codec plugins
           {
             // call the register function (if present)
-            if (!dll->GetFunction("PWLibPlugin_TriggerRegister", fn)) 
+            auto triggerRegister = dll->GetFunctionAs<void (*)(PPluginManager *)>("PWLibPlugin_TriggerRegister");
+            if (!triggerRegister) 
               PTRACE(2, "PLUGIN\t" << fileName << " has no registration-trigger function");
             else {
-              void (*triggerRegister)(PPluginManager *) = (void (*)(PPluginManager *))fn;
-              (*triggerRegister)(this);
+              triggerRegister(this);
               PTRACE(4, "PLUGIN\t" << fileName << " has been triggered");
             }
           }
-          // fall through to new version
+          [[fallthrough]];
 
         case 1 : // factory style plugins
           // add the plugin to the list of plugins

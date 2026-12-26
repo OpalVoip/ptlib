@@ -81,18 +81,17 @@ PCREATE_SOUND_PLUGIN(DirectSound, PSoundChannelDirectSound)
 
 static HRESULT DirectSoundPrivateCreate(OUT LPKSPROPERTYSET * outKsPropertySet) 
 { 
-  HMODULE dSoundModule = LoadLibrary(TEXT("dsound.dll"));
-  if (!dSoundModule)
+  PDynaLink dsound("dsound.dll");
+  if (!dsound.IsLoaded())
     return DSERR_GENERIC;
   
-  LPFNDLLGETCLASSOBJECT getClassObjectFn = (LPFNDLLGETCLASSOBJECT)GetProcAddress(dSoundModule, "DllGetClassObject");
-  if (!getClassObjectFn) {
-    FreeLibrary(dSoundModule);
+  auto getClassObject = dsound.GetFunctionAs<LPFNDLLGETCLASSOBJECT>("DllGetClassObject");
+  if (!getClassObject)
     return DSERR_GENERIC;
-  } 
+
   // Create a class factory object
   LPCLASSFACTORY classFactory = NULL;
-  HRESULT result = getClassObjectFn(CLSID_DirectSoundPrivate, IID_IClassFactory, (LPVOID *)&classFactory);
+  HRESULT result = getClassObject(CLSID_DirectSoundPrivate, IID_IClassFactory, (LPVOID *)&classFactory);
   
   // Create the DirectSoundPrivate object and query for an IKsPropertySet interface
   LPKSPROPERTYSET ksPropertySet = NULL;
@@ -108,7 +107,6 @@ static HRESULT DirectSoundPrivateCreate(OUT LPKSPROPERTYSET * outKsPropertySet)
   else if (ksPropertySet)
     ksPropertySet->Release();
   
-  FreeLibrary(dSoundModule);
   return result;
 } 
 
@@ -422,6 +420,9 @@ PBoolean PSoundChannelDirectSound::Close () // public
     CloseCapture();
     PTRACE(4, "Recording closed: captured " << GetSamplesBuffered() << ", read " << GetSamplesMoved() << ", lost " <<  GetSamplesLost() << " samples");
     break;
+
+  default :
+    return false;
   }
   CloseMixer();
   m_activeDirection = Closed;

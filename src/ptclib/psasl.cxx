@@ -148,6 +148,8 @@ static void psasl_Initialise()
 
   sasl_callback_t * cbs = new sasl_callback_t[max];
 
+  P_PUSH_MSVC_WARNINGS(4191)
+
   cbs[0].id = SASL_CB_GETREALM;
   cbs[0].proc = (int (*)())&PSASL_ClientRealm;
   cbs[0].context = 0;
@@ -165,6 +167,8 @@ static void psasl_Initialise()
   cbs[max - 1].id = SASL_CB_LIST_END;
   cbs[max - 1].proc = 0;
   cbs[max - 1].context = 0;
+
+  P_POP_MSVC_WARNINGS()
 
   sasl_client_init(cbs);
 }
@@ -201,6 +205,8 @@ PBoolean PSASLClient::Init(const PString& fqdn, PStringSet& supportedMechanisms)
     {
         sasl_callback_t * cbs = new sasl_callback_t[4];
 
+        P_PUSH_MSVC_WARNINGS(4191)
+
         cbs[0].id = SASL_CB_AUTHNAME;
         cbs[0].proc = (int (*)())&PSASL_ClientAuthID;
         cbs[0].context = this;
@@ -216,6 +222,8 @@ PBoolean PSASLClient::Init(const PString& fqdn, PStringSet& supportedMechanisms)
         cbs[3].id = SASL_CB_LIST_END;
         cbs[3].proc = 0;
         cbs[3].context = 0;
+
+        P_POP_MSVC_WARNINGS()
 
         m_CallBacks = cbs;
     }

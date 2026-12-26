@@ -570,7 +570,7 @@ public:
       switch (m_streamState) {
         case e_StreamStarted :
           PTRACE(4, "SynthesizeSpeechAsync: started.");
-          //Do next case
+          [[fallthrough]];
         case e_StreamIdle:
           return m_streamChannel;
         case e_StreamStarting:
