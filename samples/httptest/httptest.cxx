@@ -251,7 +251,7 @@ public:
         return;
       }
 
-      if (args.GetCount() < (cmd == PHTTP::PUT || cmd == PHTTP::POST ? 2 : 1)) {
+      if (args.GetCount() < (cmd == PHTTP::PUT || cmd == PHTTP::POST ? 2U : 1U)) {
         cerr << args.Usage("[ options] [ url [ file ] ]");
         return;
       }

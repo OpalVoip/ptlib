@@ -33,3 +33,4 @@ private/
 /tools/configure/Release
 .vscode/*.log
 /cmake/Configure.log
+build_deb

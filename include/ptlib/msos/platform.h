@@ -35,6 +35,7 @@
   #pragma warning(disable:4242)  // 'argument' : conversion from 'xxx' to 'yyy', possible loss of data
   #pragma warning(disable:4244)  // 'return' : conversion from 'xxx' to 'yyy', possible loss of data
   #pragma warning(disable:4267)  // possible loss of data -- just too many to fix.
+  #pragma warning(disable:4324)  // 'xxx' : structure was padded due to alignment specifier
   #pragma warning(disable:4365)  // 'argument' : conversion from 'unsigned int' to 'int', signed/unsigned mismatch
   #pragma warning(disable:4371)  // 'cls' : layout of class may have changed from a previous version of the compiler due to better packing of member 'fn'
   #pragma warning(disable:4623)  // 'cls' : default constructor was implicitly defined as deleted

@@ -1,6 +1,10 @@
 function(ptlib_sample target)
   add_executable(${target} ${ARGN})
   target_link_libraries(${target} PRIVATE ptlib)
+  # Windows searches System32 before PATH, so a stale copy of a dependency
+  # there (e.g. an old OpenSSL) wins unless the sample sits beside the DLLs.
+  set_target_properties(${target} PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:ptlib>")
 endfunction()
 
 ptlib_sample(hello hello_world/hello.cxx)
@@ -13,6 +17,7 @@ ptlib_sample(netif netif/netif.cxx)
 ptlib_sample(sockbundle sockbundle/sockbundle.cxx)
 ptlib_sample(timing timing/timing.cxx)
 ptlib_sample(thread thread/thread.cxx)
+ptlib_sample(synctest synctest/main.cxx)
 ptlib_sample(jsontest json/jsontest.cxx)
 
 if(PTLIB_IPV6)

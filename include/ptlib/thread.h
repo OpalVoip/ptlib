@@ -504,6 +504,7 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
 
 // Include platform dependent part of class
 #ifdef _WIN32
+
   public:
     HANDLE GetHandle() const { return m_threadHandle; }
     void Win32AttachThreadInput();
@@ -518,7 +519,9 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
       bool CoInitialise();
     private:
       bool m_comInitialised;
+
 #else // _WIN32
+
   public:
     int PXBlockOnChildTerminate(int pid, const PTimeInterval & timeout);
 
@@ -531,9 +534,6 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
     void PXAbortBlock() const;
 
   public:
-#ifndef P_HAS_SEMAPHORES
-    void PXSetWaitingSemaphore(PSemaphore * sem);
-#endif
     static bool PX_kill(PThreadIdentifier tid, PUniqueThreadIdentifier uid, int sig);
 
   protected:
@@ -552,7 +552,7 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
     PTimeInterval     PX_startTick;
     PTimeInterval     PX_endTick;
 #endif
-    mutable pthread_mutex_t   PX_suspendMutex;
+    mutable std::mutex PX_suspendMutex;
     int               PX_suspendCount;
     enum PX_states
     {
@@ -570,14 +570,10 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
 
     PAutoPtr<PSyncPoint> PX_synchroniseThreadFinish;
 
-#ifndef P_HAS_SEMAPHORES
-    PSemaphore * PX_waitingSemaphore;
-    pthread_mutex_t   PX_WaitSemMutex;
-#endif
-
     int unblockPipe[2];
     friend class PSocket;
     friend void PX_SuspendSignalHandler(int);
+
 #endif // _WIN32
 };
 

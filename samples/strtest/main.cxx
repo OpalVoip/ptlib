@@ -48,7 +48,7 @@ void Test1()
     PString pstring1("hello world");
     PString pstring2(pstring1);
 
-    strcpy((char *)(const char *)pstring2, "overwrite");
+    memcpy((char *)(const char *)pstring2, "overwrite", 10);
 
     REQUIRE(pstring1 == "overwrite");
     REQUIRE(pstring1 == "overwrite");
@@ -57,7 +57,7 @@ void Test1()
     PString pstring1("hello world");
     PString pstring2(pstring1);
 
-    strcpy(pstring2.GetPointerAndSetLength(9), "overwrite");
+    memcpy(pstring2.GetPointerAndSetLength(9), "overwrite", 10);
 
     REQUIRE(pstring1 == "hello world");
     REQUIRE(pstring2 == "overwrite");

@@ -55,8 +55,7 @@ bool PConfig::HasEnv(const char * key)
 {
 #if _MSC_VER >= 1400
   size_t len = 0;
-  errno_t err = _dupenv_s(nullptr, &len, key);
-  return err == 0;
+  return getenv_s(&len, nullptr, 0, key) == 0;
 #else
   return std::getenv(key) != nullptr;
 #endif
@@ -66,13 +65,11 @@ bool PConfig::HasEnv(const char * key)
 bool PConfig::GetEnv(const char * key, std::string & value)
 {
 #if _MSC_VER >= 1400
-  char * env;
   size_t len = 0;
-  errno_t err = _dupenv_s(&env, &len, key);
-  if (err != 0 || !env)
+  if (getenv_s(&len, nullptr, 0, key) != 0)
     return false;
-  value = env;
-  free(env);
+  value.resize(len+1);
+  getenv_s(&len, &value[0], value.capacity(), key);
   return true;
 #else
   const char * env = std::getenv(key);

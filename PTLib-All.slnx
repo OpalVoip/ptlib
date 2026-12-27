@@ -107,6 +107,9 @@
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
+    <Project Path="build/samples/synctest.vcxproj" Id="433ac95d-eed0-39fe-bb17-603842dd3627">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="build/samples/thread.vcxproj" Id="c26b9078-3b5c-309d-b682-d6e0d3dba4e2">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
@@ -140,5 +143,9 @@
   </Project>
   <Project Path="cmake\Configure.vcxproj" Id="642ce41d-be3f-8f67-0eba-5b76893a7ff7">
     <Build Solution="Debug|x64" Project="false" />
+  </Project>
+  <Project Path="WSL.vcxproj" Id="c0bc6abe-3149-75de-b2f8-a4ea8f1223ed">
+    <BuildType Solution="MinSizeRel|*" Project="Release" />
+    <BuildType Solution="RelWithDebInfo|*" Project="Debug" />
   </Project>
 </Solution>
