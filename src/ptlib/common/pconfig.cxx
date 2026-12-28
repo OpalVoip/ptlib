@@ -53,38 +53,23 @@ PStringToString PConfig::GetAllKeyValues(const PString & section) const
 
 bool PConfig::HasEnv(const char * key)
 {
-#if _MSC_VER >= 1400
-  size_t len = 0;
-  return getenv_s(&len, nullptr, 0, key) == 0;
-#else
-  return std::getenv(key) != nullptr;
-#endif
+  return P_DISABLE_MSVC_WARNINGS(4996, std::getenv(key) != nullptr);
 }
 
 
 bool PConfig::GetEnv(const char * key, std::string & value)
 {
-#if _MSC_VER >= 1400
-  size_t len = 0;
-  if (getenv_s(&len, nullptr, 0, key) != 0)
-    return false;
-  value.resize(len+1);
-  getenv_s(&len, &value[0], value.capacity(), key);
-  return true;
-#else
-  const char * env = std::getenv(key);
+  const char * env = P_DISABLE_MSVC_WARNINGS(4996, std::getenv(key));
   if (!env)
     return false;
   value = env;
   return true;
-#endif
 }
 
 std::string PConfig::GetEnv(const char * key)
 {
-  std::string value;
-  GetEnv(key, value);
-  return value;
+  const char * env = P_DISABLE_MSVC_WARNINGS(4996, std::getenv(key));
+  return env ? env : std::string();
 }
 
 
