@@ -1476,7 +1476,7 @@ public:
   }
 
 
-  virtual void SetSize(unsigned rows, unsigned cols, PCLICurses::Borders border)
+  virtual void SetSize(unsigned rows, unsigned cols, PCLICurses::Borders border) override
   {
     unsigned row, col;
     getbegyx(m_outer, row, col);

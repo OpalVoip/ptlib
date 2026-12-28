@@ -466,8 +466,8 @@ class PSocket : public PChannel
       size_t sliceCount
     );
 
-    virtual PBoolean Read(void * buf, PINDEX len);
-    virtual PBoolean Write(const void * buf, PINDEX len);
+    virtual PBoolean Read(void * buf, PINDEX len) override;
+    virtual PBoolean Write(const void * buf, PINDEX len) override;
     //@}
 
   protected:

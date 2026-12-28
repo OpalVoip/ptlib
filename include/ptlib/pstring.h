@@ -3261,21 +3261,21 @@ class PStringOptions : public PStringToString
     // Overide default PStringToString::SetAt() to make sure the key is caseless
     PString * GetAt(const char *              key   ) const { PConstCaselessString k(key); return PStringToString::GetAt(k); }
     PString * GetAt(const std::string     &   key   ) const { return PStringToString::GetAt(PCaselessString(key)); }
-    PString * GetAt(const PString         &   key   ) const { return PStringToString::GetAt(PCaselessString(key)); }
+    PString * GetAt(const PString         &   key   ) const override { return PStringToString::GetAt(PCaselessString(key)); }
     PString * GetAt(const PCaselessString &   key   ) const { return PStringToString::GetAt(key); }
     PString * GetAt(const PCaselessString & (*key)()) const { return PStringToString::GetAt(key()); }
 
     // Overide default PStringToString::SetAt() to make sure the key is caseless
     PBoolean SetAt(const char *              key,    const PString & data) { PConstCaselessString k(key); return SetAt(k, data); }
     PBoolean SetAt(const std::string     &   key,    const PString & data) { return SetAt(PCaselessString(key), data); }
-    PBoolean SetAt(const PString         &   key,    const PString & data) { return SetAt(PCaselessString(key), data); }
+    PBoolean SetAt(const PString         &   key,    const PString & data) override { return SetAt(PCaselessString(key), data); }
     PBoolean SetAt(const PCaselessString &   key,    const PString & data) { MakeUnique(); return PStringToString::SetAt(key, data); }
     PBoolean SetAt(const PCaselessString & (*key)(), const PString & data) { return SetAt(key(), data); }
 
     // Overide default PStringToString::RemoveAt() to make sure the key is caseless
     PString * RemoveAt(const char *              key)    { PConstCaselessString k(key); return RemoveAt(k); }
     PString * RemoveAt(const std::string     &   key)    { return RemoveAt(PCaselessString(key)); }
-    PString * RemoveAt(const PString         &   key)    { return RemoveAt(PCaselessString(key)); }
+    PString * RemoveAt(const PString         &   key) override { return RemoveAt(PCaselessString(key)); }
     PString * RemoveAt(const PCaselessString &   key)    { MakeUnique(); return PStringToString::RemoveAt(key); }
     PString * RemoveAt(const PCaselessString & (*key)()) { return RemoveAt(key()); }
 
