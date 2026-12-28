@@ -109,7 +109,13 @@
 
 int PX_NewHandle(const char *, int);
 
+#if defined(P_MACOSX) || defined(P_IOS)
+// Darwin packs each sockaddr in a routing message on a 4-byte boundary.
+// Rounding to sizeof(long) skips into the next address on 64-bit hosts.
+#define ROUNDUP(a) ((a) > 0 ? (1 + (((a) - 1) | (sizeof(uint32_t) - 1))) : sizeof(uint32_t))
+#else
 #define ROUNDUP(a) ((a) > 0 ? (1 + (((a) - 1) | (sizeof(long) - 1))) : sizeof(long))
+#endif
 
 #define PTraceModule() "Socket"
 

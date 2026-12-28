@@ -311,7 +311,11 @@ if(PTLIB_PORTMIXER_ENABLED AND PTLIB_PORTMIXER_INCLUDE)
   target_include_directories(ptlib PUBLIC "${PTLIB_PORTMIXER_INCLUDE}")
 endif()
 if(PTLIB_LUA_ENABLED AND PTLIB_LUA_INCLUDE)
-  target_include_directories(ptlib PRIVATE ${PTLIB_LUA_INCLUDE})
+  # A prefix such as /opt/local/include also contains GNU libiconv's iconv.h,
+  # which renames iconv_open to libiconv_open. Keep that directory on lua.cxx
+  # so the rest of the library includes the iconv that it links.
+  set_property(SOURCE "${PTLIB_SOURCE_DIR}/src/ptclib/lua.cxx"
+    APPEND PROPERTY INCLUDE_DIRECTORIES ${PTLIB_LUA_INCLUDE})
 endif()
 if(PTLIB_PCAP_ENABLED AND PTLIB_PCAP_INCLUDE)
   target_include_directories(ptlib PRIVATE "${PTLIB_PCAP_INCLUDE}")

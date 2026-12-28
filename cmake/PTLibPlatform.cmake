@@ -98,7 +98,9 @@ foreach(header IN ITEMS
     stdlib.h string.h strings.h signal.h fcntl.h termios.h
     sys/ioctl.h sys/time.h sys/socket.h netdb.h netinet/in.h
     netinet/tcp.h arpa/inet.h net/if.h stdint.h inttypes.h
-    ifaddrs.h poll.h wchar.h dlfcn.h semaphore.h)
+    ifaddrs.h poll.h wchar.h dlfcn.h semaphore.h
+    sys/sockio.h sys/sysctl.h net/if_dl.h net/if_types.h
+    netinet/if_ether.h)
   string(TOUPPER "${header}" upper)
   string(REGEX REPLACE "[./]" "_" macro "HAVE_${upper}")
   ptlib_have_header("${header}" "${macro}")
@@ -201,6 +203,19 @@ endif()
 check_symbol_exists(recvmsg sys/socket.h PTLIB_HAS_RECVMSG)
 if(PTLIB_HAS_RECVMSG)
   ptlib_define(P_HAS_RECVMSG 1)
+endif()
+# BSD and Darwin read the routing table through sysctl and struct rt_msghdr.
+# Linux is handled separately from /proc/net/route, and that branch is first.
+if(NOT WIN32)
+  check_cxx_source_compiles("
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <net/route.h>
+int main(void) { struct rt_msghdr msg; return (int)sizeof(msg); }
+" PTLIB_HAS_RT_MSGHDR)
+  if(PTLIB_HAS_RT_MSGHDR)
+    ptlib_define(P_HAS_RT_MSGHDR 1)
+  endif()
 endif()
 check_include_files("netinet/in.h;netinet/ip.h" PTLIB_HAVE_NETINET_IP_H)
 check_symbol_exists(inet_ntop arpa/inet.h PTLIB_HAS_INET_NTOP)

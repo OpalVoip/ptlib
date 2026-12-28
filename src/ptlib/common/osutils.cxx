@@ -3930,7 +3930,7 @@ static void SetOperatingSystemThreadName(DWORD threadId, const char * threadName
   // For some bizarre reason Mac OS-X version of this function only has one argument.
   // So can only be called from the current thread, other calls to SetThreadName() will be ignored
   #define SetOperatingSystemThreadName(threadId, threadName) \
-                  if (pthread_self() == threadId) pthread_setname_np(threadId, threadName.Left(15))
+                  if (pthread_self() == threadId) pthread_setname_np(threadName.Left(15))
 #else
   #define SetOperatingSystemThreadName(threadId, threadName) pthread_setname_np(threadId, threadName.Left(15))
 #endif
