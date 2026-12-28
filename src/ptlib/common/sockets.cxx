@@ -230,7 +230,7 @@ WORD PIPSocket::sockaddr_wrapper::GetPort() const
 }
 
 
-#if (defined(P_PTHREADS) && !defined(P_THREAD_SAFE_LIBC))
+#if !defined(P_THREAD_SAFE_LIBC)
 #define REENTRANT_BUFFER_LEN 1024
 #endif
 
@@ -535,7 +535,7 @@ PIPCacheData * PHostByName::GetHost(const PString & name)
         localErrNo = NETDB_SUCCESS;
     } while (localErrNo == TRY_AGAIN && --retry > 0);
 
-#elif (defined(P_PTHREADS) && !defined(P_THREAD_SAFE_LIBC))
+#elif !defined(P_THREAD_SAFE_LIBC)
 
     char buffer[REENTRANT_BUFFER_LEN];
     struct hostent hostEnt;
@@ -650,7 +650,7 @@ PIPCacheData * PHostByAddr::GetHost(const PIPSocket::Address & addr)
                       &localErrNo);
     } while (localErrNo == TRY_AGAIN && --retry > 0);
 
-#elif (defined(P_PTHREADS) && !defined(P_THREAD_SAFE_LIBC)) || defined (_WIN32)
+#elif !defined(P_THREAD_SAFE_LIBC) || defined (_WIN32)
 
 #if defined(P_GETHOSTBYNAME_R)
 

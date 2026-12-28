@@ -111,10 +111,6 @@ ptlib_define(HAVE_LONG_DOUBLE 1)
 # sizeof(int) is 4 on every LP64 and LLP64 host PTLib still targets.
 ptlib_define(SIZEOF_INT 4)
 
-if(NOT WIN32 OR CYGWIN)
-  ptlib_define(P_PTHREADS 1)
-endif()
-
 cmake_push_check_state(RESET)
 set(CMAKE_REQUIRED_LIBRARIES Threads::Threads)
 check_cxx_symbol_exists(sem_init semaphore.h PTLIB_HAS_SEM_INIT)

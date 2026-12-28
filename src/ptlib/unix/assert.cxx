@@ -216,7 +216,7 @@
   }
 
 
-    #if P_PTHREADS
+    #ifndef _WIN32
       struct PWalkStackInfo
       {
         enum { OtherThreadSkip = 6 };
@@ -312,13 +312,13 @@
           m_condVar.notify_one();
         }
       };
-    #else // P_PTHREADS
+    #else // !defined(_WIN32)
       struct PWalkStackInfo
       {
         void WalkOther(ostream &, PThreadIdentifier, bool) { }
         void OthersWalk() { }
       };
-    #endif // P_PTHREADS
+    #endif // !defined(_WIN32)
 
     static PWalkStackInfo s_otherThreadStack;
     static thread_local StackAddresses s_exceptionStack;

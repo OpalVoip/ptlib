@@ -36,7 +36,7 @@
 #include <dlfcn.h>
 
 
-#ifdef P_PTHREADS
+#ifndef _WIN32
 static std::mutex g_DLLMutex;
 #define LOCK_DLFCN() g_DLLMutex.lock()
 #define UNLOCK_DLFCN() g_DLLMutex.unlock()

@@ -730,25 +730,6 @@ void PWin32Overlapped::Reset()
 ///////////////////////////////////////////////////////////////////////////////
 // Threads
 
-UINT __stdcall PThread::MainFunction(void * threadPtr)
-{
-  reinterpret_cast<PThread *>(PAssertNULL(threadPtr))->InternalThreadMain();
-  return 0;
-}
-
-
-void PThread::InternalPreMain()
-{
-  SetThreadName(GetThreadName());
-}
-
-
-void PThread::InternalPostMain()
-{
-  PProcess::Current().InternalThreadEnded(this);
-}
-
-
 void PThread::Win32AttachThreadInput()
 {
   PProcess & process = PProcess::Current();
@@ -759,9 +740,11 @@ void PThread::Win32AttachThreadInput()
 
 PThread::PThread(bool isProcess)
   : m_type(isProcess ? e_IsProcess : e_IsExternal)
-  , m_originalStackSize(0)
   , m_threadId(GetCurrentThreadId())
   , m_uniqueId(m_threadId)
+  , m_state(e_Running)
+  , m_priority(NormalPriority)
+  , m_suspendCount(0)
   , m_comInitialised(false)
 {
   if (isProcess) {
@@ -775,25 +758,27 @@ PThread::PThread(bool isProcess)
 }
 
 
-PThread::PThread(PINDEX stackSize,
+PThread::PThread(PINDEX /*stackSize*/,
                  AutoDeleteFlag deletion,
                  Priority priorityLevel,
                  const PString & name)
   : m_type(deletion == AutoDeleteThread ? e_IsAutoDelete : e_IsManualDelete)
-  , m_originalStackSize(std::max(stackSize, (PINDEX)65535))
   , m_threadName(name)
+  , m_threadId(PNullThreadIdentifier)  // indicates thread has not started
+  , m_uniqueId(0)
+  , m_state(e_NotStarted) // new thread is actually started the first time Resume() is called.
+  , m_priority(priorityLevel)
+  , m_suspendCount(1)
   , m_comInitialised(false)
 {
-  PAssert(m_originalStackSize > 0, PInvalidParameter);
+}
 
-  m_threadHandle = (HANDLE)_beginthreadex(NULL, m_originalStackSize, MainFunction, this, CREATE_SUSPENDED, &m_threadId);
-  m_uniqueId = m_threadId;
 
-  PAssertOS(m_threadHandle.IsValid());
-
-  SetPriority(priorityLevel);
-
-  PProcess::Current().InternalThreadStarted(this);
+void PThread::InternalThreadCreated()
+{
+  // Keep our own handle, std::thread closes its one on join() or detach()
+  PAssertOS(m_threadHandle.Duplicate(m_thread.native_handle()));
+  m_uniqueId = m_threadId = ::GetThreadId(m_threadHandle);
 }
 
 
@@ -963,88 +948,49 @@ void PThread::InternalDestroy()
 }
 
 
-void PThread::Restart()
-{
-  if (!PAssert(m_originalStackSize != 0, "Cannot restart process/external thread") ||
-      !PAssert(IsTerminated(), "Cannot restart running thread"))
-    return;
-
-  InternalDestroy();
-
-  m_threadHandle = (HANDLE)_beginthreadex(NULL, m_originalStackSize, MainFunction, this, 0, &m_threadId);
-  m_uniqueId = m_threadId;
-  PAssertOS(m_threadHandle.IsValid());
-}
-
-
 void PThread::Terminate()
 {
-  if (PAssert(m_type != e_IsProcess, "Cannot terminate the process!") &&
-       m_threadHandle.IsValid() &&
-      !m_threadHandle.Wait(0)) {
-    PTRACE(2, "PTLib\tTerminating thread " << *this);
-    TerminateThread(m_threadHandle, 1);
+  if (!PAssert(m_type != e_IsProcess, "Cannot terminate the process!") ||
+      m_type == e_IsExternal ||
+      m_state != e_Running)
+    return;
+
+  // If thread calls Terminate on itself, then clean up and exit
+  if (m_threadId == GetCurrentThreadId()) {
+    InternalPostMain();
+    _endthreadex(1);
+  }
+
+  PTRACE(2, "PTLib	Terminating thread " << *this);
+  if (TerminateThread(m_threadHandle, 1)) {
+    m_threadHandle.Wait(1000);
+    InternalSetFinished();
   }
 }
 
 
-PBoolean PThread::IsTerminated() const
+void PThread::InternalSuspendRunning(std::unique_lock<std::mutex> & lock)
+{
+  if (m_threadId == GetCurrentThreadId())
+    lock.unlock();
+  SuspendThread(m_threadHandle);
+}
+
+
+void PThread::InternalResumeRunning()
+{
+  ResumeThread(m_threadHandle);
+}
+
+
+bool PThread::InternalIsExternalTerminated() const
 {
   return m_threadHandle.Wait(0);
 }
 
 
-void PThread::WaitForTermination() const
+void PThread::InternalSetPriority(Priority priorityLevel)
 {
-  WaitForTermination(PMaxTimeInterval);
-}
-
-
-PBoolean PThread::WaitForTermination(const PTimeInterval & maxWait) const
-{
-  if (!m_threadHandle.IsValid())
-    return true;
-
-  if (GetThreadId() == GetCurrentThreadId()) {
-    PTRACE(3, "PTLib\tWaitForTermination short circuited");
-    return true;
-  }
-
-  return m_threadHandle.Wait(maxWait.GetInterval());
-}
-
-
-void PThread::Suspend(PBoolean susp)
-{
-  PAssert(!IsTerminated(), "Operation on terminated thread");
-  if (susp)
-    SuspendThread(m_threadHandle);
-  else
-    Resume();
-}
-
-
-void PThread::Resume()
-{
-  PAssert(!IsTerminated(), "Operation on terminated thread");
-  ResumeThread(m_threadHandle);
-}
-
-
-PBoolean PThread::IsSuspended() const
-{
-  if (GetThreadId() == GetCurrentThreadId())
-    return false;
-
-  SuspendThread(m_threadHandle);
-  return ResumeThread(m_threadHandle) > 1;
-}
-
-
-void PThread::SetPriority(Priority priorityLevel)
-{
-  PAssert(!IsTerminated(), "Operation on terminated thread");
-
   static int const priorities[NumPriority] = {
     THREAD_PRIORITY_LOWEST,
     THREAD_PRIORITY_BELOW_NORMAL,
@@ -1058,7 +1004,8 @@ void PThread::SetPriority(Priority priorityLevel)
 
 PThread::Priority PThread::GetPriority() const
 {
-  PAssert(!IsTerminated(), "Operation on terminated thread");
+  if (m_state != e_Running)
+    return m_priority;
 
   switch (GetThreadPriority(m_threadHandle)) {
     case THREAD_PRIORITY_LOWEST :

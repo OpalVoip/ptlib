@@ -85,7 +85,7 @@ PINLINE bool PFile::Remove(const PString & name, bool)
 
 ///////////////////////////////////////////////////////////////////////////////
 
-#if defined(P_PTHREADS)
+#ifndef _WIN32
 PINLINE PThreadIdentifier PThread::GetCurrentThreadId() { return ::pthread_self(); }
 #else
 PINLINE PThreadIdentifier PThread::GetCurrentThreadId() { return 0; }

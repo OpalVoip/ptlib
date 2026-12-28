@@ -51,14 +51,31 @@
 #include <grp.h>
 #include <sys/wait.h>
 #include <errno.h>
+#include "uerror.h"
 
-#if defined(P_LINUX)
+#include <sched.h>
+#include <pthread.h>
+#include <sys/resource.h>
+
+#define SUSPEND_SIG SIGVTALRM
+
+#if defined(P_MACOSX)
+#include <mach/mach.h>
+#include <mach/thread_policy.h>
+#include <sys/param.h>
+#include <sys/sysctl.h>
+#include <dispatch/dispatch.h>
+#elif defined(P_LINUX)
+#include <sys/syscall.h>
 #include <sys/cdefs.h>
 #include <sys/types.h>
 #include <sys/mman.h>
 #include <malloc.h>
 #include <fstream>
 #include <sys/resource.h>
+#elif defined(P_ANDROID)
+#include <asm/page.h>
+#include <jni.h>
 #endif
 
 #if defined(P_LINUX) || defined(P_MACOSX) || defined(P_IOS) || defined(P_ANDROID)
@@ -66,7 +83,23 @@
 #define  HAS_UNAME
 #endif
 
-#include "uerror.h"
+
+
+#ifndef P_ANDROID
+#define P_USE_THREAD_CANCEL 1
+#else
+static JavaVM * AndroidJavaVM;
+JNIEXPORT jint JNI_OnLoad(JavaVM * vm, void * reserved)
+{
+  AndroidJavaVM = vm;
+  return JNI_VERSION_1_6;
+}
+#endif
+
+
+int PX_NewHandle(const char *, int);
+
+
 
 PString PProcess::GetOSClass()
 {
@@ -250,7 +283,7 @@ PDirectory PProcess::GetHomeDirectory() const
 PString PProcess::GetGroupName() const
 
 {
-#if defined(P_PTHREADS) && !defined(P_THREAD_SAFE_LIBC)
+#if !defined(P_THREAD_SAFE_LIBC)
   struct group grp;
   char buffer[1024];
   struct group * gr = NULL;
@@ -288,7 +321,7 @@ PBoolean PProcess::SetGroupName(const PString & groupname, PBoolean permanent)
       gid = s.AsInteger();
   }
   else {
-#if defined(P_PTHREADS) && !defined(P_THREAD_SAFE_LIBC)
+#if !defined(P_THREAD_SAFE_LIBC)
     struct group grp;
     char buffer[1024];
     struct group * gr = NULL;
@@ -598,9 +631,7 @@ bool PThread::GetTimes(Times & times)
   times.m_name = GetThreadName();
   times.m_threadId = m_threadId;
   times.m_uniqueId = GetUniqueIdentifier();
-#if P_PTHREADS
   times.m_real = (PX_endTick != 0 ? PX_endTick : PTimer::Tick()) - PX_startTick;
-#endif
   times.m_sample.SetCurrentTime();
 
   std::stringstream path;
@@ -850,123 +881,692 @@ P_fd_set & P_fd_set::operator-=(intptr_t fd)
 
 ///////////////////////////////////////////////////////////////////////////////
 
-#if defined(P_PTHREADS)
-#include "tlibthrd.cxx"
-#else
+#define PAssertWithRetry(func, arg, ...) \
+  { \
+    unsigned threadOpRetry = 0; \
+    while (PAssertThreadOp(func(arg, ##__VA_ARGS__), threadOpRetry, #func, \
+              reinterpret_cast<const void *>(arg), PDebugLocation(__FILE__, __LINE__, __FUNCTION__))); \
+  }
 
-#warning No thread support, practically nothing will work!
 
-
-PThread::PThread(bool isProcess)
-  : m_type(isProcess ? e_IsProcess : e_IsExternal)
-  , m_originalStackSize(0)
+static bool PAssertThreadOp(int retval,
+                            unsigned & retry,
+                            const char * funcname,
+                            const void * arg1,
+                            const PDebugLocation & location)
 {
+  if (retval == 0) {
+#if PTRACING
+    if (PTrace::CanTrace(2) && retry > 0)
+      PTrace::Begin(2, location.m_file, location.m_line, NULL, "PTLib")
+      << funcname << '(' << arg1 << ") required " << retry << " retries!" << PTrace::End;
+#endif
+    return false;
+  }
+
+  int err = retval < 0 ? errno : retval;
+
+  /* Retry on a temporary error. Technically an EINTR only happens on a signal,
+     and EAGAIN not at all for most of the functions, but expereince is that when
+     the system gets really busy, they do occur, lots. So we have to keep trying,
+     but still give up and assert after a suitably huge effort. */
+  if ((err == EINTR || err == EAGAIN) && ++retry < 1000) {
+    PThread::Sleep(10); // Basically just swap out thread to try and clear blockage
+    return true;        // Return value to try again
+  }
+
+#if PTRACING || P_USE_ASSERTS
+  std::ostringstream msg;
+  msg << "Function " << funcname << '(' << arg1 << ") failed, errno=" << err << ' ' << strerror(err);
+#if P_USE_ASSERTS
+  PAssertFunc(location, msg.str().c_str());
+#else
+  PTrace::Begin(0, location.m_file, location.m_line, NULL, "PTLib") << msg.str() << PTrace::End;
+#endif
+#endif
+  return false;
 }
 
 
-PThread::PThread(PINDEX stackSize,
+#if defined(P_LINUX)
+static int GetSchedParam(PThread::Priority priority, sched_param & param)
+{
+  /*
+    Set realtime scheduling if our effective user id is root (only then is this
+    allowed) AND our priority is Highest.
+      I don't know if other UNIX OSs have SCHED_FIFO and SCHED_RR as well.
+
+    WARNING: a misbehaving thread (one that never blocks) started with Highest
+    priority can hang the entire machine. That is why root permission is
+    neccessary.
+  */
+
+  memset(&param, 0, sizeof(sched_param));
+
+  switch (priority) {
+    case PThread::HighestPriority:
+      param.sched_priority = sched_get_priority_max(SCHED_RR);
+      break;
+
+    case PThread::HighPriority:
+      param.sched_priority = (sched_get_priority_max(SCHED_RR) + sched_get_priority_min(SCHED_RR))/2;
+      break;
+
+#ifdef SCHED_BATCH
+    case PThread::LowestPriority:
+    case PThread::LowPriority:
+      return SCHED_BATCH;
+#endif
+
+    default: // PThread::NormalPriority :
+      return SCHED_OTHER;
+  }
+
+#ifdef RLIMIT_RTPRIO
+  struct rlimit rl;
+  if (getrlimit(RLIMIT_RTPRIO, &rl) != 0) {
+    PTRACE(2, "PTLib", "Could not get Real Time thread priority limit - " << strerror(errno));
+    return SCHED_OTHER;
+  }
+
+  if ((int)rl.rlim_cur < (int)param.sched_priority) {
+    rl.rlim_max = rl.rlim_cur = param.sched_priority;
+    if (setrlimit(RLIMIT_RTPRIO, &rl) != 0) {
+      PTRACE(geteuid() == 0 || errno != EPERM ? 2 : 3, "PTLib",
+             "Could not increase Real Time thread priority limit to " << rl.rlim_cur << " - " << strerror(errno));
+      param.sched_priority = 0;
+      return SCHED_OTHER;
+    }
+
+    PTRACE(4, "PTLib", "Increased Real Time thread priority limit to " << rl.rlim_cur);
+  }
+
+  return SCHED_RR;
+#else
+  if (geteuid() == 0)
+    return SCHED_RR;
+
+  param.sched_priority = 0;
+  PTRACE(3, "PTLib", "No permission to set priority level " << priority);
+  return SCHED_OTHER;
+#endif // RLIMIT_RTPRIO
+}
+#endif
+
+
+#define new PNEW
+
+
+//////////////////////////////////////////////////////////////////////////////
+
+//
+//  Called to construct a PThread for either:
+//
+//       a) The primordial PProcesss thread
+//       b) A non-PTLib thread that needs to use PTLib routines, such as PTRACE
+//
+//  This is always called in the context of the running thread, so naturally, the thread
+//  is not paused
+//
+
+PThread::PThread(bool isProcess)
+  : m_type(isProcess ? e_IsProcess : e_IsExternal)
+  , m_threadId(pthread_self())
+  , m_uniqueId(GetCurrentUniqueIdentifier())
+  , m_state(e_Running)
+  , m_priority(NormalPriority)
+  , m_suspendCount(0)
+#if defined(P_LINUX)
+  , PX_startTick(PTimer::Tick())
+#endif
+{
+  PAssertOS(::pipe(unblockPipe) == 0);
+
+  if (isProcess)
+    return;
+
+  PProcess::Current().InternalThreadStarted(this);
+}
+
+
+//
+//  Called to construct a PThread for a normal PTLib thread.
+//
+//  This is always called in the context of some other thread, and
+//  the PThread is always created in the paused state
+//
+PThread::PThread(PINDEX /*stackSize*/,
                  AutoDeleteFlag deletion,
                  Priority priorityLevel,
                  const PString & name)
   : m_type(deletion == AutoDeleteThread ? e_IsAutoDelete : e_IsManualDelete)
   , m_threadName(name)
+  , m_threadId(PNullThreadIdentifier)  // indicates thread has not started
+  , m_uniqueId(0)
+  , m_state(e_NotStarted) // new thread is actually started the first time Resume() is called.
+  , m_priority(priorityLevel)
+  , m_suspendCount(1)
 {
+  PAssertOS(::pipe(unblockPipe) == 0);
+  PX_NewHandle("Thread unblock pipe", PMAX(unblockPipe[0], unblockPipe[1]));
+
+  // If need to be deleted automatically, make sure thread that does it runs.
+  if (m_type == e_IsAutoDelete)
+    PProcess::Current().SignalTimerChange();
+
+  PTRACE(5, "PTLib\tCreated thread " << this << ' ' << m_threadName);
 }
 
+//
+//  Called to destruct a PThread
+//
+//  The std::thread has already been joined, or detached, by ~PThread()
+//
 
 void PThread::InternalDestroy()
 {
+  // close I/O unblock pipes
+  ::close(unblockPipe[0]);
+  ::close(unblockPipe[1]);
 }
 
 
-void PThread::PXAbortBlock() const
+void PThread::PX_ThreadMain(PThread * thread)
 {
+#if P_USE_THREAD_CANCEL
+  // make sure the cleanup routine is called when the threade cancelled
+  pthread_cleanup_push(&PThread::PX_ThreadEnd, thread);
+  // Allow cancel to happen any time
+  pthread_setcancelstate(PTHREAD_CANCEL_ENABLE, NULL);
+  pthread_setcanceltype(PTHREAD_CANCEL_ASYNCHRONOUS, NULL);
+#endif
+
+  PAssertNULL(thread)->InternalThreadMain();
+
+#if P_USE_THREAD_CANCEL
+  pthread_cleanup_pop(0);
+#endif
 }
 
 
-void PThread::Restart()
+void PThread::PX_ThreadEnd(void * arg)
 {
+  reinterpret_cast<PThread *>(PAssertNULL(arg))->InternalPostMain();
 }
 
 
-void PThread::Suspend(PBoolean susp)
+void PThread::InternalThreadCreated()
 {
+  m_threadId = m_thread.native_handle();
 }
 
 
-void PThread::Resume()
+bool PThread::PX_kill(PThreadIdentifier tid, PUniqueThreadIdentifier uid, int sig)
 {
+  if (!PProcess::IsInitialised())
+    return false;
+
+  PProcess & process = PProcess::Current();
+  {
+    PWaitAndSignal mutex(process.m_threadMutex);
+    PProcess::ThreadMap::iterator it = process.m_activeThreads.find(tid);
+    if (it == process.m_activeThreads.end() || (uid != 0 && it->second->GetUniqueIdentifier() != uid))
+      return false;
+  }
+
+  int error = pthread_kill(tid, sig);
+  switch (error) {
+    case 0:
+      return true;
+
+      // If just test for existance, is true even if we don't have permission
+    case EPERM:
+    case ENOTSUP: // Mac OS-X does this for GCD threads
+      return sig == 0;
+
+#if PTRACING
+    case ESRCH:   // Thread not running any more
+    case EINVAL:  // Id has never been used for a thread
+      break;
+
+    default:
+      // Output direct to stream, do not use PTRACE as it might cause an infinite recursion.
+      ostream * trace = PTrace::GetStream();
+      if (trace != NULL)
+        *trace << "pthread_kill failed for thread " << GetIdentifiersAsString(tid, uid)
+        << " errno " << error << ' ' << strerror(error) << endl;
+#endif // PTRACING
+  }
+
+  return false;
 }
 
 
-PBoolean PThread::IsSuspended() const
+void PThread::PX_Suspended()
 {
-  return true;
+  while (m_suspendCount > 0) {
+    BYTE ch;
+    if (::read(unblockPipe[0], &ch, 1) == 1 || errno != EINTR)
+      return;
+
+#if P_USE_THREAD_CANCEL
+    pthread_testcancel();
+#endif
+  }
 }
 
 
-void PThread::SetPriority(Priority priorityLevel)
+void PX_SuspendSignalHandler(int)
 {
+  PThread * thread = PThread::Current();
+  if (thread != NULL)
+    thread->PX_Suspended();
+}
+
+
+void PThread::InternalSuspendRunning(std::unique_lock<std::mutex> & lock)
+{
+  if (m_threadId != pthread_self()) {
+    signal(SUSPEND_SIG, PX_SuspendSignalHandler);
+    pthread_kill(m_threadId, SUSPEND_SIG);
+  }
+  else {
+    lock.unlock();
+    PX_SuspendSignalHandler(SUSPEND_SIG);
+  }
+}
+
+
+void PThread::InternalResumeRunning()
+{
+  PXAbortBlock();
+}
+
+
+#ifdef P_MACOSX
+// obtain thread priority of the main thread
+static unsigned long
+GetThreadBasePriority()
+{
+  thread_basic_info_data_t threadInfo;
+  policy_info_data_t       thePolicyInfo;
+  unsigned int             count;
+  pthread_t baseThread = PProcess::Current().GetThreadId();
+
+  // get basic info
+  count = THREAD_BASIC_INFO_COUNT;
+  thread_info(pthread_mach_thread_np(baseThread), THREAD_BASIC_INFO,
+              (integer_t *)&threadInfo, &count);
+
+  switch (threadInfo.policy) {
+    case POLICY_TIMESHARE:
+      count = POLICY_TIMESHARE_INFO_COUNT;
+      thread_info(pthread_mach_thread_np(baseThread),
+                  THREAD_SCHED_TIMESHARE_INFO,
+                  (integer_t *)&(thePolicyInfo.ts), &count);
+      return thePolicyInfo.ts.base_priority;
+
+    case POLICY_FIFO:
+      count = POLICY_FIFO_INFO_COUNT;
+      thread_info(pthread_mach_thread_np(baseThread),
+                  THREAD_SCHED_FIFO_INFO,
+                  (integer_t *)&(thePolicyInfo.fifo), &count);
+      if (thePolicyInfo.fifo.depressed)
+        return thePolicyInfo.fifo.depress_priority;
+      return thePolicyInfo.fifo.base_priority;
+
+    case POLICY_RR:
+      count = POLICY_RR_INFO_COUNT;
+      thread_info(pthread_mach_thread_np(baseThread),
+                  THREAD_SCHED_RR_INFO,
+                  (integer_t *)&(thePolicyInfo.rr), &count);
+      if (thePolicyInfo.rr.depressed)
+        return thePolicyInfo.rr.depress_priority;
+      return thePolicyInfo.rr.base_priority;
+  }
+
+  return 0;
+}
+#endif
+
+void PThread::InternalSetPriority(Priority priorityLevel)
+{
+#if defined(P_LINUX)
+  struct sched_param params;
+  PAssertWithRetry(pthread_setschedparam, m_threadId, GetSchedParam(priorityLevel, params), &params);
+
+#elif defined(P_ANDROID)
+  if (Current() != this) {
+    PTRACE(2, "JNI", "Can only set priority for current thread.");
+    return;
+  }
+
+  if (AndroidJavaVM == NULL) {
+    PTRACE(2, "JNI", "JavaVM not set.");
+    return;
+  }
+
+  JNIEnv * jni = NULL;
+  bool detach = false;
+
+  jint err = AndroidJavaVM->GetEnv((void **)&jni, JNI_VERSION_1_6);
+  switch (err) {
+    case JNI_EDETACHED:
+      if ((err = AndroidJavaVM->AttachCurrentThread(&jni, NULL)) != JNI_OK) {
+        PTRACE(2, "JNI", "Could not attach JNI environment, error=" << err);
+        return;
+      }
+      detach = true;
+
+    case JNI_OK:
+      break;
+
+    default:
+      PTRACE(2, "JNI", "Could not get JNI environment, error=" << err);
+      return;
+  }
+
+  //Get pointer to the java class
+  jclass androidOsProcess = (jclass)jni->NewGlobalRef(jni->FindClass("android/os/Process"));
+  if (androidOsProcess != NULL) {
+    jmethodID setThreadPriority = jni->GetStaticMethodID(androidOsProcess, "setThreadPriority", "(I)V");
+    if (setThreadPriority != NULL) {
+      static const int Priorities[NumPriorities] = { 19, 10, 0,  -10, -19 };
+      jni->CallStaticIntMethod(androidOsProcess, setThreadPriority, Priorities[priorityLevel]);
+      PTRACE(5, "JNI", "setThreadPriority " << Priorities[priorityLevel]);
+    }
+    else {
+      PTRACE(2, "JNI", "Could not find setThreadPriority");
+    }
+  }
+  else {
+    PTRACE(2, "JNI", "Could not find android.os.Process");
+  }
+
+  if (detach)
+    AndroidJavaVM->DetachCurrentThread();
+
+#elif defined(P_MACOSX)
+  if (priorityLevel == HighestPriority) {
+    /* get fixed priority */
+    {
+      int result;
+
+      thread_extended_policy_data_t   theFixedPolicy;
+      thread_precedence_policy_data_t thePrecedencePolicy;
+      long                            relativePriority;
+
+      theFixedPolicy.timeshare = false; // set to true for a non-fixed thread
+      result = thread_policy_set(pthread_mach_thread_np(m_threadId),
+                                 THREAD_EXTENDED_POLICY,
+                                 (thread_policy_t)&theFixedPolicy,
+                                 THREAD_EXTENDED_POLICY_COUNT);
+      if (result != KERN_SUCCESS) {
+        PTRACE(1, "thread_policy - Couldn't set thread as fixed priority.");
+      }
+
+      // set priority
+
+      // precedency policy's "importance" value is relative to
+      // spawning thread's priority
+
+      relativePriority = 62 - GetThreadBasePriority();
+      PTRACE(3, "relativePriority is " << relativePriority << " base priority is " << GetThreadBasePriority());
+
+      thePrecedencePolicy.importance = relativePriority;
+      result = thread_policy_set(pthread_mach_thread_np(m_threadId),
+                                 THREAD_PRECEDENCE_POLICY,
+                                 (thread_policy_t)&thePrecedencePolicy,
+                                 THREAD_PRECEDENCE_POLICY_COUNT);
+      if (result != KERN_SUCCESS) {
+        PTRACE(1, "thread_policy - Couldn't set thread priority.");
+      }
+    }
+  }
+#endif
 }
 
 
 PThread::Priority PThread::GetPriority() const
 {
-  return NormalPriority;
+#if defined(LINUX)
+  int policy;
+  struct sched_param params;
+
+  PAssertWithRetry(pthread_getschedparam, m_threadId, &policy, &params);
+
+  switch (policy) {
+    case SCHED_OTHER:
+      break;
+
+    case SCHED_FIFO:
+    case SCHED_RR:
+      return params.sched_priority > sched_get_priority_min(policy) ? HighestPriority : HighPriority;
+
+#ifdef SCHED_BATCH
+    case SCHED_BATCH:
+      return LowPriority;
+#endif
+
+    default:
+      /* Unknown scheduler. We don't know what priority this thread has. */
+      PTRACE(1, "PTLib\tPThread::GetPriority: unknown scheduling policy #" << policy);
+  }
+#endif
+
+  return NormalPriority; /* as good a guess as any */
 }
 
 
+// Normal Posix threads version
 void PThread::Sleep(const PTimeInterval & timeout)
 {
-  usleep(timeout.GetInterval() * 1000);
+  struct timespec ts;
+  ts.tv_sec = timeout.GetSeconds();
+  ts.tv_nsec = timeout.GetNanoSeconds()%1000000000;
+
+  PPROFILE_PRE_SYSTEM();
+
+  while (nanosleep(&ts, &ts) < 0 && PAssert(errno == EINTR || errno == EAGAIN, POperatingSystemError)) {
+#if P_USE_THREAD_CANCEL
+    pthread_testcancel();
+#endif
+  }
+
+  PPROFILE_POST_SYSTEM();
 }
 
 
 void PThread::Yield()
 {
+  PPROFILE_SYSTEM(
+    sched_yield();
+    );
 }
 
 
+//
+//  Terminate the specified thread
+//
 void PThread::Terminate()
 {
+  // if thread was not created by PTLib, then don't terminate it
+  if (m_type == e_IsProcess || m_type == e_IsExternal)
+    return;
+
+  // if the thread is already terminated, then nothing to do
+  if (IsTerminated())
+    return;
+
+  // if thread calls Terminate on itself, then do it
+  // don't use PThread::Current, as the thread may already not be in the
+  // active threads list
+  if (m_threadId == pthread_self()) {
+    pthread_exit(0);
+    return;   // keeps compiler happy
+  }
+
+  // otherwise force thread to die
+  PTRACE(2, "PTLib\tForcing termination of thread id=0x" << hex << m_threadId << dec);
+
+  PXAbortBlock();
+  if (WaitForTermination(100))
+    return;
+
+  if (m_threadId != PNullThreadIdentifier) {
+#if P_USE_THREAD_CANCEL
+    pthread_cancel(m_threadId);
+#else
+    pthread_kill(m_threadId, SIGKILL);
+#endif
+    WaitForTermination(100);
+  }
 }
 
 
-PBoolean PThread::IsTerminated() const
+bool PThread::InternalIsExternalTerminated() const
 {
-  return false;
+  // See if thread is still running, copy variable in case changes between two statements
+  pthread_t id = m_threadId;
+  if (id == PNullThreadIdentifier)
+    return true;
+
+#if P_NO_PTHREAD_KILL
+  /* Some flavours of Linux crash in pthread_kill() if the thread id
+     is invalid. Now, IMHO, a pthread function that is not itself
+     thread safe is utter madness, but apparently, the authors would
+     rather change the Posix standard than fix the problem!  What is
+     the point of an ESRCH error return for invalid id if it can
+     crash on an invalid id? As I said, complete madness.
+
+     So, if we have a /proc, we always use that mechanism to determine
+     if the external thread still exists. */
+  char fn[100];
+  snprintf(fn, sizeof(fn), "/proc/%u/task/%u/stat", getpid(), (unsigned)(intptr_t)GetUniqueIdentifier());
+  return access(fn, R_OK) != 0;
+#else
+  return !PX_kill(id, GetUniqueIdentifier(), 0);
+#endif
 }
 
 
-void PThread::WaitForTermination() const
+static PUniqueThreadIdentifier GetCurrentUniqueIdentifier()
 {
-  WaitForTermination(PMaxTimeInterval);
-}
-
-
-PBoolean PThread::WaitForTermination(const PTimeInterval & maxWait) const
-{
-  return true;
-}
-
-
-PUniqueThreadIdentifier PThread::GetUniqueIdentifier() const
-{
-  return GetThreadId();
+#if defined(P_LINUX)
+  return syscall(SYS_gettid);
+#elif defined(P_MACOSX)
+  PUniqueThreadIdentifier id;
+  return pthread_threadid_np(::pthread_self(), &id) == 0 ? id : 0;
+#else
+  return (PUniqueThreadIdentifier)GetCurrentThreadId();
+#endif
 }
 
 
 PUniqueThreadIdentifier PThread::GetCurrentUniqueIdentifier()
 {
-  return GetCurrentThreadId();
+  // Cache the unique ID in TLS to avoid frequent syscalls
+  thread_local PUniqueThreadIdentifier uniqueId = ::GetCurrentUniqueIdentifier();
+  return uniqueId;
 }
 
 
 int PThread::PXBlockOnIO(int handle, int type, const PTimeInterval & timeout)
 {
-  return false;
+  PTRACE(7, "PTLib\tPThread::PXBlockOnIO(" << handle << ',' << type << ')');
+
+  if ((handle < 0) || (handle >= PProcess::Current().GetMaxHandles())) {
+    PTRACE(2, "PTLib\tAttempt to use illegal handle in PThread::PXBlockOnIO, handle=" << handle);
+    errno = EBADF;
+    return -1;
+  }
+
+  int retval;
+
+#if P_HAS_POLL
+  struct pollfd pfd[2];
+  pfd[0].fd = handle;
+  switch (type) {
+    case PChannel::PXReadBlock:
+    case PChannel::PXAcceptBlock:
+      pfd[0].events = POLLIN;
+      break;
+
+    case PChannel::PXWriteBlock:
+    case PChannel::PXConnectBlock:
+      pfd[0].events = POLLOUT;
+      break;
+  }
+  pfd[0].events |= POLLERR;
+
+  pfd[1].fd = unblockPipe[0];
+  pfd[1].events = POLLIN;
+
+  do {
+    retval = ::poll(pfd, PARRAYSIZE(pfd), timeout.GetInterval());
+  } while (retval < 0 && errno == EINTR);
+
+  BYTE dummy;
+  if (retval > 0 && pfd[1].revents != 0 && ::read(unblockPipe[0], &dummy, 1) == 1) {
+    errno = ECANCELED;
+    retval = -1;
+    PTRACE(6, "PTLib\tUnblocked I/O fd=" << unblockPipe[0]);
+  }
+
+#else // P_HAS_POLL
+
+  P_fd_set read_fds;
+  P_fd_set write_fds;
+  P_fd_set exception_fds;
+
+  do {
+    switch (type) {
+      case PChannel::PXReadBlock:
+      case PChannel::PXAcceptBlock:
+        read_fds = handle;
+        write_fds.Zero();
+        exception_fds.Zero();
+        break;
+      case PChannel::PXWriteBlock:
+        read_fds.Zero();
+        write_fds = handle;
+        exception_fds.Zero();
+        break;
+      case PChannel::PXConnectBlock:
+        read_fds.Zero();
+        write_fds = handle;
+        exception_fds = handle;
+        break;
+      default:
+        PAssertAlways(PLogicError);
+        return 0;
+    }
+
+    // include the termination pipe into all blocking I/O functions
+    read_fds += unblockPipe[0];
+
+    P_timeval tval = timeout;
+    PPROFILE_SYSTEM(
+      retval = ::select(PMAX(handle, unblockPipe[0])+1,
+                        read_fds, write_fds, exception_fds, tval);
+    );
+  } while (retval < 0 && errno == EINTR);
+
+  BYTE dummy;
+  if (retval > 0 && read_fds.IsPresent(unblockPipe[0]) && ::read(unblockPipe[0], &ch, 1) == 1) {
+    errno = ECANCELED;
+    retval = -1;
+    PTRACE(6, "PTLib\tUnblocked I/O fd=" << unblockPipe[0]);
+  }
+
+#endif // P_HAS_POLL
+
+  return retval;
 }
 
-
-#endif
-
+void PThread::PXAbortBlock() const
+{
+  static BYTE ch = 0;
+  PAssertOS(::write(unblockPipe[1], &ch, 1) == 1);
+  PTRACE(6, "PTLib\tUnblocking I/O fd=" << unblockPipe[0] << " thread=" << GetThreadName());
+}

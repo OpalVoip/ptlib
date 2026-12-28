@@ -3450,15 +3450,8 @@ void PProcess::InternalThreadEnded(PThread * thread)
   // All of this is carefully constructed to avoid race condition deleting "thread"
   if (thread->IsAutoDelete()) {
     thread->SetNoAutoDelete();
-#ifdef P_PTHREADS
-    thread->PX_state = PThread::PX_finished;
-#endif
     m_autoDeleteThreads.Enqueue(thread);
   }
-#ifdef P_PTHREADS
-  else
-    thread->PX_state = PThread::PX_finished;
-#endif
 }
 
 
@@ -3511,6 +3504,203 @@ void PThread::InternalThreadMain()
   }
 
   InternalPostMain();
+}
+
+
+void PThread::InternalStartThread()
+{
+  // This must be executed inside m_stateMutex, InternalPreMain() waits on it,
+  // so the thread does not proceed until we have finished setting up.
+
+  // A previous run of the thread may still be in the last few instructions
+  if (m_thread.joinable())
+    m_thread.join();
+
+  m_state = e_Running;
+
+  try {
+#ifdef _WIN32
+    m_thread = std::thread(&PThread::InternalThreadMain, this);
+#else
+    m_thread = std::thread(&PThread::PX_ThreadMain, this);
+#endif
+  }
+  catch (const std::system_error & e) {
+    std::ostringstream msg;
+    msg << "Could not create thread " << *this << ": " << e.what();
+    PAssertAlways(msg.str().c_str());
+    m_state = e_Finished;
+    return;
+  }
+
+  InternalThreadCreated();
+
+  // put the thread into the thread list
+  PProcess::Current().InternalThreadStarted(this);
+}
+
+
+void PThread::InternalPreMain()
+{
+  {
+    // Guarantee that InternalStartThread() has completed, and m_threadId is set.
+    std::lock_guard<std::mutex> lock(m_stateMutex);
+    m_uniqueId = GetCurrentUniqueIdentifier();
+#if defined(P_LINUX)
+    PX_startTick = PTimer::Tick();
+#endif
+  }
+
+  SetThreadName(GetThreadName());
+
+#ifndef _WIN32
+  PX_Suspended();
+#endif
+
+  if (m_priority != NormalPriority)
+    InternalSetPriority(m_priority);
+}
+
+
+void PThread::InternalPostMain()
+{
+  /* Can get called a second time by forced termination clean up, e.g.
+     pthread_cleanup_push(), so make sure we only do this once. */
+  State expected = e_Running;
+  if (!m_state.compare_exchange_strong(expected, e_Finishing))
+    return;
+
+#if defined(P_LINUX)
+  PX_endTick = PTimer::Tick();
+#endif
+
+  /* If auto delete, this queues the thread for deletion by the housekeeping
+     thread, the destructor will wait for InternalSetFinished() and join()
+     this std::thread, so "this" is still safe to use afterwards. */
+  PProcess::Current().InternalThreadEnded(this);
+
+  InternalSetFinished();
+}
+
+
+void PThread::InternalSetFinished()
+{
+  {
+    std::lock_guard<std::mutex> lock(m_stateMutex);
+    m_state = e_Finished;
+  }
+  m_stateChanged.notify_all();
+}
+
+
+void PThread::Restart()
+{
+  if (!PAssert(m_type != e_IsProcess && m_type != e_IsExternal, "Cannot restart process/external thread"))
+    return;
+
+  std::lock_guard<std::mutex> lock(m_stateMutex);
+  if (m_state != e_Finished)
+    return;
+
+  PTRACE(2, "PTlib\tRestarting thread " << this << " \"" << GetThreadName() << '"');
+  InternalStartThread();
+}
+
+
+void PThread::Suspend(PBoolean susp)
+{
+  std::unique_lock<std::mutex> lock(m_stateMutex);
+
+  // Check for start up condition, first time Resume() is called
+  if (m_state == e_NotStarted) {
+    if (susp)
+      ++m_suspendCount;
+    else if (m_suspendCount > 0 && --m_suspendCount == 0)
+      InternalStartThread();
+    return;
+  }
+
+  if (m_state != e_Running)
+    return;
+
+  if (susp) {
+    if (++m_suspendCount == 1)
+      InternalSuspendRunning(lock); // May unlock if suspending self
+  }
+  else if (m_suspendCount > 0 && --m_suspendCount == 0)
+    InternalResumeRunning();
+}
+
+
+void PThread::Resume()
+{
+  Suspend(false);
+}
+
+
+PBoolean PThread::IsSuspended() const
+{
+  std::lock_guard<std::mutex> lock(m_stateMutex);
+  return m_suspendCount > 0 && m_state != e_Finished;
+}
+
+
+void PThread::SetPriority(Priority priorityLevel)
+{
+  PTRACE(4, "PTLib", "Setting thread priority to " << priorityLevel);
+  m_priority = priorityLevel;
+
+  if (m_state == e_Running)
+    InternalSetPriority(priorityLevel);
+}
+
+
+PBoolean PThread::IsTerminated() const
+{
+  // Do not use m_stateMutex, can be called inside PProcess::m_threadMutex
+  switch (m_type) {
+    case e_IsProcess :
+      return false; // Process is always still running
+
+    case e_IsExternal :
+      /* If thread is external, than PTLib doesn't track it state and
+         needs to use additional methods to check it is terminated. */
+      return InternalIsExternalTerminated();
+
+    default :
+      return m_state == e_Finished;
+  }
+}
+
+
+void PThread::WaitForTermination() const
+{
+  WaitForTermination(PMaxTimeInterval);
+}
+
+
+PBoolean PThread::WaitForTermination(const PTimeInterval & maxWait) const
+{
+  if (GetThreadId() == GetCurrentThreadId()) {
+    PTRACE(3, "PTLib\tWaitForTermination short circuited");
+    return true;
+  }
+
+  if (m_type == e_IsProcess || m_type == e_IsExternal) {
+    PTimeInterval start = PTimer::Tick();
+    while (!IsTerminated()) {
+      if ((PTimer::Tick() - start) > maxWait)
+        return false;
+      Sleep(10);
+    }
+    return true;
+  }
+
+  PTRACE(6, "WaitForTermination on " << *this << " for " << maxWait);
+
+  std::unique_lock<std::mutex> lock(m_stateMutex);
+  return m_stateChanged.wait_for(lock, maxWait.AsChrono(),
+                                 [this]() { return m_state == e_NotStarted || m_state == e_Finished; });
 }
 
 
@@ -3736,20 +3926,15 @@ static void SetOperatingSystemThreadName(DWORD threadId, const char * threadName
   }
 }
 
-#elif defined(P_PTHREADS) && !defined(P_MACOSX)
-  #if defined(P_MACOSX)
-    // For some bizarre reason Mac OS-X version of this function only has one argument.
-    // So can only be called from the current thread, other calls to SetThreadName() will be ignored
-    #define SetOperatingSystemThreadName(threadId, threadName) \
-                    if (pthread_self() == threadId) pthread_setname_np(threadId, threadName.Left(15))
-  #else
-    #define SetOperatingSystemThreadName(threadId, threadName) pthread_setname_np(threadId, threadName.Left(15))
-  #endif
+#elif defined(P_MACOSX)
+  // For some bizarre reason Mac OS-X version of this function only has one argument.
+  // So can only be called from the current thread, other calls to SetThreadName() will be ignored
+  #define SetOperatingSystemThreadName(threadId, threadName) \
+                  if (pthread_self() == threadId) pthread_setname_np(threadId, threadName.Left(15))
 #else
+  #define SetOperatingSystemThreadName(threadId, threadName) pthread_setname_np(threadId, threadName.Left(15))
+#endif
 
-#define SetOperatingSystemThreadName(p1,p2)
-
-#endif // defined(_DEBUG) && defined(_MSC_VER)
 
 void PThread::SetThreadName(const PString & name)
 {
@@ -3881,6 +4066,13 @@ PThread::~PThread()
   }
 
   PTRACE(5, "Destroying thread " << this << ' ' << m_threadName << ", id=" << m_threadId);
+
+  if (m_thread.joinable()) {
+    if (m_thread.get_id() == std::this_thread::get_id() || !IsTerminated())
+      m_thread.detach(); // Deleting self, or could not stop it
+    else
+      m_thread.join();   // Wait for last few instructions after Main() exits
+  }
 
   InternalDestroy();
 

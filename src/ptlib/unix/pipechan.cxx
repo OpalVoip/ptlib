@@ -406,7 +406,7 @@ int PPipeChannel::WaitForTermination(const PTimeInterval & timeout)
   if (m_childPID < 0)
     return m_returnCode;
 
-#if defined(P_PTHREADS)
+#ifndef _WIN32
   PAssert(timeout == 0 || timeout == PMaxTimeInterval, PUnimplementedFunction);
   int result, status;
   while ((result = waitpid(m_childPID, &status, timeout == 0 ? WNOHANG : 0)) != m_childPID) {

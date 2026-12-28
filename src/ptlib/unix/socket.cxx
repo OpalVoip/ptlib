@@ -233,7 +233,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
   PINDEX i, j;
   int result = -1;
   Errors lastError = NoError;
-#if P_PTHREADS
+#ifndef _WIN32
   PThread * unblockThread = PThread::Current();
   int unblockPipe = unblockThread->unblockPipe[0];
 #endif
@@ -246,7 +246,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
   ::pollfd * pfd = (::pollfd *)alloca(pfdSize);
   memset(pfd, 0, pfdSize);
 
-#if P_PTHREADS
+#ifndef _WIN32
   PINDEX count = 1;
   pfd[0].fd = unblockPipe;
   pfd[0].events = POLLIN;
@@ -270,7 +270,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
       static int const EventBit[3] = { POLLIN | POLLNVAL, POLLOUT | POLLNVAL, POLLERR | POLLNVAL };
       pfd[j].events |= EventBit[i];
 
-#if P_PTHREADS
+#ifndef _WIN32
       PSocket & socket = *it;
       socket.px_selectMutex[i].Wait();
       socket.px_threadMutex.Wait();
@@ -287,7 +287,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
   } while (result < 0 && errno == EINTR);
 
   if (firstSocket->ConvertOSError(result)) {
-#if P_PTHREADS
+#ifndef _WIN32
     if (pfd[0].revents != 0) {
       PTRACE2(6, NULL, "Select unblocked fd=" << unblockPipe);
       char ch;
@@ -349,7 +349,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
         if (firstSocket == NULL)
           firstSocket = &socket;
       }
-#if P_PTHREADS
+#ifndef _WIN32
       socket.px_selectMutex[i].Wait();
       socket.px_threadMutex.Wait();
       socket.px_selectThread[i] = unblockThread;
@@ -359,7 +359,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
   }
 
   if (lastError == NoError) {
-#if P_PTHREADS
+#ifndef _WIN32
     fds[0] += unblockPipe;
     if (unblockPipe > maxfds)
       maxfds = unblockPipe;
@@ -373,7 +373,7 @@ PChannel::Errors PSocket::Select(SelectList & read,
     } while (result < 0 && errno == EINTR);
 
     if (firstSocket->ConvertOSError(result)) {
-#if P_PTHREADS
+#ifndef _WIN32
       if (fds[0].IsPresent(unblockPipe)) {
         PTRACE2(6, NULL, "Select unblocked fd=" << unblockPipe);
         char ch;

@@ -41,6 +41,8 @@
 #include <ptlib/mutex.h>
 #include <ptlib/notifier.h>
 #include <set>
+#include <thread>
+#include <condition_variable>
 
 
 class PSemaphore;
@@ -106,11 +108,11 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
        may be freed using the delete operator as soon as the thread is
        terminated or executes to completion (usually the latter).
 
-       The stack size argument is highly platform specific and should alamost
-       always be zero for the default.
+       The stack size argument is ignored, as std::thread does not allow it to
+       be set, and is retained for backward compatibility only.
      */
     PThread(
-      PINDEX stack,  ///< Stack size on some platforms, 0 == default
+      PINDEX stack,  ///< Ignored, std::thread uses the platform default stack size
       AutoDeleteFlag deletion = AutoDeleteThread,
         ///< Automatically delete PThread instance on termination of thread.
       Priority priorityLevel = NormalPriority,  ///< Initial priority of thread.
@@ -486,6 +488,15 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
     void InternalPreMain();
     void InternalPostMain();
     void InternalDestroy();
+    void InternalStartThread();
+    void InternalSetFinished();
+
+    // Platform dependent parts
+    void InternalThreadCreated();
+    void InternalSuspendRunning(std::unique_lock<std::mutex> & lock);
+    void InternalResumeRunning();
+    void InternalSetPriority(Priority priorityLevel);
+    bool InternalIsExternalTerminated() const;
 
     friend class PProcess;
     friend class PExternalThread;
@@ -494,13 +505,26 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
   protected:
     enum Type { e_IsAutoDelete, e_IsManualDelete, e_IsProcess, e_IsExternal } m_type;
 
-    PINDEX m_originalStackSize;
-
     PString m_threadName; // Give the thread a name for debugging purposes.
     PCriticalSection m_threadNameMutex;
 
     PThreadIdentifier       m_threadId;
     PUniqueThreadIdentifier m_uniqueId;
+
+    std::thread m_thread; // Not used for process or external threads
+
+    enum State
+    {
+      e_NotStarted, // Constructed, waiting for first Resume()
+      e_Running,
+      e_Finishing,  // Main() has exited, clean up in progress
+      e_Finished
+    };
+    atomic<State>                   m_state;
+    atomic<Priority>                m_priority;
+    int                             m_suspendCount;
+    mutable std::mutex              m_stateMutex;
+    mutable std::condition_variable m_stateChanged;
 
 // Include platform dependent part of class
 #ifdef _WIN32
@@ -508,17 +532,11 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
   public:
     HANDLE GetHandle() const { return m_threadHandle; }
     void Win32AttachThreadInput();
+    bool CoInitialise();
 
   protected:
-    PWin32Handle m_threadHandle;
-
-  private:
-    static UINT __stdcall MainFunction(void * thread);
-
-    public:
-      bool CoInitialise();
-    private:
-      bool m_comInitialised;
+    PWin32Handle m_threadHandle; // Duplicate of std::thread handle, so outlives join()
+    bool m_comInitialised;
 
 #else // _WIN32
 
@@ -537,38 +555,14 @@ class PThread : public PObject, PProfiling::HighWaterMark<PThread>, PNonCopyable
     static bool PX_kill(PThreadIdentifier tid, PUniqueThreadIdentifier uid, int sig);
 
   protected:
-    void PX_StartThread();
     void PX_Suspended();
-    static void * PX_ThreadMain(void *);
+    static void PX_ThreadMain(PThread * thread);
     static void PX_ThreadEnd(void *);
-
-#if P_STD_ATOMIC
-    atomic<Priority> PX_priority;
-#else
-    atomic<int>      PX_priority;
-#endif
 
 #if defined(P_LINUX)
     PTimeInterval     PX_startTick;
     PTimeInterval     PX_endTick;
 #endif
-    mutable std::mutex PX_suspendMutex;
-    int               PX_suspendCount;
-    enum PX_states
-    {
-      PX_firstResume,
-      PX_starting,
-      PX_running,
-      PX_finishing,
-      PX_finished
-    };
-#if P_STD_ATOMIC
-    atomic<PX_states> PX_state;
-#else
-    atomic<int> PX_state;
-#endif
-
-    PAutoPtr<PSyncPoint> PX_synchroniseThreadFinish;
 
     int unblockPipe[2];
     friend class PSocket;
