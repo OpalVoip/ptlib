@@ -63,9 +63,9 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <NMakeBuildCommandLine>wsl ./build.sh build</NMakeBuildCommandLine>
-    <NMakeCleanCommandLine>wsl ./build.sh clean</NMakeCleanCommandLine>
-    <NMakeReBuildCommandLine>wsl ./build.sh clean build</NMakeReBuildCommandLine>
+    <NMakeBuildCommandLine>wsl ./make.sh -B ./build/linux  build</NMakeBuildCommandLine>
+    <NMakeCleanCommandLine>wsl ./make.sh -B ./build/linux clean</NMakeCleanCommandLine>
+    <NMakeReBuildCommandLine>wsl ./make.sh -B ./build/linux clean build</NMakeReBuildCommandLine>
     <NMakePreprocessorDefinitions>_DEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <OutDir>$(SolutionDir)\build</OutDir>
     <IntDir>$(OutDir)</IntDir>
@@ -83,9 +83,9 @@
     <NMakePreprocessorDefinitions>WIN32;NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <NMakeBuildCommandLine>wsl ./build.sh build</NMakeBuildCommandLine>
-    <NMakeCleanCommandLine>wsl ./build.sh clean</NMakeCleanCommandLine>
-    <NMakeReBuildCommandLine>wsl ./build.sh clean build</NMakeReBuildCommandLine>
+    <NMakeBuildCommandLine>wsl ./make.sh -B ./build/linux  build</NMakeBuildCommandLine>
+    <NMakeCleanCommandLine>wsl ./make.sh -B ./build/linux clean</NMakeCleanCommandLine>
+    <NMakeReBuildCommandLine>wsl ./make.sh -B ./build/linux clean build</NMakeReBuildCommandLine>
     <NMakePreprocessorDefinitions>NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <OutDir>$(SolutionDir)\build</OutDir>
     <IntDir>$(OutDir)</IntDir>
@@ -111,7 +111,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <None Include="build.sh" />
+    <None Include="make.sh" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
