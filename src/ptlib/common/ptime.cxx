@@ -313,6 +313,14 @@ PTime::PTime(int second, int minute, int hour,
 }
 
 
+void PTime::SetCurrentTime()
+{
+  const auto now = std::chrono::system_clock::now().time_since_epoch();
+  m_microSecondsSinceEpoch.store(std::chrono::duration_cast<std::chrono::microseconds>(now).count());
+}
+
+
+
 PObject::Comparison PTime::Compare(const PObject & obj) const
 {
   PAssert(PIsDescendant(&obj, PTime), PInvalidCast);

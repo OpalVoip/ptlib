@@ -616,13 +616,6 @@ class PTime : public PObject
     // Member variables
     atomic<int64_t> m_microSecondsSinceEpoch;
     static int64_t const Micro = 1000000;
-
-#ifdef _WIN32
-  public:
-    PTime(const FILETIME & timestamp);
-    void SetFromFileTime(const FILETIME & timestamp);
-    void SetToFileTime(FILETIME & timestamp) const;
-#endif
 };
 
 

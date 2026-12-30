@@ -915,14 +915,6 @@ bool PConsoleChannel::GetTerminalSize(unsigned & rows, unsigned & columns)
 //  PTime
 //
 
-void PTime::SetCurrentTime()
-{
-  struct timeval tv;
-  gettimeofday(&tv, NULL);
-  m_microSecondsSinceEpoch.store(tv.tv_sec*Micro + tv.tv_usec);
-}
-
-
 PBoolean PTime::GetTimeAMPM()
 {
 #if defined(P_USE_LANGINFO)

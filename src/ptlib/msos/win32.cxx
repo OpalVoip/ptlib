@@ -58,41 +58,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 // PTime
 
-void PTime::SetCurrentTime()
-{
-  FILETIME timestamp;
-
-  GetSystemTimeAsFileTime(&timestamp);
-  SetFromFileTime(timestamp);
-}
-
-
-PTime::PTime(const FILETIME & timestamp)
-{
-  SetFromFileTime(timestamp);
-}
-
-
-// Magic constant to convert epoch from 1601 to 1970
-static const ULONGLONG Win332FileTimeDelta = ((PInt64)369*365+(369/4)-3)*24*60*60U*1000000;
-
-void PTime::SetFromFileTime(const FILETIME & timestamp)
-{
-  ULARGE_INTEGER i;
-  i.HighPart = timestamp.dwHighDateTime;
-  i.LowPart = timestamp.dwLowDateTime;
-
-  m_microSecondsSinceEpoch.store(i.QuadPart/10 - Win332FileTimeDelta);
-}
-
-void PTime::SetToFileTime(FILETIME & timestamp) const
-{
-    ULARGE_INTEGER i;
-    i.QuadPart = (m_microSecondsSinceEpoch.load()+Win332FileTimeDelta)*10;
-    timestamp.dwHighDateTime = i.HighPart;
-    timestamp.dwLowDateTime = i.LowPart;
-}
-
 #ifdef UNICODE
 static void PWIN32GetLocaleInfo(LCID Locale,LCTYPE LCType,LPSTR lpLCData,int cchData)
 {
@@ -432,6 +397,18 @@ bool PFilePath::IsAbsolutePath(const PString & path)
 ///////////////////////////////////////////////////////////////////////////////
 // PFile
 
+static void SetToFileTime(const PTime & time, FILETIME & timestamp)
+{
+// Magic constant to convert epoch from 1601 to 1970
+  static const ULONGLONG Win332FileTimeDelta = ((PInt64)369*365+(369/4)-3)*24*60*60U*1000000;
+
+  ULARGE_INTEGER i;
+  i.QuadPart = (time.GetTimestamp()+Win332FileTimeDelta)*10;
+  timestamp.dwHighDateTime = i.HighPart;
+  timestamp.dwLowDateTime = i.LowPart;
+}
+
+
 bool PFile::Touch(const PFilePath & name, const PTime & accessTime, const PTime & modTime)
 {
   PWin32Handle hFile(::CreateFile(name,FILE_WRITE_ATTRIBUTES,FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL));
@@ -443,13 +420,13 @@ bool PFile::Touch(const PFilePath & name, const PTime & accessTime, const PTime 
 
   FILETIME acc;
   if (accessTime.IsValid())
-    accessTime.SetToFileTime(acc);
+    SetToFileTime(accessTime, acc);
   else
     acc = now;
 
   FILETIME mod;
   if (modTime.IsValid())
-    modTime.SetToFileTime(mod);
+    SetToFileTime(modTime, mod);
   else
     mod = now;
 
