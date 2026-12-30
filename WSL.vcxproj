@@ -111,7 +111,34 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <None Include="include\ptlib\unix\ptlib.inl" />
     <None Include="make.sh" />
+    <None Include="src\ptlib\unix\macaudio.mm" />
+    <None Include="src\ptlib\unix\macvidcap.mm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\ptlib\unix\platform.h" />
+    <ClInclude Include="include\ptlib\unix\shmvideo.h" />
+    <ClInclude Include="src\ptlib\unix\opensles_wrap.hpp" />
+    <ClInclude Include="src\ptlib\unix\uerror.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\ptlib\unix\assert.cxx" />
+    <ClCompile Include="src\ptlib\unix\channel.cxx" />
+    <ClCompile Include="src\ptlib\unix\config.cxx" />
+    <ClCompile Include="src\ptlib\unix\dummyaudio.cxx" />
+    <ClCompile Include="src\ptlib\unix\dummyvideo.cxx" />
+    <ClCompile Include="src\ptlib\unix\opensl_es.cxx" />
+    <ClCompile Include="src\ptlib\unix\osutil.cxx" />
+    <ClCompile Include="src\ptlib\unix\pipechan.cxx" />
+    <ClCompile Include="src\ptlib\unix\serchan.cxx" />
+    <ClCompile Include="src\ptlib\unix\shmvideo.cxx" />
+    <ClCompile Include="src\ptlib\unix\socket.cxx" />
+    <ClCompile Include="src\ptlib\unix\speech_festival.cxx" />
+    <ClCompile Include="src\ptlib\unix\svcproc.cxx" />
+    <ClCompile Include="src\ptlib\unix\tlib.cxx" />
+    <ClCompile Include="src\ptlib\unix\udll.cxx" />
+    <ClCompile Include="src\ptlib\unix\uicmp.cxx" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
