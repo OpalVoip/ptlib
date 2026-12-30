@@ -912,8 +912,8 @@ void PTimerTest::PullCheck()
   PTimer timer(5000);
   while (timer.IsRunning())
     PThread::Sleep(25);
-  PInt64 duration = (PTime() - then).GetMilliSeconds();
-  if (duration < 5000)
+  PTimeInterval duration = then.GetElapsed();
+  if (duration < timer.GetResetTime())
     cout << "Too fast - duration = " << duration << " ms" << endl;
   else
     cout << "Finished - duration = " << duration << " ms" << endl;
@@ -1007,11 +1007,9 @@ void MyTimer::StartRunning(PSyncPoint * _exitFlag, PINDEX delayMs)
 {
   exitFlag = _exitFlag;
 
-  Stop();
-  
-  SetInterval(delayMs);
-  delayPeriod = PTimeInterval(delayMs);
   startTime = PTime();
+  delayPeriod = PTimeInterval(delayMs);
+  SetInterval(delayMs);
 
   PThread * startIt = new TimerOnThread(*this);
   startIt->Resume();
@@ -1020,9 +1018,9 @@ void MyTimer::StartRunning(PSyncPoint * _exitFlag, PINDEX delayMs)
 void MyTimer::OnTimeout()
 {
   PTimeInterval error(3); //provide a 3ms error in return time, to avoid
-  //any ounding issue in timers.
+  //any rounding issue in timers.
 
-  PTimeInterval elapsed = (PTime() - startTime);
+  PTimeInterval elapsed = startTime.GetElapsed();
   
   if (error + elapsed < delayPeriod)
     PTimerTest::Current().TooSoon(elapsed, delayPeriod);
@@ -1150,6 +1148,7 @@ void UserInterfaceThread::Main()
     case 'h' :
       cout << help << endl;
       cout << "Command ? " << flush;
+      [[fallthrough]];
     default:
       break;
 

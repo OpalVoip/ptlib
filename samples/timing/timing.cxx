@@ -156,7 +156,8 @@ void TimingTest::Main()
     ;
 
   oldSec++;
-  PTimeInterval newTick = PTimer::Tick();
+  PTimeInterval startTick = PTimer::Tick();
+  PTimeInterval newTick = startTick;
   PTimeInterval oldTick = newTick;
   unsigned count = 0;
 
@@ -168,7 +169,7 @@ void TimingTest::Main()
   } ;
 
   cout << "Actual resolution is " << setprecision(6) << (1000000.0/count) << "us\n"
-          "Current tick: \"" << newTick << '"' << endl;
+          "Delta tick: \"" << newTick - startTick << '"' << endl;
 
   cout << "\nTesting sleep function" << endl;
   PTime start_time1;

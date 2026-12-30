@@ -95,6 +95,9 @@
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
     </Project>
+    <Project Path="build/samples/ptimer.vcxproj" Id="0e182e53-b699-386f-b391-1252c66559f4">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="build/samples/sockbundle.vcxproj" Id="bb05681e-aeaf-3d55-aa2a-6e7c48d66704">
       <BuildDependency Project="build/ptlib.vcxproj" />
       <BuildDependency Project="build/ZERO_CHECK.vcxproj" />
