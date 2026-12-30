@@ -332,7 +332,7 @@ class PTimer : public PTimeInterval
        @return
        minimum number of milliseconds per timer "tick".
      */
-    static unsigned Resolution();
+    static float Resolution();
   //@}
 
 

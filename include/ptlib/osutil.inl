@@ -266,6 +266,12 @@ PINLINE PSimpleTimer::operator bool() const
 ///////////////////////////////////////////////////////////////////////////////
 // PTimer
 
+PINLINE PTimeInterval PTimer::Tick()
+  { return std::chrono::high_resolution_clock::now().time_since_epoch().count(); }
+
+PINLINE float PTimer::Resolution()
+  { return (float)(std::chrono::high_resolution_clock::period::num/(double)std::chrono::high_resolution_clock::period::den*1000.0); }
+
 PINLINE PTimeInterval PTimer::GetResetTime() const
   { return PTimeInterval::NanoSeconds(PTimeInterval::InternalGet()); }
 
