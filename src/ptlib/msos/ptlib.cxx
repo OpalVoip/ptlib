@@ -598,7 +598,7 @@ bool PFile::InternalOpen(OpenMode mode, OpenOptions opts, PFileInfo::Permissions
     sflags = _SH_DENYWR;
 
   int h = -1;
-  _wsopen_s(&h, m_path.AsWide(), oflags, sflags, permissions.AsBits());
+  _wsopen_s(&h, m_path.AsWide(), oflags, sflags, permissions.AsBits() & (_S_IREAD | _S_IWRITE));
   os_handle = h;
 
   // As ConvertOSError tests for < 0 and some return values _sopen may be
