@@ -165,8 +165,6 @@ class PServiceProcess : public PProcess
     extern "C" int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int) \
       { \
         cls *pInstance = new cls(); \
-        extern "C" int __argc; \
-        extern "C" char ** __argv; \
         pInstance->PreInitialise(__argc, __argv); \
         int terminationValue = pInstance->InternalMain(hInstance); \
         delete pInstance; \
