@@ -221,6 +221,7 @@ class PVXMLGrammar : public PObject, protected PVXMLGrammarInit
     PString              m_value;
     bool                 m_usingDTMF;
     float                m_confidence;
+    float                m_confidenceThreshold;
     atomic<GrammarState> m_state;
     bool                 m_maxSpeechTimeout;
     PTimeInterval        m_noInputTimeout;
