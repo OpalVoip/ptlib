@@ -55,15 +55,15 @@ class PColourPair : public PObject
 
     /**Get the source colour format.
     */
-    const PString & GetSrcColourFormat() const { return m_srcColourFormat; }
+    const PCaselessString & GetSrcColourFormat() const { return m_srcColourFormat; }
 
     /**Get the destination colour format.
     */
-    const PString & GetDstColourFormat() const { return m_dstColourFormat; }
+    const PCaselessString & GetDstColourFormat() const { return m_dstColourFormat; }
 
   protected:
-    const PString m_srcColourFormat;
-    const PString m_dstColourFormat;
+    const PCaselessString m_srcColourFormat;
+    const PCaselessString m_dstColourFormat;
 };
 
 /**This class defines a means to convert an image from one colour format to another.

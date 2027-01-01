@@ -66,40 +66,6 @@ class PStandardColourConverter : public PColourConverter
 {
     PCLASSINFO(PStandardColourConverter, PColourConverter);
   protected:
-#if P_FFMPEG
-    SwsContext * m_swsContext;
-
-    void AdjustRGBPixelFormat(AVPixelFormat & fmt, unsigned rgbIncrement, unsigned redOffset)
-    {
-      if (fmt == AV_PIX_FMT_NONE) {
-        if (rgbIncrement == 3)
-          fmt = redOffset == 0 ? AV_PIX_FMT_RGB24 : AV_PIX_FMT_BGR24;
-        else
-          // RGB32 is stored R,G,B,A and BGR32 is B,G,R,A.
-          fmt = redOffset == 0 ? AV_PIX_FMT_RGBA : AV_PIX_FMT_BGRA;
-      }
-    }
-
-    bool CanUseFFMPEG(AVPixelFormat srcFmt, AVPixelFormat dstFmt, unsigned rgbIncrement, unsigned redOffset)
-    {
-      if (m_swsContext != NULL)
-        return true;
-      
-      AdjustRGBPixelFormat(srcFmt, rgbIncrement, redOffset);
-      AdjustRGBPixelFormat(dstFmt, rgbIncrement, redOffset);
-      
-      m_swsContext = sws_getContext(m_srcFrameWidth, m_srcFrameHeight, srcFmt,
-                                    m_dstFrameWidth, m_dstFrameHeight, dstFmt,
-                                    SWS_BILINEAR,
-                                    NULL, NULL, NULL);
-      if (m_swsContext != NULL)
-        return true;
-      
-      PTRACE(2, "Cannot create FFMPEG scaler from " << srcFmt << " to " << dstFmt);
-      return false;
-    }
-#endif
-
     PStandardColourConverter(const PColourPair & colours)
       : PColourConverter(colours)
 #if P_FFMPEG
@@ -107,25 +73,40 @@ class PStandardColourConverter : public PColourConverter
 #endif
     { }
 
+  public:
 #if P_FFMPEG
     ~PStandardColourConverter()
     {
       sws_freeContext(m_swsContext); // NULL is OK
     }
+#endif
 
-    virtual PBoolean SetSrcFrameSize(unsigned width, unsigned height) override
+    /* All conversions go via FFMPEG sws_scale() if it is available and both
+       colour formats are known to it, otherwise, the native implementation
+       for the specific colour pair is used. */
+    virtual PBoolean Convert(const BYTE * srcFrameBuffer, BYTE * dstFrameBuffer, PINDEX * bytesReturned) override
     {
-      sws_freeContext(m_swsContext);
-      m_swsContext = NULL;
-      return PColourConverter::SetSrcFrameSize(width, height);
+#if P_FFMPEG
+      switch (ConvertFFMPEG(srcFrameBuffer, dstFrameBuffer, bytesReturned)) {
+        case e_Converted :
+          return true;
+        case e_Failed :
+          return false;
+        case e_Unsupported :
+          break;
+      }
+#endif
+      return ConvertNative(srcFrameBuffer, dstFrameBuffer, bytesReturned);
     }
 
-    virtual PBoolean SetDstFrameSize(unsigned width, unsigned height) override
-    {
-      sws_freeContext(m_swsContext);
-      m_swsContext = NULL;
-      return PColourConverter::SetDstFrameSize(width, height);
-    }
+  protected:
+    virtual bool ConvertNative(const BYTE * srcFrameBuffer, BYTE * dstFrameBuffer, PINDEX * bytesReturned) = 0;
+
+#if P_FFMPEG
+    SwsContext * m_swsContext;
+
+    enum FFMPEGResult { e_Converted, e_Failed, e_Unsupported };
+    FFMPEGResult ConvertFFMPEG(const BYTE * srcFrameBuffer, BYTE * dstFrameBuffer, PINDEX * bytesReturned);
 #endif
 
     bool SBGGR8toYUV420P(
@@ -211,8 +192,18 @@ class PStandardColourConverter : public PColourConverter
 };
 
 
+/* Declare a standard colour converter class, only the body of the native
+   conversion function need be added. This is used when FFMPEG is not
+   available, or cannot do the conversion. */
 #define PSTANDARD_COLOUR_CONVERTER(from,to) \
-  PCOLOUR_CONVERTER2(PColourConverter_##from##_##to,PStandardColourConverter,#from,#to)
+  class PColourConverter_##from##_##to : public PStandardColourConverter { \
+    public: \
+      PColourConverter_##from##_##to() : PStandardColourConverter(PColourPair(#from, #to)) { } \
+    protected: \
+      virtual bool ConvertNative(const BYTE *, BYTE *, PINDEX *) override; \
+  }; \
+  PFACTORY_CREATE(PColourConverterFactory, PColourConverter_##from##_##to, PColourPair(#from, #to)); \
+  bool PColourConverter_##from##_##to::ConvertNative(const BYTE * srcFrameBuffer, BYTE * dstFrameBuffer, PINDEX * bytesReturned)
 
 
 #define BLACK_Y 0
@@ -752,7 +743,7 @@ bool PColourConverter::CopyYUV420P(unsigned srcX, unsigned srcY, unsigned srcWid
   if (srcX == 0 && srcY == 0 && dstX == 0 && dstY == 0 &&
       srcWidth == dstWidth && srcHeight == dstHeight &&
       srcFrameWidth == dstFrameWidth && srcFrameHeight == dstFrameHeight &&
-      srcWidth == srcFrameWidth && srcHeight == srcFrameHeight) {
+      srcWidth == srcFrameWidth && srcHeight == srcFrameHeight && !verticalFlip) {
     memcpy(dstYUV, srcYUV, PVideoFrameInfo::CalculateFrameBytes(dstFrameWidth, dstFrameHeight));
     return true;
   }
@@ -822,58 +813,9 @@ bool PColourConverter::CopyYUV420P(unsigned srcX, unsigned srcY, unsigned srcWid
   dstFrameWidth  = (dstFrameWidth+1)&~1;
   dstFrameHeight = (dstFrameHeight+1)&~1;
 
-#if P_FFMPEG
-
-  if (resizeMode == PVideoFrameInfo::eScale) {
-    struct SwsContext * context = sws_getContext(srcWidth, srcHeight, AV_PIX_FMT_YUV420P,
-                                                 dstWidth, dstHeight, AV_PIX_FMT_YUV420P,
-                                                 SWS_BILINEAR, NULL, NULL, NULL);
-    if (context != NULL) {
-      const uint8_t * srcSlice[] = {
-          ffmpeg_yuvptr(srcYUV, srcFrameWidth, srcFrameHeight, srcX, srcY, 0),
-          ffmpeg_yuvptr(srcYUV, srcFrameWidth, srcFrameHeight, srcX, srcY, 1),
-          ffmpeg_yuvptr(srcYUV, srcFrameWidth, srcFrameHeight, srcX, srcY, 2)
-      };
-      const int srcStride[] = {
-          (int)srcFrameWidth,
-          (int)srcFrameWidth/2,
-          (int)srcFrameWidth/2
-      };
-
-      uint8_t * dstSlice[] = {
-          ffmpeg_yuvptr(dstYUV, dstFrameWidth, dstFrameHeight, dstX, dstY, 0),
-          ffmpeg_yuvptr(dstYUV, dstFrameWidth, dstFrameHeight, dstX, dstY, 1),
-          ffmpeg_yuvptr(dstYUV, dstFrameWidth, dstFrameHeight, dstX, dstY, 2)
-      };
-      const int dstStride[] = {
-          (int)dstFrameWidth,
-          (int)dstFrameWidth/2,
-          (int)dstFrameWidth/2
-      };
-
-      sws_scale(context, srcSlice, srcStride, 0, srcHeight, dstSlice, dstStride);
-
-      sws_freeContext(context);
-      return true;
-    }
-  }
-
-#endif // P_FFMPEG
-
-  void(*rowFunction)(const BYTE * srcPtr, unsigned srcWidth, unsigned srcHeight, unsigned srcLineSpan,
-                     BYTE * dstPtr, unsigned dstWidth, unsigned dstHeight, int dstFrameWidth) = CropYUV420P;
-
+  // Adjust source/destination rectangles for cropping, filling any border with black
   switch (resizeMode) {
     default : // Scaling options
-      if (srcWidth > dstWidth)
-        rowFunction = ShrinkBothYUV420P;
-      else if (srcWidth < dstWidth)
-        rowFunction = GrowBothYUV420P;
-      else if (srcHeight > dstHeight)
-        rowFunction = ShrinkRowsYUV420P; // More efficient version for same width case
-      else if (srcHeight < dstHeight)
-        rowFunction = GrowRowsYUV420P;
-      // else use crop
       break;
 
     case PVideoFrameInfo::eCropTopLeft :
@@ -895,28 +837,92 @@ bool PColourConverter::CopyYUV420P(unsigned srcX, unsigned srcY, unsigned srcWid
     case PVideoFrameInfo::eCropCentre :
       if (dstWidth > srcWidth) {
         unsigned fillWidth = ((dstWidth - srcWidth)/2)&~1;
-        FillYUV420P(              dstX, dstY, fillWidth, dstHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
-        FillYUV420P(dstWidth-fillWidth, dstY, fillWidth, dstHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
+        FillYUV420P(dstX, dstY, fillWidth, dstHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
+        FillYUV420P(dstX+fillWidth+srcWidth, dstY, dstWidth-fillWidth-srcWidth, dstHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
         dstX += fillWidth;
         dstWidth = srcWidth;
       }
       else {
-        srcX += (srcWidth - dstWidth)/2;
+        srcX += ((srcWidth - dstWidth)/2)&~1;
         srcWidth = dstWidth;
       }
 
       if (dstHeight > srcHeight) {
         unsigned fillHeight = ((dstHeight - srcHeight)/2)&~1;
-        FillYUV420P(dstX,                 dstY, dstWidth, fillHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
-        FillYUV420P(dstX, dstHeight-fillHeight, dstWidth, fillHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
+        FillYUV420P(dstX, dstY, dstWidth, fillHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
+        FillYUV420P(dstX, dstY+fillHeight+srcHeight, dstWidth, dstHeight-fillHeight-srcHeight, dstFrameWidth, dstFrameHeight, dstYUV, 0, 0, 0);
         dstY += fillHeight;
-        dstWidth = srcHeight;
+        dstHeight = srcHeight;
       }
       else {
-        srcY += (srcHeight - dstHeight)/2;
+        srcY += ((srcHeight - dstHeight)/2)&~1;
         srcHeight = dstHeight;
       }
       break;
+  }
+
+#if P_FFMPEG
+
+  struct SwsContext * context = sws_getContext(srcWidth, srcHeight, AV_PIX_FMT_YUV420P,
+                                               dstWidth, dstHeight, AV_PIX_FMT_YUV420P,
+                                               SWS_BILINEAR, NULL, NULL, NULL);
+  if (context != NULL) {
+    const uint8_t * srcSlice[] = {
+        ffmpeg_yuvptr(srcYUV, srcFrameWidth, srcFrameHeight, srcX, srcY, 0),
+        ffmpeg_yuvptr(srcYUV, srcFrameWidth, srcFrameHeight, srcX, srcY, 1),
+        ffmpeg_yuvptr(srcYUV, srcFrameWidth, srcFrameHeight, srcX, srcY, 2)
+    };
+    const int srcStride[] = {
+        (int)srcFrameWidth,
+        (int)srcFrameWidth/2,
+        (int)srcFrameWidth/2
+    };
+
+    uint8_t * dstSlice[] = {
+        ffmpeg_yuvptr(dstYUV, dstFrameWidth, dstFrameHeight, dstX, dstY, 0),
+        ffmpeg_yuvptr(dstYUV, dstFrameWidth, dstFrameHeight, dstX, dstY, 1),
+        ffmpeg_yuvptr(dstYUV, dstFrameWidth, dstFrameHeight, dstX, dstY, 2)
+    };
+    int dstStride[] = {
+        (int)dstFrameWidth,
+        (int)dstFrameWidth/2,
+        (int)dstFrameWidth/2
+    };
+
+    if (verticalFlip) {
+      // Start at bottom row of rectangle and go up
+      dstSlice[0] += (dstHeight-1)*dstStride[0];
+      dstSlice[1] += ((dstHeight+1)/2-1)*dstStride[1];
+      dstSlice[2] += ((dstHeight+1)/2-1)*dstStride[2];
+      for (int p = 0; p < 3; ++p)
+        dstStride[p] = -dstStride[p];
+    }
+
+    int result = sws_scale(context, srcSlice, srcStride, 0, srcHeight, dstSlice, dstStride);
+    sws_freeContext(context);
+    if (result > 0)
+      return true;
+
+    if (error != NULL)
+      *error << "FFMPEG scaler failed";
+    return false;
+  }
+
+#endif // P_FFMPEG
+
+  void(*rowFunction)(const BYTE * srcPtr, unsigned srcWidth, unsigned srcHeight, unsigned srcLineSpan,
+                     BYTE * dstPtr, unsigned dstWidth, unsigned dstHeight, int dstFrameWidth) = CropYUV420P;
+
+  if (resizeMode != PVideoFrameInfo::eCropTopLeft && resizeMode != PVideoFrameInfo::eCropCentre) {
+    if (srcWidth > dstWidth)
+      rowFunction = ShrinkBothYUV420P;
+    else if (srcWidth < dstWidth)
+      rowFunction = GrowBothYUV420P;
+    else if (srcHeight > dstHeight)
+      rowFunction = ShrinkRowsYUV420P; // More efficient version for same width case
+    else if (srcHeight < dstHeight)
+      rowFunction = GrowRowsYUV420P;
+    // else use crop
   }
 
   const BYTE * srcPtr = srcYUV + srcY * srcFrameWidth + srcX;
@@ -1096,6 +1102,238 @@ bool PColourConverter::FillYUV420P(unsigned x, unsigned y, unsigned width, unsig
 
 ///////////////////////////////////////////////////////////////////////////////
 
+#if P_FFMPEG
+
+namespace {
+  struct FFMPEGColourFormat
+  {
+    const char  * m_colourFormat;
+    AVPixelFormat m_pixelFormat;
+    int           m_align;    // Scan line alignment in bytes, as per PVideoFrameInfo::CalculateFrameBytes()
+    bool          m_evenSize; // Plane dimensions rounded up to even, as per PVideoFrameInfo::CalculateFrameBytes()
+
+    static const FFMPEGColourFormat * Find(const PString & colourFormat);
+    bool GetLayout(const BYTE * buffer, unsigned width, unsigned height, uint8_t * data[4], int linesize[4]) const;
+  };
+
+  const FFMPEGColourFormat FFMPEGColourFormats[] = {
+    { PTLIB_VIDEO_YUV420P, AV_PIX_FMT_YUV420P,     1, true  },
+    { "YUV420B",           AV_PIX_FMT_NV12,        1, true  },
+    { "YUV422P",           AV_PIX_FMT_YUV422P,     1, false },
+    { "YUV411P",           AV_PIX_FMT_YUV411P,     1, false },
+    { "YUY2",              AV_PIX_FMT_YUYV422,     1, false },
+    { "YUV422",            AV_PIX_FMT_YUYV422,     1, false },
+    { "UYVY422",           AV_PIX_FMT_UYVY422,     1, false },
+    { "RGB24",             AV_PIX_FMT_RGB24,       4, false },
+    { "BGR24",             AV_PIX_FMT_BGR24,       4, false },
+    { "RGB32",             AV_PIX_FMT_RGBA,        1, false }, // RGB32 is stored R,G,B,A
+    { "BGR32",             AV_PIX_FMT_BGRA,        1, false }, // BGR32 is stored B,G,R,A
+    { "RGB565",            AV_PIX_FMT_RGB565,      1, false },
+    { "RGB16",             AV_PIX_FMT_RGB565,      1, false },
+    { "RGB555",            AV_PIX_FMT_RGB555,      1, false },
+    { "GREY",              AV_PIX_FMT_GRAY8,       1, false },
+    { "GRAY",              AV_PIX_FMT_GRAY8,       1, false },
+    { "SBGGR8",            AV_PIX_FMT_BAYER_BGGR8, 1, false }
+  };
+
+
+  const FFMPEGColourFormat * FFMPEGColourFormat::Find(const PString & colourFormat)
+  {
+    for (PINDEX i = 0; i < PARRAYSIZE(FFMPEGColourFormats); ++i) {
+      if (colourFormat *= FFMPEGColourFormats[i].m_colourFormat)
+        return &FFMPEGColourFormats[i];
+    }
+    return NULL;
+  }
+
+
+  bool FFMPEGColourFormat::GetLayout(const BYTE * buffer, unsigned width, unsigned height, uint8_t * data[4], int linesize[4]) const
+  {
+    if (m_evenSize) {
+      width = (width+1)&~1;
+      height = (height+1)&~1;
+    }
+    return av_image_fill_arrays(data, linesize, buffer, m_pixelFormat, width, height, m_align) >= 0;
+  }
+
+
+  struct FFMPEGRect
+  {
+    unsigned m_x, m_y, m_width, m_height;
+
+    FFMPEGRect(unsigned width, unsigned height)
+      : m_x(0), m_y(0), m_width(width), m_height(height)
+    { }
+
+    // Adjust plane pointers to be at the top left of the rectangle, or bottom left if flipping
+    bool Offset(const FFMPEGColourFormat & fmt, uint8_t * data[4], int linesize[4], bool verticalFlip) const
+    {
+      int offsetX[4] = { 0, 0, 0, 0 };
+      if (m_x > 0 && av_image_fill_linesizes(offsetX, fmt.m_pixelFormat, m_x) < 0)
+        return false;
+
+      const AVPixFmtDescriptor * desc = av_pix_fmt_desc_get(fmt.m_pixelFormat);
+      int planes = av_pix_fmt_count_planes(fmt.m_pixelFormat);
+      if (desc == NULL || planes <= 0)
+        return false;
+
+      for (int p = 0; p < planes; ++p) {
+        int shift = (p == 1 || p == 2) ? desc->log2_chroma_h : 0;
+        int rows = -((-(int)m_height) >> shift);
+        data[p] += (m_y >> shift)*linesize[p] + offsetX[p];
+        if (verticalFlip) {
+          data[p] += (rows-1)*linesize[p];
+          linesize[p] = -linesize[p];
+        }
+      }
+      return true;
+    }
+
+    bool IsFull(unsigned width, unsigned height) const
+    {
+      return m_x == 0 && m_y == 0 && m_width == width && m_height == height;
+    }
+  };
+
+
+  void CalculateResizeRects(PVideoFrameInfo::ResizeMode resizeMode, FFMPEGRect & src, FFMPEGRect & dst)
+  {
+    switch (resizeMode) {
+      default : // eScale
+        break;
+
+      case PVideoFrameInfo::eScaleKeepAspect :
+      {
+        unsigned srcWidthByDstHeight = src.m_width * dst.m_height;
+        unsigned dstWidthBySrcHeight = dst.m_width * src.m_height;
+        if (srcWidthByDstHeight < dstWidthBySrcHeight) {
+          unsigned outputWidth = std::max((srcWidthByDstHeight/src.m_height)&~1, 2U);
+          dst.m_x = ((dst.m_width - outputWidth)/2)&~1;
+          dst.m_width = outputWidth;
+        }
+        else if (srcWidthByDstHeight > dstWidthBySrcHeight) {
+          unsigned outputHeight = std::max((dstWidthBySrcHeight/src.m_width)&~1, 2U);
+          dst.m_y = ((dst.m_height - outputHeight)/2)&~1;
+          dst.m_height = outputHeight;
+        }
+        break;
+      }
+
+      case PVideoFrameInfo::eCropTopLeft :
+        src.m_width  = dst.m_width  = std::min(src.m_width,  dst.m_width);
+        src.m_height = dst.m_height = std::min(src.m_height, dst.m_height);
+        break;
+
+      case PVideoFrameInfo::eCropCentre :
+        if (dst.m_width > src.m_width) {
+          dst.m_x = ((dst.m_width - src.m_width)/2)&~1;
+          dst.m_width = src.m_width;
+        }
+        else {
+          src.m_x = ((src.m_width - dst.m_width)/2)&~1;
+          src.m_width = dst.m_width;
+        }
+
+        if (dst.m_height > src.m_height) {
+          dst.m_y = ((dst.m_height - src.m_height)/2)&~1;
+          dst.m_height = src.m_height;
+        }
+        else {
+          src.m_y = ((src.m_height - dst.m_height)/2)&~1;
+          src.m_height = dst.m_height;
+        }
+        break;
+    }
+  }
+}
+
+
+PStandardColourConverter::FFMPEGResult PStandardColourConverter::ConvertFFMPEG(const BYTE * srcFrameBuffer,
+                                                                              BYTE * dstFrameBuffer,
+                                                                              PINDEX * bytesReturned)
+{
+  const FFMPEGColourFormat * srcFmt = FFMPEGColourFormat::Find(m_srcColourFormat);
+  const FFMPEGColourFormat * dstFmt = FFMPEGColourFormat::Find(m_dstColourFormat);
+  if (srcFmt == NULL || dstFmt == NULL)
+    return e_Unsupported;
+
+  if (!ValidateDimensions(m_srcFrameWidth, m_srcFrameHeight, m_dstFrameWidth, m_dstFrameHeight, PVideoFrameInfo::eCropTopLeft, NULL)) {
+    PTRACE(2, "Cannot convert " << *this << ", invalid dimensions");
+    return e_Failed;
+  }
+
+  bool identical = srcFmt->m_pixelFormat == dstFmt->m_pixelFormat &&
+                   m_srcFrameWidth == m_dstFrameWidth && m_srcFrameHeight == m_dstFrameHeight &&
+                   !m_verticalFlip;
+
+  if (srcFrameBuffer == dstFrameBuffer) {
+    if (identical) {
+      if (bytesReturned != NULL)
+        *bytesReturned = m_dstFrameBytes;
+      return e_Converted;
+    }
+    PTRACE(5, "Cannot do in-place conversion with FFMPEG: " << *this);
+    return e_Failed;
+  }
+
+  if (identical) {
+    memcpy(dstFrameBuffer, srcFrameBuffer, m_dstFrameBytes);
+    if (bytesReturned != NULL)
+      *bytesReturned = m_dstFrameBytes;
+    return e_Converted;
+  }
+
+  FFMPEGRect srcRect(m_srcFrameWidth, m_srcFrameHeight);
+  FFMPEGRect dstRect(m_dstFrameWidth, m_dstFrameHeight);
+  CalculateResizeRects(m_resizeMode, srcRect, dstRect);
+
+  m_swsContext = sws_getCachedContext(m_swsContext,
+                                      srcRect.m_width, srcRect.m_height, srcFmt->m_pixelFormat,
+                                      dstRect.m_width, dstRect.m_height, dstFmt->m_pixelFormat,
+                                      SWS_BILINEAR, NULL, NULL, NULL);
+  if (m_swsContext == NULL) {
+    PTRACE(2, "Cannot create FFMPEG scaler for " << *this << ", using native conversion.");
+    return e_Unsupported;
+  }
+
+  uint8_t * srcData[4] = { NULL };
+  int srcLinesize[4] = { 0 };
+  uint8_t * dstData[4] = { NULL };
+  int dstLinesize[4] = { 0 };
+  if (!srcFmt->GetLayout(srcFrameBuffer, m_srcFrameWidth, m_srcFrameHeight, srcData, srcLinesize) ||
+      !dstFmt->GetLayout(dstFrameBuffer, m_dstFrameWidth, m_dstFrameHeight, dstData, dstLinesize)) {
+    PTRACE(2, "Cannot calculate FFMPEG image layout for " << *this);
+    return e_Failed;
+  }
+
+  if (!dstRect.IsFull(m_dstFrameWidth, m_dstFrameHeight)) {
+    ptrdiff_t fillLinesize[4];
+    for (int p = 0; p < 4; ++p)
+      fillLinesize[p] = dstLinesize[p];
+    av_image_fill_black(dstData, fillLinesize, dstFmt->m_pixelFormat, AVCOL_RANGE_MPEG, m_dstFrameWidth, m_dstFrameHeight);
+  }
+
+  if (!srcRect.Offset(*srcFmt, srcData, srcLinesize, false) ||
+      !dstRect.Offset(*dstFmt, dstData, dstLinesize, m_verticalFlip)) {
+    PTRACE(2, "Cannot calculate FFMPEG image offsets for " << *this);
+    return e_Failed;
+  }
+
+  if (sws_scale(m_swsContext, srcData, srcLinesize, 0, srcRect.m_height, dstData, dstLinesize) <= 0) {
+    PTRACE(2, "FFMPEG scaler failed for " << *this);
+    return e_Failed;
+  }
+
+  if (bytesReturned != NULL)
+    *bytesReturned = m_dstFrameBytes;
+  return e_Converted;
+}
+
+#endif // P_FFMPEG
+
+
+///////////////////////////////////////////////////////////////////////////////
+
 #define greytoy(r, y) y=r
 #define greytoyuv(r, y, u, v) greytoy(r,y); u=BLACK_U; v=BLACK_V
 
@@ -1243,21 +1481,6 @@ bool PStandardColourConverter::RGBtoYUV420P(const BYTE * srcFrameBuffer,
     scanLinePtrRGB += (m_srcFrameHeight - 1) * scanLineSizeRGB;
     scanLineSizeRGB = -scanLineSizeRGB;
   }
-
-#if P_FFMPEG
-
-  if (CanUseFFMPEG(AV_PIX_FMT_NONE, AV_PIX_FMT_YUV420P, rgbIncrement, redOffset)) {
-    const uint8_t* srcSlice[] = { scanLinePtrRGB };
-    const int srcStride[] = { scanLineSizeRGB };
-
-    uint8_t* dstSlice[] = { scanLinePtrY, scanLinePtrU, scanLinePtrV };
-    const int dstStride[] = { (int)scanLineSizeY, (int)scanLineSizeUV, (int)scanLineSizeUV };
-
-    sws_scale(m_swsContext, srcSlice, srcStride, 0, m_srcFrameHeight, dstSlice, dstStride);
-    return true;
-  }
-
-#endif // P_FFMPEG
 
   if (m_srcFrameWidth == scanLineSizeY && m_srcFrameHeight == planeHeight) {
     int RGBOffset[4] = { 0, (int)rgbIncrement, scanLineSizeRGB, scanLineSizeRGB+(int)rgbIncrement };
@@ -2005,21 +2228,6 @@ bool PStandardColourConverter::YUV420PtoRGB(const BYTE * srcFrameBuffer,
     scanLineSizeRGB = -scanLineSizeRGB;
   }
 
-#if P_FFMPEG
-
-  if (CanUseFFMPEG(AV_PIX_FMT_YUV420P, AV_PIX_FMT_NONE, rgbIncrement, redOffset)) {
-    const uint8_t* srcSlice[] = { scanLinePtrY, scanLinePtrU, scanLinePtrV };
-    const int srcStride[] = { (int)planeWidth, (int)planeWidth/2, (int)planeWidth/2 };
-
-    uint8_t* dstSlice[] = { scanLinePtrRGB };
-    const int dstStride[] = { scanLineSizeRGB };
-
-    sws_scale(m_swsContext, srcSlice, srcStride, 0, m_srcFrameHeight, dstSlice, dstStride);
-    return true;
-  }
-
-#endif // P_FFMPEG
-
   unsigned srcPixpos[4] = { 0, 1, planeWidth, planeWidth + 1 };
   // Signed: a bottom-up display makes scanLineSizeRGB negative, and an
   // unsigned offset wraps that to a 4GB write past the frame buffer.
@@ -2207,27 +2415,12 @@ PBoolean PStandardColourConverter::YUV420PtoRGB565(const BYTE * srcFrameBuffer,
 
 PSTANDARD_COLOUR_CONVERTER(YUV420B,YUV420P)
 {
-  if (!CanUseFFMPEG(AV_PIX_FMT_NV12, AV_PIX_FMT_YUV420P, 0, 0))
-    return false;
-  
-  const uint8_t* srcSlice[] = { srcFrameBuffer, srcFrameBuffer+m_srcFrameWidth*m_srcFrameHeight };
-  const int srcStride[] = { (int)m_srcFrameWidth, (int)m_srcFrameWidth };
-  
-  int planeHeight = (m_dstFrameHeight+1)&~1;
-  int scanLineSizeY = (m_dstFrameWidth+1)&~1;
-  int scanLineSizeUV = scanLineSizeY/2;
-  int planeSizeY = planeHeight*scanLineSizeY;
-  int planeSizeUV = planeHeight/2*scanLineSizeUV;
-
-  uint8_t* dstSlice[] = { dstFrameBuffer, dstFrameBuffer+planeSizeY, dstFrameBuffer+planeSizeY+planeSizeUV };
-  const int dstStride[] = { scanLineSizeY, scanLineSizeUV, scanLineSizeUV };
-    
-  sws_scale(m_swsContext, srcSlice, srcStride, 0, m_srcFrameHeight, dstSlice, dstStride);
-  
-  if (bytesReturned != NULL)
-    *bytesReturned = m_dstFrameBytes;
-  
-  return true;
+  // Only supported via FFMPEG
+  (void)srcFrameBuffer;
+  (void)dstFrameBuffer;
+  (void)bytesReturned;
+  PTRACE(2, "Cannot do " << *this << " conversion, not implemented.");
+  return false;
 }
 
 #endif // P_FFMPEG
@@ -3154,7 +3347,7 @@ struct PJPEGConverter::Context
     else if (colourFormat == "BGR32")
       m_colourSpace = MY_JPEG_BGR32;
 #endif
-    else if (colourFormat == "Grey")
+    else if (colourFormat == "GREY" || colourFormat == "GRAY")
       m_colourSpace = MY_JPEG_Grey;
     else {
       PTRACE(2, NULL, "JPEG", "Unsupported colour format: " << colourFormat);
