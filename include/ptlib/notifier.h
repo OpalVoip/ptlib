@@ -124,6 +124,11 @@ class PNotifierTemplate : public PObject
       strm << (void *)m_fn.get();
     }
 
+    Comparison Compare(const PObject & other) const override
+    {
+      return PObject::Compare2(m_fn.get(), dynamic_cast<const PNotifierTemplate &>(other).m_fn.get());
+    }
+
     bool IsNULL() const
     {
       return !m_fn;
