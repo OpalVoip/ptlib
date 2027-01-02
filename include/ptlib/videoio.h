@@ -59,19 +59,19 @@ class PVideoFrameInfo : public PObject
     friend ostream & operator<<(ostream & strm, ResizeMode mode);
 
     enum StandardSizes {
-      SQCIFWidth = 128,  SQCIFHeight = 96,
-      QCIFWidth  = 176,  QCIFHeight  = 144,
-      CIFWidth   = 352,  CIFHeight   = 288,
-      CIF4Width  = 704,  CIF4Height  = 576,
-      CIF16Width = 1408, CIF16Height = 1152,
-      HD480Width = 704,  HD480Height = 480,
-      i480Width  = 704,  i480Height  = 480,
-      HD720Width = 1280, HD720Height = 720,
+      SQCIFWidth = 128,  SQCIFHeight = 96,   // 4:3
+      QCIFWidth  = 176,  QCIFHeight  = 144,  // 4:3
+      CIFWidth   = 352,  CIFHeight   = 288,  // 4:3
+      CIF4Width  = 704,  CIF4Height  = 576,  // 4:3
+      CIF16Width = 1408, CIF16Height = 1152, // 4:3
+      HD480Width = 848,  HD480Height = 480,  // 16:9
+      i480Width  = 640,  i480Height  = 480,  // 4:3
+      HD720Width = 1280, HD720Height = 720,  // 16:9
       p720Width  = 1280, p720Height  = 720,
-      HD1080Width= 1920, HD1080Height= 1080,
+      HD1080Width= 1920, HD1080Height= 1080, // 16:9
       i1080Width = 1920, i1080Height = 1080,
       HDTVWidth  = 1920, HDTVHeight  = 1080,
-      UHDTVWidth = 3840, UHDTVHeight = 2160,
+      UHDTVWidth = 3840, UHDTVHeight = 2160, // 16:9
       MaxWidth   = 7680, MaxHeight   = 4320
     };
 
