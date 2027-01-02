@@ -4361,7 +4361,7 @@ PVXMLGrammar::PVXMLGrammar(const PVXMLGrammarInit & init)
 
       m_recogniser->ActivateVocabulary(m_session.GetProperty("vocabularynames").Tokenise(","),
                                        m_session.GetProperty("vocabularylanguages").Tokenise(","));
-      m_confidenceThreshold = m_session.GetProperty(ConfidenceThresholdProperty).AsReal();
+      m_confidenceThreshold = (float)m_session.GetProperty(ConfidenceThresholdProperty).AsReal();
     }
   }
 
